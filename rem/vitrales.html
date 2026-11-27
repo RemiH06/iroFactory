@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!--
+rem_theme · prueba de vitrales y mosaicos desde los prouns (borrador, no es el tema).
+iroFactory · https://github.com/RemiH06/iroFactory · MIT License.
+Necesita servidor: python serve.py en la raíz.
+-->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rem_theme · Vitrales</title>
+<link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=unifrakturmaguntia:400|alegreya:400,400i,700|fira-code:400&display=swap" rel="stylesheet">
+<style>
+body { --bg: #0d0f17; --surf: #181c25; --text: #d0d4dc; --muted: #949ba8; --line: #2a2f3b; --sangre: #dc6a79; }
+body.light { --bg: #e6e2db; --surf: #d8d3ca; --text: #161a27; --muted: #4b5163; --line: #c4bdb1; --sangre: #841f2c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1.05rem/1.6 'Alegreya', serif; }
+header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; padding: .8rem clamp(1rem, 4vw, 3rem); background: color-mix(in srgb, var(--bg) 90%, transparent); border-bottom: 1px solid var(--line); }
+h1 { margin: 0; font: 400 1.7rem/1 'UnifrakturMaguntia', serif; }
+.tools { display: flex; gap: .4rem; flex-wrap: wrap; }
+button { font: .78rem 'Fira Code', monospace; color: var(--text); background: var(--surf); border: 1px solid var(--line); padding: .4rem .7rem; cursor: pointer; }
+button[aria-pressed="true"] { border-color: var(--sangre); color: var(--sangre); }
+main { padding: 1.5rem clamp(1rem, 4vw, 3rem) 4rem; display: grid; gap: 1.6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); }
+figure { margin: 0; background: var(--surf); border: 1px solid var(--line); padding: .7rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+canvas, img { width: 100%; height: auto; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
+figcaption { margin-top: .5rem; font-size: .92rem; color: var(--muted); }
+figcaption b { color: var(--text); font-family: 'UnifrakturMaguntia', serif; font-weight: 400; font-size: 1.25rem; margin-right: .4rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>rem · vitrales</h1>
+  <div class="tools" role="group" aria-label="Técnica y luz">
+    <button type="button" data-style="obra" aria-pressed="true">obra</button>
+    <button type="button" data-style="vitral" aria-pressed="false">vitral</button>
+    <button type="button" data-style="mosaico" aria-pressed="false">mosaico</button>
+    <button type="button" id="mode">☾ noche</button>
+  </div>
+</header>
+<main id="grid"></main>
+<script type="module">
+import { paint, loadCarton } from '../shared/components/rem/vitral.js';
+import { OBRAS } from '../assets/data/rem/obras.js';
+const ALL = ['apolo', 'bookworm', 'disco', 'elixir', 'lambda', 'ludus', 'metro', 'odysseus', 'sherry', 'shui', 'tarot'];
+const THEMES = ['apolo', 'bookworm', 'disco', 'elixir', 'lambda', 'ludus', 'metro', 'odysseus', 'sherry', 'shui', 'tarot'].filter(t => !new URLSearchParams(location.search).get('only') || new URLSearchParams(location.search).get('only').split(',').includes(t));
+let style = 'obra', lit = 0;
+const grid = document.getElementById('grid');
+const items = THEMES.map((t, i) => {
+  const fig = document.createElement('figure');
+  fig.innerHTML = `<div class="pair"><img alt="Proun de ${t}, original" src="../assets/img/rem/${t}.webp"><canvas width="960" height="540" aria-label="Proun de ${t} como vitral"></canvas></div><figcaption><b>${t}</b><span></span></figcaption>`;
+  grid.append(fig);
+  return { t, i, canvas: fig.querySelector('canvas'), note: fig.querySelector('span'), carton: loadCarton(`../assets/img/rem/${t}.svg`), detail: loadCarton(`../assets/img/rem/${t}.webp`) };
+});
+async function draw() {
+  for (const it of items) {
+    const c = await it.carton;
+    const t0 = performance.now();
+    const obra = OBRAS.find(o => o.id === it.t).paint;
+    paint(it.canvas, c, { ...obra, detail: await it.detail, style: style === 'obra' ? obra.style : style, seed: ALL.indexOf(it.t) + 1, lit });
+    it.canvas.setAttribute('aria-label', `Proun de ${it.t} como ${style}`);
+    it.note.textContent = `original · ${style} (${Math.round(performance.now() - t0)} ms)`;
+    await new Promise(r => requestAnimationFrame(r));
+  }
+  document.body.dataset.ready = '1';
+}
+document.querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => {
+  style = b.dataset.style;
+  document.querySelectorAll('[data-style]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  draw();
+}));
+document.getElementById('mode').addEventListener('click', e => {
+  lit = document.body.classList.toggle('light') ? 1 : 0;
+  e.target.textContent = lit ? '☀ alba' : '☾ noche';
+  draw();
+});
+const q = new URLSearchParams(location.search);
+if (q.get('style')) { style = q.get('style'); document.querySelectorAll('[data-style]').forEach(x => x.setAttribute('aria-pressed', x.dataset.style === style)); }
+if (q.get('alba')) { lit = 1; document.body.classList.add('light'); }
+draw();
+</script>
+</body>
+</html>
