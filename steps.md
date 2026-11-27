@@ -4,7 +4,7 @@ Reglas duras y referencia por tema: ver `CLAUDE.md`. Las secciones de abajo son 
 
 ## Siguiente sesión
 
-✅ **mirai** (hecho 2026-11-11, ver «mirai · campañas y marca» al final; falta la revisión del usuario). De los temas nuevos sigue rem.
+✅ **mirai** (hecho 2026-11-11, ver «mirai · campañas y marca» al final; falta la revisión del usuario). **rem en curso** (ver «rem · portafolio de obra» al final).
 
 Ronda de mejoras a los primeros temas con lo aprendido en ludus y tarot (decidido 2026-10-13). Una sesión por tema, en este orden. Lo que el usuario valora y debe guiar cada tema: un juguete y una plantilla de documentación ligados al propósito del tema (como las tiradas de tarot), navegación que sea un objeto del concepto, y tarot como vara de calidad (relieve, materiales, Worker con caché para lo pesado, verificación en Chrome real, móvil y reduced motion).
 
@@ -1367,3 +1367,22 @@ Las cuatro tintas no cambian entre tiradas; en 鬱金刷り las de texto bajan u
 - Las fuentes no crecen: los kanji nuevos están en la rebanada que ya se bajaba (8 archivos en las cuatro tiradas).
 
 **Verificado** en Chrome real: las cuatro tiradas en los dos modos, la pastilla, las muestras, la persistencia al recargar, la transición, el teléfono a 390 y 360 sin desborde, y las pruebas completas de la página sin errores.
+
+## rem · portafolio de obra (2026-11-27, en curso)
+
+Tema 14. Propuesta aprobada por Remi; plan completo en la sesión del 2026-11-27.
+
+**Concepto: «Nave nocturna».** Una catedral gótica en un bosque, de noche, convertida en galería. La navegación no es plana: es profundidad (y altura) en una escena de Three.js. El hero es la catedral imponente desde afuera, entre árboles; el scroll entra por el portal, recorre la nave (una estación de contenido por tramo, los vitrales en las ventanas), sube la mirada en el crucero, pasa al coro y termina en el ábside: atril, velas, candelabros, cruces y vitrales altos, imponente y algo aterrador, con los créditos y el colofón grabados en lápidas del piso. Rosetón chico en la barra como mapa (salta de estación). Noche por defecto (luna, velas, murciélagos con boids y ecolocalización al clic); alba como modo claro (el sol atraviesa los vitrales y tiñe la piedra; los murciélagos se cuelgan). Respaldo sin WebGL o con reduced motion: láminas fijas por estación.
+
+**Decidido:**
+- Fuentes de Bunny: UnifrakturMaguntia (títulos) + Alegreya (texto) + Fira Code. Showcard descartada (casi seguro Showcard Gothic, comercial).
+- Paleta en `rem/muestras.html` (borrador de evaluación): noche `#0d0f17`/`#181c25`, texto `#d0d4dc`, sangre `#dc6a79`, belladona `#c294d1`, plata `#afb6c0`; alba `#e6e2db`/`#d8d3ca`, texto `#161a27`, sangre `#841f2c`, belladona `#673678`. Vidrio: tríada desde el cobalto de Chartres (`#1830aa`, rubí `#af1d35`, verde `#367a29`) más ámbar `#eda71d` (amarillo de plata) y morado `#6a2d76`; plomo `#34373d`. Todo AA, cuerpo AAA. Los colores se afinan sobre la marcha.
+- La obra del portafolio son los prouns de la colección hechos vitral o mosaico con Zootropo.
+
+**Hecho:**
+- `assets/data/rem/build.mjs`: llama a `58.Zootropo` (`vectorizar`, 6 colores, área mínima 30000, tolerancia 14, con fondo: pocas regiones grandes) sobre `src/img/prouned_<tema>_dark.png` (las oscuras: más saturadas) y lleva cada color al vidrio conservando el matiz del proun (lo jala 40 % hacia el vidrio más cercano); sale `assets/img/rem/<tema>.svg` (11 cartones) y `<tema>.webp` (el original a 1280 × 720, con Pillow).
+- `shared/components/rem/vitral.js`: `paint(canvas, cartón, { style, seed, lit })`. Como un vitral real: el plomo solo separa los colores grandes (y parte con Voronoi los vidrios demasiado grandes); el dibujo va pintado encima en grisalla (sombreado por tonos y contornos por Sobel sobre el original), y el vidrio toma la mitad del color del original. La grisalla es relativa a cada pieza (celda × región): se mide contra la luminancia media de la pieza, en cuatro capas, para que un vidrio oscuro también enseñe su dibujo y uno claro no se ensucie. ludus es la referencia de claridad (Remi, 2026-11-27).
+- `assets/data/rem/obras.js`: la receta de cada obra (corte de Zootropo y opciones de pintura), base de las fichas. Ajustes pedidos por Remi: apolo sin plomo en sus fronteras de color difusas (solo vidrios y bordes del dibujo, más trazo); elixir y odysseus con plomo que sigue los bordes fuertes del original (`edges`: los bloques de elixir, las venas de las alas); tarot con `lift` (el vidrio de color que el original deja casi negro se aclara sin perder el matiz); apolo, bookworm, sherry, odysseus y shui como mosaico; elixir con la receta base (Remi la prefirió a la de bordes); lambda sin líneas de plomo que crucen la obra (`regionLead: false` y `edgeKeep`: los bordes del dibujo solo emploman algunos vidrios, y nunca la orilla) y con plomo circular en sus ocho círculos (`circles`, declarados a mano en la receta: para tan pocas formas un detector sobraba). Brilla al centro y se apaga junto al plomo (distancia chamfer). El mosaico es el mismo corte con teselas chicas que toman el color del original, con junta y bisel. Primera versión (todo con plomo, sin dibujo) descartada por Remi: los motivos de cada proun (cráneos, mariposa, peces) tienen que verse. Determinista por semilla. ~60 a 130 ms a 640 × 360 en el hilo principal: para la escena va a un Worker con caché, como el tapiz de tarot.
+- `rem/vitrales.html`: prueba de los once (original contra vitral o mosaico, noche y alba; `?only=` y `?style=` para capturas).
+
+**Sigue:** decidir con Remi cómo se arma la catedral. Recomendado: arquitectura generada por código (arco ojival, bóveda de crucería, rosetón) y lo orgánico o chico de modelos CC0 (bosque de Quaternius o KayKit, velas y candelabros); el único kit CC0 encontrado (SigilsVault) es low-poly. Luego el esqueleto de la escena, los vitrales en las ventanas, las estaciones (`doc-artwork`, `salon-wall`, `doc-process` con la lente de reflectografía) y el ábside.

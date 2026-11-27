@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<!--
+rem_theme · muestras de paleta y tipografía para evaluar (borrador, no es el tema).
+iroFactory · https://github.com/RemiH06/iroFactory · MIT License.
+-->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rem_theme · Muestras</title>
+<link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=unifrakturmaguntia:400|grenze-gotisch:400,600,800|alegreya:400,400i,700|eb-garamond:400,400i,700|fira-code:400&display=swap" rel="stylesheet">
+<style>
+/* Noche (default) */
+body {
+  --bg: #0d0f17; --surf: #181c25; --text: #d0d4dc; --muted: #949ba8;
+  --plata: #afb6c0; --sangre: #dc6a79; --belladona: #c294d1;
+  --line: #2a2f3b;
+  --cobalto: #1830aa; --rubi: #af1d35; --verde: #367a29; --ambar: #eda71d; --morado: #6a2d76; --plomo: #34373d;
+  --glow: 0.35;
+  --f-title: 'Grenze Gotisch', serif; --f-body: 'Alegreya', serif;
+}
+/* Alba */
+body.light {
+  --bg: #e6e2db; --surf: #d8d3ca; --text: #161a27; --muted: #4b5163;
+  --plata: #5d6470; --sangre: #841f2c; --belladona: #673678;
+  --line: #c4bdb1;
+  --glow: 1;
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark light; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 1.075rem/1.65 var(--f-body);
+  transition: background .6s ease, color .6s ease;
+}
+code, .mono { font-family: 'Fira Code', monospace; font-size: .8rem; }
+header {
+  position: sticky; top: 0; z-index: 5; display: flex; gap: 1rem; align-items: center; justify-content: space-between;
+  padding: .8rem clamp(1rem, 4vw, 3rem); background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border-bottom: 1px solid var(--line); backdrop-filter: blur(6px);
+}
+header h1 { margin: 0; font: 600 1.6rem/1 var(--f-title); letter-spacing: .02em; }
+.tools { display: flex; gap: .5rem; flex-wrap: wrap; }
+button {
+  font: 400 .8rem 'Fira Code', monospace; color: var(--text); background: var(--surf);
+  border: 1px solid var(--line); padding: .45rem .8rem; cursor: pointer; border-radius: 2px;
+}
+button[aria-pressed="true"] { border-color: var(--sangre); color: var(--sangre); }
+button:focus-visible { outline: 2px solid var(--belladona); outline-offset: 2px; }
+main { max-width: 1100px; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem) 5rem; }
+section { margin: 3.5rem 0; }
+h2 { font: 600 2.2rem/1.1 var(--f-title); margin: 0 0 .3rem; }
+h2 + p.lead { color: var(--muted); margin: 0 0 1.6rem; max-width: 62ch; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.sw { border: 1px solid var(--line); background: var(--surf); }
+.sw .chip { height: 84px; }
+.sw .meta { padding: .55rem .7rem .7rem; font-size: .85rem; }
+.sw .meta b { display: block; font-weight: 700; }
+.sw .meta span { color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 400; font-family: 'Fira Code', monospace; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; }
+.pass { color: var(--text); } .aaa::after { content: ' AAA'; color: var(--muted); font-size: .75em; } .aa::after { content: ' AA'; color: var(--muted); font-size: .75em; } .fail { color: var(--sangre); font-weight: 700; } .fail::after { content: ' no pasa'; }
+.sample { display: inline-block; padding: .15rem .5rem; border: 1px solid var(--line); }
+
+/* Vitral de muestra */
+.window-wrap { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: 2.5rem; align-items: center; }
+@media (max-width: 720px) { .window-wrap { grid-template-columns: 1fr; } }
+.window svg { width: 100%; height: auto; display: block; }
+.window .pane { transition: filter .6s ease, opacity .6s ease; filter: brightness(calc(.55 + var(--glow) * .6)) saturate(calc(.8 + var(--glow) * .4)); }
+.window { filter: drop-shadow(0 0 calc(var(--glow) * 28px) color-mix(in srgb, var(--ambar) 40%, transparent)); }
+.cast { height: 46px; margin-top: .6rem; border-radius: 50%; filter: blur(14px); opacity: calc(var(--glow) * .55);
+  background: linear-gradient(90deg, var(--cobalto), var(--rubi), var(--ambar), var(--verde), var(--morado)); }
+
+/* Tipografía */
+.specimens { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.spec { background: var(--surf); border: 1px solid var(--line); padding: 1.4rem 1.5rem 1.6rem; cursor: pointer; position: relative; }
+.spec[aria-pressed="true"] { border-color: var(--sangre); box-shadow: inset 3px 0 0 var(--sangre); }
+.spec .tag { font-family: 'Fira Code', monospace; font-size: .7rem; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.spec .t { font-size: 2.6rem; line-height: 1.05; margin: .5rem 0 .2rem; }
+.spec .st { font-size: 1.35rem; margin: 0 0 .7rem; color: var(--plata); }
+.spec p { margin: 0; }
+.spec .num { font-size: .9rem; color: var(--muted); margin-top: .7rem; }
+.f-maguntia { font-family: 'UnifrakturMaguntia', serif; font-weight: 400; }
+.f-grenze { font-family: 'Grenze Gotisch', serif; font-weight: 600; }
+.f-alegreya { font-family: 'Alegreya', serif; }
+.f-garamond { font-family: 'EB Garamond', serif; }
+
+/* Ensayo de interfaz */
+.ui { display: grid; gap: 1rem; grid-template-columns: 1.3fr 1fr; }
+@media (max-width: 720px) { .ui { grid-template-columns: 1fr; } }
+.card { background: var(--surf); border: 1px solid var(--line); padding: 1.3rem 1.4rem; }
+.card h3 { font: 600 1.7rem/1.1 var(--f-title); margin: 0 0 .2rem; }
+.card .meta { color: var(--muted); font-size: .9rem; margin-bottom: .8rem; }
+.card a { color: var(--sangre); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.badge { display: inline-block; font: .72rem 'Fira Code', monospace; padding: .15rem .45rem; border: 1px solid currentColor; margin-right: .3rem; }
+.badge.ok { color: var(--plata); } .badge.sold { color: var(--sangre); } .badge.nfs { color: var(--belladona); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: .8rem 0 0; font-size: .92rem; }
+dt { color: var(--muted); font-family: 'Fira Code', monospace; font-size: .75rem; padding-top: .2rem; }
+dd { margin: 0; }
+blockquote { margin: 0; padding: .2rem 0 .2rem 1rem; border-left: 2px solid var(--belladona); color: var(--plata); font-style: italic; }
+.note { color: var(--muted); font-size: .88rem; margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>rem · muestras</h1>
+  <div class="tools">
+    <button type="button" id="mode" aria-label="Cambiar a alba, el modo claro">☾ noche</button>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="h-base">
+    <h2 id="h-base">Paleta de la interfaz</h2>
+    <p class="lead">Pizarra fría de base, sangre de buey y belladona de acento, plata para lo secundario. Cambia de noche a alba con el botón de arriba: las razones de contraste se recalculan con los colores reales.</p>
+    <div class="grid" id="base"></div>
+  </section>
+
+  <section aria-labelledby="h-contrast">
+    <h2 id="h-contrast">Contraste (WCAG)</h2>
+    <p class="lead">Cada combinación de texto y fondo que va a usarse. Mínimo AA (4.5:1); el cuerpo de texto busca AAA (7:1).</p>
+    <table><thead><tr><th>Texto</th><th>Sobre</th><th>Muestra</th><th>Razón</th></tr></thead><tbody id="contrast"></tbody></table>
+  </section>
+
+  <section aria-labelledby="h-glass">
+    <h2 id="h-glass">Vidrio</h2>
+    <p class="lead">Tríada desde el cobalto de Chartres (230°): rubí a 350° y verde a 110°. El ámbar es la excepción, por el amarillo de plata del siglo XIV; el morado, la variante de la tríada. De noche el vitral está apagado; al alba la luz lo atraviesa y tiñe el piso.</p>
+    <div class="window-wrap">
+      <div>
+        <div class="window" aria-hidden="true">
+          <svg viewBox="0 0 200 320" id="win"></svg>
+        </div>
+        <div class="cast" aria-hidden="true"></div>
+      </div>
+      <div class="grid" id="glass"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-type">
+    <h2 id="h-type">Tipografía</h2>
+    <p class="lead">Cuatro parejas desde Bunny. Haz clic en una para aplicarla a toda la página y ver cómo se siente en los encabezados y en la ficha de abajo.</p>
+    <div class="specimens" id="specs"></div>
+  </section>
+
+  <section aria-labelledby="h-ui">
+    <h2 id="h-ui">Ensayo: ficha de pieza</h2>
+    <p class="lead">Cómo se vería una pieza del portafolio con la pareja y el modo elegidos.</p>
+    <div class="ui">
+      <article class="card">
+        <h3>Proun de tarot, en vitral</h3>
+        <div class="meta">2026 · vidrio emplomado a partir de vectorización · 62 × 98 cm</div>
+        <span class="badge ok">disponible</span><span class="badge sold">vendida</span><span class="badge nfs">no a la venta</span>
+        <dl>
+          <dt>edición</dt><dd>3 / 12</dd>
+          <dt>técnica</dt><dd>Regiones por k-means a 6 colores, emplomadura de 4 mm, vidrio soplado</dd>
+          <dt>procedencia</dt><dd>Taller de la autora, Zapopan</dd>
+          <dt>exposiciones</dt><dd>Nave nocturna, tramo III</dd>
+        </dl>
+        <p style="margin-top:1rem">El rubí del medallón viene del rojo del bioma; el cobalto, del cielo de la portada. <a href="#h-ui">Ver el proceso por capas</a>.</p>
+      </article>
+      <div class="card">
+        <blockquote>«Toda la luz que entra aquí ha pasado antes por un color.»</blockquote>
+        <p style="margin-top:1rem;color:var(--muted)">Cita, nota al margen y enlaces en la tinta de acento. Los números de estilo antiguo: 1234567890.</p>
+        <p><code>--sangre</code> <code>--belladona</code> <code>--plata</code></p>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">Borrador para evaluar paleta y fuentes. No es el tema: la catedral 3D, los murciélagos y los vitrales de los prouns vienen después.</p>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+const rgb = h => { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; const [r, g, b] = c.map(f); return .2126 * r + .7152 * g + .0722 * b; };
+const ratio = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+
+const BASE = [['--bg', 'fondo', 'hollín · piedra'], ['--surf', 'superficie', 'losa'], ['--text', 'texto', 'plata clara · tinta'], ['--muted', 'secundario', 'ceniza'], ['--plata', 'plata', 'malla de eslabones'], ['--sangre', 'sangre de buey', 'acento, enlaces'], ['--belladona', 'belladona', 'acento, citas']];
+const GLASS = [['--cobalto', 'cobalto', 'azul de Chartres · 230°'], ['--rubi', 'rubí', '350°'], ['--verde', 'verde', '110°'], ['--ambar', 'ámbar', 'amarillo de plata'], ['--morado', 'morado', 'variante'], ['--plomo', 'plomo', 'emplomadura']];
+const PAIRS = [['--text', '--bg'], ['--text', '--surf'], ['--muted', '--bg'], ['--muted', '--surf'], ['--plata', '--bg'], ['--sangre', '--bg'], ['--sangre', '--surf'], ['--belladona', '--bg'], ['--belladona', '--surf']];
+
+function swatches(el, list) {
+  el.innerHTML = list.map(([v, n, d]) => `<div class="sw"><div class="chip" style="background:var(${v})"></div><div class="meta"><b>${n}</b><span class="mono">${css(v)}</span><br><span>${d}</span></div></div>`).join('');
+}
+function contrastTable() {
+  $('#contrast').innerHTML = PAIRS.map(([t, b]) => {
+    const r = ratio(css(t), css(b)), cls = r >= 7 ? 'pass aaa' : r >= 4.5 ? 'pass aa' : 'fail';
+    return `<tr><td class="mono">${t}</td><td class="mono">${b}</td><td><span class="sample" style="color:var(${t});background:var(${b})">Nave nocturna</span></td><td class="${cls}">${r.toFixed(2)}:1</td></tr>`;
+  }).join('');
+}
+function paint() { swatches($('#base'), BASE); swatches($('#glass'), GLASS); contrastTable(); }
+
+// Vitral ojival de muestra: arco apuntado de dos centros, paneles y rosetón.
+(function windowSVG() {
+  const W = 200, H = 320, spring = 120, ns = 'http://www.w3.org/2000/svg';
+  const arch = `M10 ${H - 10} L10 ${spring} A190 190 0 0 1 100 10 A190 190 0 0 1 190 ${spring} L190 ${H - 10} Z`;
+  const cols = ['--cobalto', '--rubi', '--ambar', '--verde', '--morado'];
+  let out = `<defs><clipPath id="arch"><path d="${arch}"/></clipPath></defs><g clip-path="url(#arch)">`;
+  let i = 0;
+  for (let y = 0; y < H; y += 40) for (let x = 0; x < W; x += 50) {
+    const c = cols[(i++ * 7 + (y / 40 | 0)) % cols.length];
+    out += `<rect class="pane" x="${x}" y="${y}" width="50" height="40" fill="var(${c})"/>`;
+  }
+  out += `<circle class="pane" cx="100" cy="95" r="44" fill="var(--rubi)"/>`;
+  for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4, cx = 100 + Math.cos(a) * 26, cy = 95 + Math.sin(a) * 26;
+    out += `<circle class="pane" cx="${cx}" cy="${cy}" r="13" fill="var(${k % 2 ? '--cobalto' : '--ambar'})"/>`;
+  }
+  out += `<circle class="pane" cx="100" cy="95" r="11" fill="var(--verde)"/>`;
+  out += `</g><g fill="none" stroke="var(--plomo)" stroke-width="3.5" clip-path="url(#arch)">`;
+  for (let y = 40; y < H; y += 40) out += `<line x1="0" y1="${y}" x2="${W}" y2="${y}"/>`;
+  for (let x = 50; x < W; x += 50) out += `<line x1="${x}" y1="0" x2="${x}" y2="${H}"/>`;
+  out += `<circle cx="100" cy="95" r="44" stroke-width="5"/><circle cx="100" cy="95" r="11"/>`;
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; out += `<circle cx="${100 + Math.cos(a) * 26}" cy="${95 + Math.sin(a) * 26}" r="13"/>`; }
+  out += `</g><path d="${arch}" fill="none" stroke="var(--plomo)" stroke-width="8"/>`;
+  $('#win').innerHTML = out;
+})();
+
+// Parejas tipográficas
+const SPECS = [
+  ['Grenze Gotisch + Alegreya', "'Grenze Gotisch', serif", "'Alegreya', serif", 'f-grenze', 'f-alegreya', 'recomendada'],
+  ['Grenze Gotisch + EB Garamond', "'Grenze Gotisch', serif", "'EB Garamond', serif", 'f-grenze', 'f-garamond', ''],
+  ['UnifrakturMaguntia + Alegreya', "'UnifrakturMaguntia', serif", "'Alegreya', serif", 'f-maguntia', 'f-alegreya', ''],
+  ['UnifrakturMaguntia + EB Garamond', "'UnifrakturMaguntia', serif", "'EB Garamond', serif", 'f-maguntia', 'f-garamond', ''],
+];
+$('#specs').innerHTML = SPECS.map(([name, , , tc, bc, rec], i) => `
+  <div class="spec" role="button" tabindex="0" aria-pressed="${i === 0}" data-i="${i}">
+    <div class="tag">${name}${rec ? ' · ' + rec : ''}</div>
+    <div class="t ${tc}">Nave nocturna</div>
+    <div class="st ${tc}">Ábside, crucero y coro</div>
+    <p class="${bc}">Las piezas cuelgan entre los pilares y la luz entra por los vitrales. Áéíóúñ ¿Qué queda <i>después</i> del alba? <b>Ficha de pieza</b>.</p>
+    <div class="num ${bc}">1234567890 · 62 × 98 cm · edición 3/12</div>
+  </div>`).join('');
+function pick(i) {
+  const [, t, b] = SPECS[i];
+  document.body.style.setProperty('--f-title', t);
+  document.body.style.setProperty('--f-body', b);
+  document.querySelectorAll('.spec').forEach(s => s.setAttribute('aria-pressed', s.dataset.i == i));
+}
+$('#specs').addEventListener('click', e => { const s = e.target.closest('.spec'); if (s) pick(+s.dataset.i); });
+$('#specs').addEventListener('keydown', e => { const s = e.target.closest('.spec'); if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(+s.dataset.i); } });
+
+// Modo
+$('#mode').addEventListener('click', () => {
+  const alba = document.body.classList.toggle('light');
+  $('#mode').textContent = alba ? '☀ alba' : '☾ noche';
+  $('#mode').setAttribute('aria-label', alba ? 'Cambiar a noche, el modo oscuro' : 'Cambiar a alba, el modo claro');
+  requestAnimationFrame(paint);
+});
+paint();
+</script>
+</body>
+</html>
