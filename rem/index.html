@@ -26,6 +26,12 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
 <link rel="stylesheet" href="../shared/components/rem/proceso.css">
 <link rel="stylesheet" href="../shared/components/rem/grimorio.css">
 <link rel="stylesheet" href="../shared/components/rem/frascos.css">
+<!-- El mapa de importación va antes de cualquier carga de módulos (también de los
+     modulepreload): Firefox ignora el que llega después y 'three' queda sin resolver. -->
+<script type="importmap">{ "imports": {
+  "three": "../shared/vendor/three/three.module.min.js",
+  "three/addons/": "../shared/vendor/three/addons/"
+} }</script>
 <!-- Lo primero que se ve: que el navegador lo baje mientras lee el HTML. -->
 <link rel="modulepreload" href="../shared/vendor/three/three.module.min.js">
 <link rel="modulepreload" href="../shared/components/rem/nave-3d.js">
@@ -35,10 +41,6 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
 <link rel="preload" as="fetch" crossorigin href="../assets/models/rem/catedral-colonia.glb">
 <link rel="preload" as="fetch" crossorigin href="../assets/models/rem/arbol-viejo.glb">
 <link rel="preload" as="fetch" crossorigin href="../assets/models/rem/murcielago.glb">
-<script type="importmap">{ "imports": {
-  "three": "../shared/vendor/three/three.module.min.js",
-  "three/addons/": "../shared/vendor/three/addons/"
-} }</script>
 </head>
 <body>
 <canvas class="rem-stage" aria-hidden="true"></canvas>
