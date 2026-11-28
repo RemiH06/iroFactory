@@ -25,6 +25,8 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
 <body>
 <canvas class="rem-stage" aria-hidden="true"></canvas>
 
+<canvas class="venas" aria-hidden="true"></canvas>
+
 <header class="rem-top">
   <a class="rem-brand" href="#portada" aria-label="rem · portada">rem</a>
   <button class="rem-btn" type="button" data-theme-toggle aria-label="Cambiar a alba, el modo claro">☾ noche</button>
@@ -33,8 +35,6 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
 <main>
   <section class="station hero" data-station="hero" id="portada">
     <h1 class="hero-title">Rem</h1>
-    <p class="hero-sub">Nave nocturna: una catedral en el bosque donde cada vitral es una obra.<span class="hint">baja para entrar ↓</span></p>
-    <canvas class="venas" aria-hidden="true"></canvas>
   </section>
 
   <section class="station" data-station="sendero" data-side="right">
@@ -61,7 +61,7 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
   <section class="station obra" data-station="obra-0" data-side="right" id="apolo">
     <article class="card">
       <p class="kicker">01 · tramo I, izquierda</p>
-      <h2>Proun de apolo</h2>
+      <h2>apolo</h2>
       <p>Fuego que baja a morado sobre una escalinata. En teselas, el degradado se vuelve grano y la escalinata, ritmo.</p>
       <figure><img src="../assets/img/rem/vitral/apolo.webp" alt="El proun de apolo como mosaico, completo" loading="lazy" width="1600" height="900"></figure>
       <dl><dt>técnica</dt><dd>mosaico a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../apolo/">apolo</a></dd></dl>
@@ -70,7 +70,7 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
   <section class="station obra" data-station="obra-1" data-side="left" id="bookworm">
     <article class="card">
       <p class="kicker">02 · tramo I, derecha</p>
-      <h2>Proun de bookworm</h2>
+      <h2>bookworm</h2>
       <p>Libros que flotan en un invernadero verde. La tesela guarda el brillo del centro y deja la penumbra a los lomos.</p>
       <figure><img src="../assets/img/rem/vitral/bookworm.webp" alt="El proun de bookworm como mosaico, completo" loading="lazy" width="1600" height="900"></figure>
       <dl><dt>técnica</dt><dd>mosaico a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../bookworm/">bookworm</a></dd></dl>
@@ -79,7 +79,7 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
   <section class="station obra" data-station="obra-2" data-side="right" id="disco">
     <article class="card">
       <p class="kicker">03 · tramo II, izquierda</p>
-      <h2>Proun de disco</h2>
+      <h2>disco</h2>
       <p>Flores, plantas y cristal en todos los colores. El plomo sigue sus manchas grandes y la grisalla dibuja los pétalos.</p>
       <figure><img src="../assets/img/rem/vitral/disco.webp" alt="El proun de disco como vitral, completo" loading="lazy" width="1600" height="900"></figure>
       <dl><dt>técnica</dt><dd>vitral a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../disco/">disco</a></dd></dl>
@@ -88,7 +88,7 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
   <section class="station obra" data-station="obra-3" data-side="left" id="elixir">
     <article class="card">
       <p class="kicker">04 · tramo II, derecha</p>
-      <h2>Proun de elixir</h2>
+      <h2>elixir</h2>
       <p>Gatos en negro sobre cian y cobalto. Cada bloque de color es un vidrio; las siluetas van pintadas encima.</p>
       <figure><img src="../assets/img/rem/vitral/elixir.webp" alt="El proun de elixir como vitral, completo" loading="lazy" width="1600" height="900"></figure>
       <dl><dt>técnica</dt><dd>vitral a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../elixir/">elixir</a></dd></dl>
@@ -97,7 +97,7 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
   <section class="station obra" data-station="obra-4" data-side="right" id="lambda">
     <article class="card">
       <p class="kicker">05 · tramo III, izquierda</p>
-      <h2>Proun de lambda</h2>
+      <h2>lambda</h2>
       <p>Círculos, zigzag y fórmulas de pizarrón. Plomo circular alrededor de cada círculo y ninguna línea que cruce la obra.</p>
       <figure><img src="../assets/img/rem/vitral/lambda.webp" alt="El proun de lambda como vitral, completo" loading="lazy" width="1600" height="900"></figure>
       <dl><dt>técnica</dt><dd>vitral a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../lambda/">lambda</a></dd></dl>
@@ -106,7 +106,7 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
   <section class="station obra" data-station="obra-5" data-side="left" id="ludus">
     <article class="card">
       <p class="kicker">06 · tramo III, derecha</p>
-      <h2>Proun de ludus</h2>
+      <h2>ludus</h2>
       <p>Un sol y figuras de colores puros sobre negro. La más clara de todas: sus cortes de color ya son su dibujo.</p>
       <figure><img src="../assets/img/rem/vitral/ludus.webp" alt="El proun de ludus como vitral, completo" loading="lazy" width="1600" height="900"></figure>
       <dl><dt>técnica</dt><dd>vitral a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../ludus/">ludus</a></dd></dl>
@@ -115,7 +115,7 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
   <section class="station obra" data-station="obra-6" data-side="right" id="metro">
     <article class="card">
       <p class="kicker">07 · tramo IV, izquierda</p>
-      <h2>Proun de metro</h2>
+      <h2>metro</h2>
       <p>Una vía que corre hacia la ciudad, en cian y magenta. El andén es un solo vidrio grande, partido por el peso.</p>
       <figure><img src="../assets/img/rem/vitral/metro.webp" alt="El proun de metro como vitral, completo" loading="lazy" width="1600" height="900"></figure>
       <dl><dt>técnica</dt><dd>vitral a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../metro/">metro</a></dd></dl>
@@ -124,7 +124,7 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
   <section class="station obra" data-station="obra-7" data-side="left" id="odysseus">
     <article class="card">
       <p class="kicker">08 · tramo IV, derecha</p>
-      <h2>Proun de odysseus</h2>
+      <h2>odysseus</h2>
       <p>Una mariposa sobre el mar. Sus alas, que con plomo se perdían, en teselas se leen enteras.</p>
       <figure><img src="../assets/img/rem/vitral/odysseus.webp" alt="El proun de odysseus como mosaico, completo" loading="lazy" width="1600" height="900"></figure>
       <dl><dt>técnica</dt><dd>mosaico a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../odysseus/">odysseus</a></dd></dl>
@@ -133,7 +133,7 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
   <section class="station obra" data-station="obra-8" data-side="right" id="sherry">
     <article class="card">
       <p class="kicker">09 · ábside, izquierda</p>
-      <h2>Proun de sherry</h2>
+      <h2>sherry</h2>
       <p>Un chip, una mano y cuadros de color sobre gris. Mosaico de piedra con tres teselas de vidrio.</p>
       <figure><img src="../assets/img/rem/vitral/sherry.webp" alt="El proun de sherry como mosaico, completo" loading="lazy" width="1600" height="900"></figure>
       <dl><dt>técnica</dt><dd>mosaico a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../sherry/">sherry</a></dd></dl>
@@ -142,7 +142,7 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
   <section class="station obra" data-station="obra-9" data-side="left" id="shui">
     <article class="card">
       <p class="kicker">10 · ábside, derecha</p>
-      <h2>Proun de shui</h2>
+      <h2>shui</h2>
       <p>Peces y una mantarraya que brillan sobre agua oscura, tesela por tesela.</p>
       <figure><img src="../assets/img/rem/vitral/shui.webp" alt="El proun de shui como mosaico, completo" loading="lazy" width="1600" height="900"></figure>
       <dl><dt>técnica</dt><dd>mosaico a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../shui/">shui</a></dd></dl>
@@ -151,7 +151,7 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
   <section class="station obra" data-station="obra-10" data-side="right" id="tarot">
     <article class="card">
       <p class="kicker">11 · ábside, al centro</p>
-      <h2>Proun de tarot</h2>
+      <h2>tarot</h2>
       <p>Cráneos de ave en franjas roja, morada y verde. Detrás del altar, el memento mori cierra la nave.</p>
       <figure><img src="../assets/img/rem/vitral/tarot.webp" alt="El proun de tarot como vitral, completo" loading="lazy" width="1600" height="900"></figure>
       <dl><dt>técnica</dt><dd>vitral a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../tarot/">tarot</a></dd></dl>
@@ -189,7 +189,7 @@ import { initTheme, reduceMotion, onTheme, theme } from '../shared/core/core.js'
 import { OBRAS } from '../assets/data/rem/obras.js';
 import { mount as venas } from '../shared/components/rem/venas.js';
 
-venas({ canvas: document.querySelector('.venas'), reduced: reduceMotion.matches });
+venas({ canvas: document.querySelector('.venas'), reduced: reduceMotion.matches, until: document.querySelector('[data-station="portal"]') });
 
 initTheme({ altClass: 'light', render: (alt, b) => { b.textContent = alt ? '☀ alba' : '☾ noche'; b.setAttribute('aria-label', alt ? 'Cambiar a noche, el modo oscuro' : 'Cambiar a alba, el modo claro'); } });
 

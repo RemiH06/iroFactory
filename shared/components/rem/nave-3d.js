@@ -74,7 +74,8 @@ export async function mount({ canvas, sections, obras, base = '..', reduced = fa
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   // Duotono: la escena se dibuja en una textura y un pase final lleva cada pixel,
   // según su luz, por negro, rojo hondo, rojo y hueso (como la portada de
-  // referencia). Todo oscila entre esos dos polos, vitrales incluidos.
+  // referencia). Todo oscila entre esos dos polos, salvo las obras: sus vitrales
+  // escriben alfa 0 y el pase los deja con su color.
   const rt = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType });
   const grade = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false, toneMapped: false,
@@ -84,12 +85,14 @@ export async function mount({ canvas, sections, obras, base = '..', reduced = fa
       uniform sampler2D src; uniform float exposure, grain; uniform vec3 stops[5]; uniform float at[5]; varying vec2 u;
       vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
       void main(){
-        vec3 c = aces(texture2D(src, u).rgb * exposure);
+        vec4 t = texture2D(src, u);
+        vec3 c = aces(t.rgb * exposure);
         float l = pow(dot(c, vec3(.2126, .7152, .0722)), 1. / 2.2);
         l += (fract(sin(dot(u * 913.7 + grain, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .025;   // grano de papel
         vec3 o = stops[0];
         for (int i = 1; i < 5; i++) o = mix(o, stops[i], smoothstep(at[i - 1], at[i], l));
-        gl_FragColor = vec4(o, 1.);
+        // Los vitrales de las obras (alfa 0) conservan su color: solo tono y sRGB.
+        gl_FragColor = vec4(mix(pow(c, vec3(1. / 2.2)), o, t.a), 1.);
       }`,
   });
   const gradeScene = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), grade);
@@ -286,6 +289,8 @@ export async function mount({ canvas, sections, obras, base = '..', reduced = fa
       const tex = texLoader.load(`${base}/assets/img/rem/vitral/${o.id}-${o.ventana}.webp`);
       tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
       const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, fog: false });
+      // Alfa 0 marca el pixel como obra: el duotono lo deja con sus colores.
+      mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace(/}\s*$/, '  gl_FragColor.a = 0.0;\n}'); };
       glassMats.push({ m: mat, k: 1 });
       const pane = new THREE.Mesh(new THREE.PlaneGeometry(w.w, w.h), mat);
       pane.position.copy(w.c); pane.lookAt(w.c.clone().add(w.n)); pane.userData.obra = o.id;
