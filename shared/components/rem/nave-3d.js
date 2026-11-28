@@ -194,6 +194,40 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
   const candleLights = [];
   const addCandle = (x, y, z, i = 6, d = 9) => { const l = new THREE.PointLight(0xffa860, i, d, 1.6); l.position.set(x, y, z); int.add(l); candleLights.push({ l, base: i, seed: Math.random() * 100 }); };
 
+  // ── Ecolocalización: hasta tres pulsos a la vez. Todos los materiales (menos
+  // los vitrales de las obras y los shaders propios) leen los mismos uniforms:
+  // una esfera que crece desde el punto del clic y enciende lo que toca su borde.
+  const PULSES = 3;
+  const pulseU = {
+    pulses: { value: Array.from({ length: PULSES }, () => new THREE.Vector4(0, 0, 0, -1)) },
+    pulseA: { value: new Float32Array(PULSES) },
+    pulseW: { value: 1 },
+    pulseC: { value: new THREE.Color(0xffd6cf) },
+  };
+  const pulseState = Array.from({ length: PULSES }, () => ({ r: -1, max: 1, speed: 1, life: 0 }));
+  let nextPulse = 0;
+  function echoable(mat) {
+    if (!mat || mat.isShaderMaterial || mat.userData.noPulse || mat.userData.echo) return;
+    mat.userData.echo = true;
+    const prev = mat.onBeforeCompile;
+    mat.onBeforeCompile = (sh, r) => {
+      prev?.call(mat, sh, r);
+      Object.assign(sh.uniforms, pulseU);
+      sh.vertexShader = 'varying vec3 vPulseW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vPulseW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = `varying vec3 vPulseW; uniform vec4 pulses[${PULSES}]; uniform float pulseA[${PULSES}]; uniform float pulseW; uniform vec3 pulseC;\n`
+        + sh.fragmentShader.replace(/}\s*$/, `  float ring = 0.;
+  for (int i = 0; i < ${PULSES}; i++) {
+    if (pulses[i].w < 0.) continue;
+    float d = distance(vPulseW, pulses[i].xyz) - pulses[i].w;
+    ring += pulseA[i] * (exp(-d * d / (pulseW * pulseW)) + .14 * (1. - smoothstep(-pulseW * 6., 0., d)) * step(d, 0.));
+  }
+  gl_FragColor.rgb += pulseC * ring;
+}`);
+    };
+    mat.customProgramCacheKey = () => 'echo' + (prev ? '+' + prev.toString().length : '');
+  }
+  const echoScene = scene => scene.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(echoable); });
+
   const glassMats = [];
   let cathedralMat = null, naveMats = [];
   const bats = [];
@@ -297,6 +331,7 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
     ext.add(b);
   }
 
+  echoScene(ext);
   applyMode(mode);
   resize();
   await warm(ext);
@@ -349,6 +384,7 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
       const tex = texLoader.load(`${base}/assets/img/rem/vitral/${o.id}-${o.ventana}.webp`);
       tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
       const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, fog: false });
+      mat.userData.noPulse = true;   // la obra se ve en su color, sin pulso encima
       // Alfa 0 marca el pixel como obra: el duotono lo deja con sus colores.
       mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace(/}\s*$/, '  gl_FragColor.a = 0.0;\n}'); };
       glassMats.push({ m: mat, k: 1 });
@@ -383,6 +419,7 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
     const beam = new THREE.SpotLight(0xc9d2ee, 60, 26, 0.42, 0.65, 1.4);
     beam.position.set(-2.5, 4, -4); beam.target.position.set(-0.1, FLOOR, 0);
     int.add(beam, beam.target);
+    echoScene(int);
     applyMode(currentMode);
     await warm(int);
     intLoaded = true;
@@ -411,6 +448,46 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
     renderNow();
   }
 
+  // ── Lanzar un pulso ──
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const skyish = new Set([sky, stars, moon, halo]);
+  function pulse(x, y) {
+    const scene = world === 'ext' ? ext : int;
+    ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(scene.children.filter(o => !skyish.has(o)), true).find(h => h.object.visible);
+    const far = world === 'ext' ? 140 : 18;
+    const origin = hit && hit.distance < far * 3 ? hit.point : ray.ray.at(far, new THREE.Vector3());
+    const i = nextPulse++ % PULSES, st = pulseState[i];
+    pulseU.pulses.value[i].set(origin.x, origin.y, origin.z, 0);
+    Object.assign(st, world === 'ext' ? { r: 0, max: 260, speed: 120 } : { r: 0, max: 32, speed: 17 }, { life: 0 });
+    if (reduced) st.r = st.max * 0.18;   // sin onda que viaja: un resplandor fijo que se apaga
+    pulseU.pulseW.value = world === 'ext' ? 5 : 0.55;
+    if (world === 'ext') bats.forEach(b => { b.panic = 1; });
+    if (!running) renderNow();
+  }
+  function stepPulses(dt) {
+    pulseState.forEach((st, i) => {
+      if (st.r < 0) return;
+      st.life += dt;
+      if (!reduced) st.r += st.speed * dt;
+      const f = reduced ? Math.max(0, 1 - st.life / 1.4) : Math.max(0, 1 - st.r / st.max);
+      pulseU.pulseA.value[i] = Math.pow(f, 1.4) * 1.3;
+      pulseU.pulses.value[i].w = st.r;
+      if (f <= 0) { st.r = -1; pulseU.pulses.value[i].w = -1; pulseU.pulseA.value[i] = 0; }
+    });
+  }
+  // Un clic en lo oscuro (no en tarjetas, enlaces ni controles); la tecla E, al centro.
+  const onDown = e => {
+    if (e.button !== 0 || e.target.closest('.card, a, button, input, select, textarea, label, summary, .rem-top, [tabindex]')) return;
+    pulse(e.clientX, e.clientY);
+  };
+  const onKey = e => {
+    if ((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input, textarea, select, [contenteditable]')) pulse(innerWidth / 2, innerHeight / 2);
+  };
+  addEventListener('pointerdown', onDown);
+  addEventListener('keydown', onKey);
+
   // ── Bucle ──
   const clock = new THREE.Timer();
   let running = false, raf = 0;
@@ -427,13 +504,17 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
     fadeEl.style.opacity = fade.toFixed(3);
     if (world === 'ext' && !reduced) {
       for (const b of bats) {
-        b.p += b.s * dt;
-        const x = Math.cos(b.p) * b.r, z = Math.sin(b.p) * b.r + 14, y = b.h + Math.sin(t * 1.3 + b.wob) * 3;
+        // Espantados por un pulso: más rápido y más alto, y se calman en dos segundos.
+        const panic = b.panic || 0;
+        b.panic = Math.max(0, panic - dt * 0.5);
+        b.p += b.s * dt * (1 + panic * 3);
+        const x = Math.cos(b.p) * b.r * (1 + panic * 0.4), z = Math.sin(b.p) * b.r * (1 + panic * 0.4) + 14, y = b.h + Math.sin(t * 1.3 + b.wob) * 3 + panic * 14;
         b.o.lookAt(x - Math.sin(b.p) * b.s * 10, y, z + Math.cos(b.p) * b.s * 10);
         b.o.position.set(x, y, z);
       }
       mixerList.forEach(m => m.update(dt));
     }
+    stepPulses(dt);
     for (const c of candleLights) c.l.intensity = c.base * (0.85 + 0.15 * Math.sin(t * 9 + c.seed) * Math.sin(t * 5.3 + c.seed * 2));
     camera.position.copy(cur.pos); camera.lookAt(cur.look);
     adapt(dt);
@@ -470,7 +551,7 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
     setMode: applyMode,
     poses: P,
     dispose() {
-      stop(); ro.disconnect(); document.removeEventListener('visibilitychange', onVis); removeEventListener('scroll', nearPortal); clearTimeout(intTimer); fadeEl.remove();
+      stop(); ro.disconnect(); document.removeEventListener('visibilitychange', onVis); removeEventListener('scroll', nearPortal); removeEventListener('pointerdown', onDown); removeEventListener('keydown', onKey); clearTimeout(intTimer); fadeEl.remove();
       for (const s of [ext, int]) s.traverse(o => { if (o.isMesh || o.isPoints) { o.geometry?.dispose(); [].concat(o.material).forEach(m => { m?.map?.dispose(); m?.dispose(); }); } });
       disposables.forEach(d => d.dispose?.());
       rt.dispose(); grade.dispose(); gradeScene.geometry.dispose();
