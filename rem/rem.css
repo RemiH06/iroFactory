@@ -41,7 +41,6 @@ main { position: relative; z-index: 2; }
 
 .card {
   max-width: 34rem; background: var(--veil); border: 1px solid var(--line); padding: 1.4rem 1.6rem 1.6rem;
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 .card h2 { font: 400 2.3rem/1.05 var(--f-title); margin-bottom: .5rem; }
 .card p + p { margin-top: .7rem; }
@@ -58,7 +57,10 @@ main { position: relative; z-index: 2; }
   color: var(--text); text-shadow: 0 0 .12em var(--bg), 0 .04em 0 var(--sangre-honda), 0 0 .5em rgba(142, 15, 30, .45);
 }
 .hero-title::first-letter { color: var(--sangre); }
-.venas { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 62vh; pointer-events: none; z-index: 2; }
+.venas {
+  position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 62vh; pointer-events: none; z-index: 2;
+  will-change: transform, opacity;   /* al bajar se hunden y se desvanecen (venas.js) */
+}
 
 /* Obra: la pieza completa y su ficha corta. */
 .obra figure { margin: .8rem 0 .2rem; }
@@ -107,3 +109,7 @@ main { position: relative; z-index: 2; }
 .grimorio { max-width: 52rem; margin: .8rem auto 0; }
 /* El muro de 12 m: en el teléfono la pared se recorre de lado, a una escala que se lee. */
 @media (max-width: 760px) { #salon .sw-wall { min-width: 52rem; } #salon { overflow-x: auto; } }
+/* La escena entra con un fundido cuando ya compiló y subió sus texturas; antes, el fondo del tema. */
+.rem-stage { opacity: 0; transition: opacity .9s ease; }
+.rem-stage.is-ready { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .rem-stage { transition: none; } }

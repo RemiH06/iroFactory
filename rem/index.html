@@ -26,6 +26,15 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
 <link rel="stylesheet" href="../shared/components/rem/proceso.css">
 <link rel="stylesheet" href="../shared/components/rem/grimorio.css">
 <link rel="stylesheet" href="../shared/components/rem/frascos.css">
+<!-- Lo primero que se ve: que el navegador lo baje mientras lee el HTML. -->
+<link rel="modulepreload" href="../shared/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="../shared/components/rem/nave-3d.js">
+<link rel="modulepreload" href="../shared/vendor/three/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="../shared/vendor/three/addons/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="../shared/components/rem/venas.js">
+<link rel="preload" as="fetch" crossorigin href="../assets/models/rem/catedral-colonia.glb">
+<link rel="preload" as="fetch" crossorigin href="../assets/models/rem/arbol-viejo.glb">
+<link rel="preload" as="fetch" crossorigin href="../assets/models/rem/murcielago.glb">
 <script type="importmap">{ "imports": {
   "three": "../shared/vendor/three/three.module.min.js",
   "three/addons/": "../shared/vendor/three/addons/"
@@ -294,7 +303,7 @@ import { initTheme, reduceMotion, onTheme, theme } from '../shared/core/core.js'
 import { OBRAS } from '../assets/data/rem/obras.js';
 import { CATALOGO, ESTADOS } from '../assets/data/rem/catalogo.js';
 import { mount as venas } from '../shared/components/rem/venas.js';
-import { setObra, onObra } from '../shared/components/rem/kit.js';
+import { setObra, onObra, obraActual } from '../shared/components/rem/kit.js';
 import { mount as docArtwork } from '../shared/components/doc-artwork/doc-artwork.js';
 import { mount as proceso } from '../shared/components/rem/proceso.js';
 import { mount as salonWall } from '../shared/components/salon-wall/salon-wall.js';
@@ -306,30 +315,45 @@ import { mount as docSpecimen } from '../shared/components/doc-specimen/doc-spec
 import { mount as frascos } from '../shared/components/rem/frascos.js';
 
 const reduced = reduceMotion.matches;
-venas({ canvas: document.querySelector('.venas'), reduced, until: document.querySelector('[data-station="portal"]') });
+// Las raíces crecen cuando la catedral ya dibujó su primer cuadro (o si no hay escena).
+const raices = venas({ canvas: document.querySelector('.venas'), reduced, until: document.querySelector('[data-station="portal"]') });
+const raicesFallback = setTimeout(() => raices.start(), 6000);
 initTheme({ altClass: 'light', render: (alt, b) => { b.textContent = alt ? '☀ alba' : '☾ noche'; b.setAttribute('aria-label', alt ? 'Cambiar a noche, el modo oscuro' : 'Cambiar a alba, el modo claro'); } });
 
-// ── La obra elegida es la misma en la ficha, la lente y el certificado ──
-const ficha = docArtwork({ el: '#ficha', entries: CATALOGO, states: ESTADOS, sold: 'vendida', base: '../assets/img/rem/', storage: 'rem-ficha', onSelect: setObra });
-const lente = proceso({ el: '#proceso', obras: OBRAS, base: '..', onSelect: setObra });
-const cert = docCertificate({
-  el: '#certificado', entry: () => ficha.current(), storage: 'rem-certificado', reduced,
-  issuer: { name: 'RemLam', place: 'iroFactory' }, seal: { letter: 'R', label: 'Sello de lacre' },
-});
-onObra(id => { ficha.select(id); lente.select(id); cert.refresh(); });
+// ── Plantillas: cada una se monta cuando su sección está a una pantalla de
+// distancia; así no compiten con la portada al abrir el tema. ──
+const later = new Map();
+const lazy = (sel, fn) => later.set(document.querySelector(sel), fn);
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting || !later.has(e.target)) return;
+  const fn = later.get(e.target); later.delete(e.target); io.unobserve(e.target); fn();
+}), { rootMargin: '100% 0px' });
+
+// La obra elegida es la misma en la ficha, la lente y el certificado.
 setObra(CATALOGO[0].id);
+const entryOf = id => CATALOGO.find(c => c.id === id);
+let ficha = null, lente = null, cert = null;
+onObra(id => { ficha?.select(id); lente?.select(id); cert?.refresh(); });
+lazy('#ficha', () => { ficha = docArtwork({ el: '#ficha', entries: CATALOGO, states: ESTADOS, sold: 'vendida', base: '../assets/img/rem/', storage: 'rem-ficha', onSelect: setObra }); ficha.select(obraActual()); });
+lazy('#proceso', () => { lente = proceso({ el: '#proceso', obras: OBRAS, base: '..', onSelect: setObra }); lente.select(obraActual()); });
+lazy('#certificado', () => {
+  cert = docCertificate({
+    el: '#certificado', entry: () => ficha?.current() || entryOf(obraActual()), storage: 'rem-certificado', reduced,
+    issuer: { name: 'RemLam', place: 'iroFactory' }, seal: { letter: 'R', label: 'Sello de lacre' },
+  });
+});
 
 // ── Muro de salón: seis piezas a su medida, en una pared de 12 m ──
-salonWall({
+lazy('#salon', () => salonWall({
   el: '#salon', wall: { w: 1200, h: 420 }, eye: 145, storage: 'rem-muro',
   pieces: CATALOGO.filter(c => ['sherry', 'metro', 'elixir', 'bookworm', 'apolo', 'lambda'].includes(c.id))
     .map(c => ({ id: c.id, title: c.titulo, w: c.medidas.w, h: c.medidas.h, src: `../assets/img/rem/${c.imagen}` })),
-});
+}));
 
 // ── Encargos: el brief compartido, con campos de comisión ──
 const iso = d => d.toISOString().slice(0, 10), plus = (d, w) => new Date(d.getTime() + w * 7 * 864e5);
 const semanas = v => { const d = new Date(v.fecha + 'T12:00'); return isNaN(d) ? 0 : (d - new Date()) / (7 * 864e5); };
-docBrief({
+lazy('#encargos', () => docBrief({
   el: '#encargos', name: 'Encargo · Rem', storage: 'rem-encargo',
   value: { quien: '', tecnica: 'vitral', idea: 'Una ventana para la escalera: el proun de shui, con los peces subiendo hacia la luz.', lugar: 'Escalera de casa, ventana al poniente: le da el sol de la tarde.', medidas: '90 × 180 cm', fecha: iso(plus(new Date(), 12)), presupuesto: 'b', referencias: ['shui', 'odysseus'] },
   fields: [
@@ -357,11 +381,12 @@ docBrief({
       [f(plus(hoy, 1)), 'Boceto aprobado'], [f(plus(hoy, 3)), 'Cartón a escala'], [f(plus(hoy, 6)), 'Vidrio cortado y emplomado'], [f(fin), v.tecnica === 'mosaico' ? 'Entrega del mosaico' : 'Entrega e instalación'],
     ] }];
   },
-});
+}));
 
-grimorio({ el: '#grimorio', reduced });
+lazy('#grimorio', () => grimorio({ el: '#grimorio', reduced }));
 
 // ── Base común: prosa, tipografía, contraste y tintas ──
+lazy('#sacristia-sec', () => {
 docProse();
 docSpecimen({
   type: { el: '#rem-type', fonts: [
@@ -375,6 +400,8 @@ frascos({ el: '#frascos', reduced, tokens: [
   ['--bg', 'Hollín', 'el fondo de la nave'], ['--surf', 'Losa', 'tarjetas y fichas'], ['--text', 'Hueso', 'el texto'],
   ['--muted', 'Ceniza', 'lo secundario'], ['--sangre', 'Sangre', 'enlaces y capitulares'], ['--sangre-honda', 'Sangre honda', 'raíces y lacre'], ['--line', 'Plomo', 'filetes y bordes'],
 ] });
+});
+later.forEach((_, el) => io.observe(el));
 
 // ── Créditos (lista y lápidas) ──
 const creditos = await fetch('../assets/data/rem/creditos.json').then(r => r.json()).catch(() => ({}));
@@ -396,11 +423,11 @@ import('../shared/components/rem/nave-3d.js').then(async ({ mount }) => {
   const nave = await mount({
     canvas, obras: OBRAS, lapidas, reduced, mode: theme.alt ? 'alba' : 'noche',
     sections: [...document.querySelectorAll('[data-station]')],
-    onReady: w => { document.body.dataset[w] = '1'; if (w === 'int') document.body.dataset.ready = '1'; },
+    onReady: w => { document.body.dataset[w] = '1'; if (w === 'ext') { clearTimeout(raicesFallback); raices.start(); } if (w === 'int') document.body.dataset.ready = '1'; },
   });
-  if (!nave) return;
+  if (!nave) { raices.start(); return; }
   onTheme(() => nave.setMode(theme.alt ? 'alba' : 'noche'));
-}).catch(e => { console.error(e); canvas.remove(); });
+}).catch(e => { console.error(e); canvas.remove(); raices.start(); });
 </script>
 </body>
 </html>

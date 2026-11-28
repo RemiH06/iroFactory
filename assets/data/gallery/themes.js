@@ -6,7 +6,8 @@
 // color   · el del gajo en la marca (shared/components/brand/brand.js)
 // title   · la letra de títulos del tema: archivo de assets/fonts o familia de Bunny
 // proun   · collage del tema por modo; `tint` lo pasa a duotono (forge no tiene proun)
-//           (mirai tampoco: lleva una lámina de su compositor de formas, _dev/mirai-lamina.html)
+//           (mirai tampoco: lleva una lámina de su compositor de formas, _dev/mirai-lamina.html;
+//           rem, una de su portada sin título, en noche y en alba)
 // env     · fondo y texto del modo por defecto, para la muestra
 // born    · fecha del primer commit del tema
 
@@ -179,5 +180,18 @@ export const THEMES = [
     proun: { light: 'assets/img/metro/0d2ad5a2d2.webp', dark: 'assets/img/metro/7567d1790a.webp' },
     palette: ['#FF4560', '#F5A623', '#00E5A0', '#457BFF', '#9B6DFF', '#FF7A30'],
     env: { bg: '#0A0C10', text: '#E8EAF0' },
+  },
+  {
+    id: 'rem', color: '#B3122A', born: '2026-11-27',
+    purpose: 'Portafolio de obra artística',
+    pitch: 'Una catedral gótica en un bosque, de noche, en negro y rojo: se entra por el portal y en cada vitral de la nave hay una obra, en su color.',
+    nav: 'El recorrido mismo: el scroll lleva la cámara del bosque al portal, por la nave y hasta el ábside; cada sección es una estación.',
+    toy: 'Una lente de reflectografía que deja ver, debajo del vidrio terminado, las etapas reales del taller: color, plomo, grisalla y luz.',
+    template: 'Ficha de pieza con cédula y punto rojo, muro de salón a escala, encargos, grimorio de la artista y certificado de autenticidad con sello de lacre.',
+    mode: 'noche · alterno alba', fonts: 'UnifrakturMaguntia · Alegreya · Fira Code',
+    title: { family: 'UnifrakturMaguntia', bunny: 'unifrakturmaguntia:400' },
+    proun: { light: 'assets/img/rem/proun_light.webp', dark: 'assets/img/rem/proun_dark.webp' },
+    palette: ['#0B0708', '#8E0F1E', '#EA3E53', '#EFE5E2', '#170C0E', '#B29A98'],
+    env: { bg: '#0B0708', text: '#EFE5E2' },
   },
 ];
