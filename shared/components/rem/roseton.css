@@ -1,0 +1,34 @@
+/* rem · el rosetón: piedra, plomo y vidrio rojo; lo visitado se enciende. */
+.rs-mini { width: 2.6rem; height: 2.6rem; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.rs-mini svg { width: 100%; height: 100%; display: block; }
+.rs-mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.rs-frame { fill: var(--surf); stroke: var(--text); stroke-opacity: .55; stroke-width: 2.4; }
+.rs-lead { fill: none; stroke: var(--text); stroke-opacity: .35; stroke-width: 1.2; }
+.rs-lead.thin { stroke-width: .6; stroke-opacity: .25; }
+.rs-petal { fill: var(--sangre-honda); fill-opacity: .55; stroke: var(--text); stroke-opacity: .45; stroke-width: 1; transition: fill-opacity .3s ease, fill .3s ease; }
+.rs-petal.is-here { fill: var(--sangre); fill-opacity: .9; }
+.rs-dot { fill: var(--bg); stroke: var(--text); stroke-opacity: .5; stroke-width: 1; transition: fill .3s ease; }
+.rs-dot.is-seen { fill: var(--sangre-honda); }
+.rs-dot.is-here { fill: var(--sangre); stroke: var(--text); stroke-opacity: 1; stroke-width: 1.6; }
+.rs-oculus { fill: var(--bg); stroke: var(--text); stroke-opacity: .7; stroke-width: 1.4; }
+.rs-oculus.is-here { fill: var(--sangre-honda); }
+.rs-r { font: 400 22px var(--f-title); fill: var(--sangre); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.rs-name { font: 400 7.6px var(--f-mono); letter-spacing: .04em; fill: var(--text); text-anchor: middle; dominant-baseline: middle; pointer-events: none; text-transform: uppercase; }
+.rs-mini .rs-r { font-size: 30px; }
+
+/* El rosetón grande: baja desde la barra. */
+.rs-panel {
+  position: fixed; top: 3.6rem; right: clamp(1rem, 4vw, 2.5rem); z-index: 6; width: min(24rem, calc(100vw - 2rem));
+  background: var(--bg); border: 1px solid var(--line); padding: 1rem 1rem .8rem; text-align: center; box-shadow: 0 14px 40px rgba(11, 7, 8, .55);
+  opacity: 0; transform: translateY(-8px) scale(.96); transform-origin: top right; transition: opacity .25s ease, transform .25s ease;
+}
+.rs-panel.is-open { opacity: 1; transform: none; }
+.rs-panel svg { width: 100%; height: auto; display: block; }
+.rs-panel [role="button"] { cursor: pointer; }
+.rs-panel .rs-dot:hover, .rs-panel .rs-oculus:hover { fill: var(--sangre); }
+.rs-panel .rs-petal:hover { fill-opacity: .85; }
+.rs-panel [role="button"]:focus { outline: none; }
+.rs-panel [role="button"]:focus-visible { stroke: var(--accent); stroke-width: 2.6; stroke-opacity: 1; }
+.rs-here { font-style: italic; margin-top: .5rem; }
+.rs-hint { font: .7rem var(--f-mono); color: var(--muted); margin-top: .2rem; }
+@media (prefers-reduced-motion: reduce) { .rs-panel, .rs-petal, .rs-dot { transition: none; } }
