@@ -10,6 +10,7 @@
 //       regionLead false: el plomo no sigue las fronteras de color del cartón (solo vidrios y bordes);
 //       edgeKeep fracción de vidrios donde los bordes del dibujo ponen plomo (1: todos);
 //       circles plomo circular [cx, cy, r] en pixeles del original a 1280 × 720;
+//       fx centro horizontal del recorte para la ventana (0 a 1; si falta, donde más dibujo hay);
 //       cell tamaño de los vidrios (fracción del ancho); lead grosor del plomo.
 //
 // Lo que no se dice toma el valor de DEFAULT.
@@ -46,4 +47,9 @@ export const OBRAS = [
   { id: 'shui', paint: { style: 'mosaico' } },
   // La franja morada es casi negra en el original.
   { id: 'tarot', paint: { lift: 1 } },
-].map(o => ({ id: o.id, cut: { ...DEFAULT.cut, ...o.cut }, paint: { ...DEFAULT.paint, ...o.paint } }));
+].map((o, i) => ({
+  id: o.id, cut: { ...DEFAULT.cut, ...o.cut }, paint: { ...DEFAULT.paint, ...o.paint },
+  // Ventana en la nave de rem: las ocho bajas de las naves laterales, en orden de
+  // recorrido, y las tres bajas del ábside (tarot al centro, detrás del altar).
+  ventana: i < 8 ? 'nave' : 'abside',
+}));

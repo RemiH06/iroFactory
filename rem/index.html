@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<!--
+rem_theme · iroFactory · https://github.com/RemiH06/iroFactory
+Copyright (c) 2026 RemLam (@RemiH06) · MIT License (ver LICENSE en el repo).
+Este tema solo compone: los componentes viven en shared/ y conservan su propia
+licencia. Los modelos 3D son de Sketchfab (CC BY y CC0); sus autores están en
+las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTICES.md.
+-->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rem_theme · Nave nocturna</title>
+<link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+<meta name="description" content="rem: tema de documentación para portafolios de obra artística. Una catedral gótica en un bosque, de noche: el recorrido entra por el portal y avanza por la nave, con una obra en cada vitral, hasta el ábside.">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=unifrakturmaguntia:400|alegreya:400,400i,700|fira-code:400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core/core.css">
+<link rel="stylesheet" href="rem.css">
+<script type="importmap">{ "imports": {
+  "three": "../shared/vendor/three/three.module.min.js",
+  "three/addons/": "../shared/vendor/three/addons/"
+} }</script>
+</head>
+<body>
+<canvas class="rem-stage" aria-hidden="true"></canvas>
+
+<header class="rem-top">
+  <a class="rem-brand" href="#portada" aria-label="rem · portada">rem</a>
+  <button class="rem-btn" type="button" data-theme-toggle aria-label="Cambiar a alba, el modo claro">☾ noche</button>
+</header>
+
+<main>
+  <section class="station hero" data-station="hero" id="portada">
+    <h1 class="hero-title">Rem</h1>
+    <p class="hero-sub">Nave nocturna: una catedral en el bosque donde cada vitral es una obra.<span class="hint">baja para entrar ↓</span></p>
+    <canvas class="venas" aria-hidden="true"></canvas>
+  </section>
+
+  <section class="station" data-station="sendero" data-side="right">
+    <article class="card">
+      <p class="kicker">el sendero</p>
+      <h2>Portafolio de obra</h2>
+      <p>rem es la piel de iroFactory para documentar obra artística: galería, ficha de cada pieza y su proceso. Aquí la galería es una nave gótica y las piezas son sus vitrales.</p>
+      <p>Las once obras son los prouns de la colección, cortados en vidrio y emplomados, o puestos en mosaico, a partir de su vectorización.</p>
+    </article>
+  </section>
+
+  <section class="station" data-station="portal" data-side="center">
+    <article class="card"><p class="kicker">el portal</p><h2>Entra</h2><p>Adentro no hay más luz que la que pasa por el vidrio.</p></article>
+  </section>
+
+  <section class="station" data-station="nartex" data-side="left">
+    <article class="card">
+      <p class="kicker">el nártex</p>
+      <h2>La nave</h2>
+      <p>Cuatro tramos con un vitral a cada lado, y tres más en el ábside. Cada uno es un proun: el plomo separa los colores grandes y el dibujo va pintado en grisalla, como en un vitral de verdad.</p>
+    </article>
+  </section>
+
+  <section class="station obra" data-station="obra-0" data-side="right" id="apolo">
+    <article class="card">
+      <p class="kicker">01 · tramo I, izquierda</p>
+      <h2>Proun de apolo</h2>
+      <p>Fuego que baja a morado sobre una escalinata. En teselas, el degradado se vuelve grano y la escalinata, ritmo.</p>
+      <figure><img src="../assets/img/rem/vitral/apolo.webp" alt="El proun de apolo como mosaico, completo" loading="lazy" width="1600" height="900"></figure>
+      <dl><dt>técnica</dt><dd>mosaico a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../apolo/">apolo</a></dd></dl>
+    </article>
+  </section>
+  <section class="station obra" data-station="obra-1" data-side="left" id="bookworm">
+    <article class="card">
+      <p class="kicker">02 · tramo I, derecha</p>
+      <h2>Proun de bookworm</h2>
+      <p>Libros que flotan en un invernadero verde. La tesela guarda el brillo del centro y deja la penumbra a los lomos.</p>
+      <figure><img src="../assets/img/rem/vitral/bookworm.webp" alt="El proun de bookworm como mosaico, completo" loading="lazy" width="1600" height="900"></figure>
+      <dl><dt>técnica</dt><dd>mosaico a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../bookworm/">bookworm</a></dd></dl>
+    </article>
+  </section>
+  <section class="station obra" data-station="obra-2" data-side="right" id="disco">
+    <article class="card">
+      <p class="kicker">03 · tramo II, izquierda</p>
+      <h2>Proun de disco</h2>
+      <p>Flores, plantas y cristal en todos los colores. El plomo sigue sus manchas grandes y la grisalla dibuja los pétalos.</p>
+      <figure><img src="../assets/img/rem/vitral/disco.webp" alt="El proun de disco como vitral, completo" loading="lazy" width="1600" height="900"></figure>
+      <dl><dt>técnica</dt><dd>vitral a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../disco/">disco</a></dd></dl>
+    </article>
+  </section>
+  <section class="station obra" data-station="obra-3" data-side="left" id="elixir">
+    <article class="card">
+      <p class="kicker">04 · tramo II, derecha</p>
+      <h2>Proun de elixir</h2>
+      <p>Gatos en negro sobre cian y cobalto. Cada bloque de color es un vidrio; las siluetas van pintadas encima.</p>
+      <figure><img src="../assets/img/rem/vitral/elixir.webp" alt="El proun de elixir como vitral, completo" loading="lazy" width="1600" height="900"></figure>
+      <dl><dt>técnica</dt><dd>vitral a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../elixir/">elixir</a></dd></dl>
+    </article>
+  </section>
+  <section class="station obra" data-station="obra-4" data-side="right" id="lambda">
+    <article class="card">
+      <p class="kicker">05 · tramo III, izquierda</p>
+      <h2>Proun de lambda</h2>
+      <p>Círculos, zigzag y fórmulas de pizarrón. Plomo circular alrededor de cada círculo y ninguna línea que cruce la obra.</p>
+      <figure><img src="../assets/img/rem/vitral/lambda.webp" alt="El proun de lambda como vitral, completo" loading="lazy" width="1600" height="900"></figure>
+      <dl><dt>técnica</dt><dd>vitral a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../lambda/">lambda</a></dd></dl>
+    </article>
+  </section>
+  <section class="station obra" data-station="obra-5" data-side="left" id="ludus">
+    <article class="card">
+      <p class="kicker">06 · tramo III, derecha</p>
+      <h2>Proun de ludus</h2>
+      <p>Un sol y figuras de colores puros sobre negro. La más clara de todas: sus cortes de color ya son su dibujo.</p>
+      <figure><img src="../assets/img/rem/vitral/ludus.webp" alt="El proun de ludus como vitral, completo" loading="lazy" width="1600" height="900"></figure>
+      <dl><dt>técnica</dt><dd>vitral a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../ludus/">ludus</a></dd></dl>
+    </article>
+  </section>
+  <section class="station obra" data-station="obra-6" data-side="right" id="metro">
+    <article class="card">
+      <p class="kicker">07 · tramo IV, izquierda</p>
+      <h2>Proun de metro</h2>
+      <p>Una vía que corre hacia la ciudad, en cian y magenta. El andén es un solo vidrio grande, partido por el peso.</p>
+      <figure><img src="../assets/img/rem/vitral/metro.webp" alt="El proun de metro como vitral, completo" loading="lazy" width="1600" height="900"></figure>
+      <dl><dt>técnica</dt><dd>vitral a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../metro/">metro</a></dd></dl>
+    </article>
+  </section>
+  <section class="station obra" data-station="obra-7" data-side="left" id="odysseus">
+    <article class="card">
+      <p class="kicker">08 · tramo IV, derecha</p>
+      <h2>Proun de odysseus</h2>
+      <p>Una mariposa sobre el mar. Sus alas, que con plomo se perdían, en teselas se leen enteras.</p>
+      <figure><img src="../assets/img/rem/vitral/odysseus.webp" alt="El proun de odysseus como mosaico, completo" loading="lazy" width="1600" height="900"></figure>
+      <dl><dt>técnica</dt><dd>mosaico a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../odysseus/">odysseus</a></dd></dl>
+    </article>
+  </section>
+  <section class="station obra" data-station="obra-8" data-side="right" id="sherry">
+    <article class="card">
+      <p class="kicker">09 · ábside, izquierda</p>
+      <h2>Proun de sherry</h2>
+      <p>Un chip, una mano y cuadros de color sobre gris. Mosaico de piedra con tres teselas de vidrio.</p>
+      <figure><img src="../assets/img/rem/vitral/sherry.webp" alt="El proun de sherry como mosaico, completo" loading="lazy" width="1600" height="900"></figure>
+      <dl><dt>técnica</dt><dd>mosaico a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../sherry/">sherry</a></dd></dl>
+    </article>
+  </section>
+  <section class="station obra" data-station="obra-9" data-side="left" id="shui">
+    <article class="card">
+      <p class="kicker">10 · ábside, derecha</p>
+      <h2>Proun de shui</h2>
+      <p>Peces y una mantarraya que brillan sobre agua oscura, tesela por tesela.</p>
+      <figure><img src="../assets/img/rem/vitral/shui.webp" alt="El proun de shui como mosaico, completo" loading="lazy" width="1600" height="900"></figure>
+      <dl><dt>técnica</dt><dd>mosaico a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../shui/">shui</a></dd></dl>
+    </article>
+  </section>
+  <section class="station obra" data-station="obra-10" data-side="right" id="tarot">
+    <article class="card">
+      <p class="kicker">11 · ábside, al centro</p>
+      <h2>Proun de tarot</h2>
+      <p>Cráneos de ave en franjas roja, morada y verde. Detrás del altar, el memento mori cierra la nave.</p>
+      <figure><img src="../assets/img/rem/vitral/tarot.webp" alt="El proun de tarot como vitral, completo" loading="lazy" width="1600" height="900"></figure>
+      <dl><dt>técnica</dt><dd>vitral a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../tarot/">tarot</a></dd></dl>
+    </article>
+  </section>
+
+  <section class="station" data-station="crucero" data-side="center">
+    <article class="card">
+      <p class="kicker">el crucero</p>
+      <h2>Proceso</h2>
+      <p>Cada vitral pasó por las mismas capas: el proun, sus colores cuantizados, las regiones, el plomo y la luz. Aquí se podrán ver una por una.</p>
+    </article>
+  </section>
+
+  <section class="station" data-station="abside" data-side="left">
+    <article class="card">
+      <p class="kicker">el ábside</p>
+      <h2>Al fondo, el altar</h2>
+      <p>El atril con su libro abierto, los candelabros y la cruz. Las velas son lo único que se mueve.</p>
+    </article>
+  </section>
+
+  <section class="station" data-station="lapidas" data-side="right">
+    <article class="card">
+      <p class="kicker">las lápidas</p>
+      <h2>Quienes hicieron esto</h2>
+      <ul class="creditos" id="creditos"></ul>
+      <p><small>rem · iroFactory · MIT · tipografía UnifrakturMaguntia, Alegreya y Fira Code (Bunny Fonts)</small></p>
+    </article>
+  </section>
+</main>
+
+<script type="module">
+import { initTheme, reduceMotion, onTheme, theme } from '../shared/core/core.js';
+import { OBRAS } from '../assets/data/rem/obras.js';
+import { mount as venas } from '../shared/components/rem/venas.js';
+
+venas({ canvas: document.querySelector('.venas'), reduced: reduceMotion.matches });
+
+initTheme({ altClass: 'light', render: (alt, b) => { b.textContent = alt ? '☀ alba' : '☾ noche'; b.setAttribute('aria-label', alt ? 'Cambiar a noche, el modo oscuro' : 'Cambiar a alba, el modo claro'); } });
+
+// Créditos de los modelos, de creditos.json.
+fetch('../assets/data/rem/creditos.json').then(r => r.json()).then(c => {
+  document.getElementById('creditos').innerHTML = Object.values(c).map(m =>
+    `<li><a href="${m.url}">${m.title}</a><br><small>${m.author} · ${m.license}</small></li>`).join('');
+});
+
+const canvas = document.querySelector('.rem-stage');
+import('../shared/components/rem/nave-3d.js').then(async ({ mount }) => {
+  const nave = await mount({
+    canvas, obras: OBRAS, reduced: reduceMotion.matches, mode: theme.alt ? 'alba' : 'noche',
+    sections: [...document.querySelectorAll('[data-station]')],
+    onReady: w => { document.body.dataset[w] = '1'; if (w === 'int') document.body.dataset.ready = '1'; },
+  });
+  if (!nave) return;
+  onTheme(() => nave.setMode(theme.alt ? 'alba' : 'noche'));
+  window.__nave = nave;
+}).catch(e => { console.error(e); canvas.remove(); });
+</script>
+</body>
+</html>

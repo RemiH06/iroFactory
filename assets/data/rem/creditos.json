@@ -1,0 +1,132 @@
+{
+  "catedral-colonia": {
+    "uid": "200bac005a2e42458e64060d9719cd06",
+    "title": "Cologne Cathedral",
+    "author": "Shahriar Shahrabi",
+    "authorUrl": "https://sketchfab.com/shahriyarshahrabi",
+    "license": "CC Attribution",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "url": "https://sketchfab.com/3d-models/cologne-cathedral-200bac005a2e42458e64060d9719cd06",
+    "faces": 367835
+  },
+  "nave": {
+    "uid": "eb6cf543aa7d45e3acee49887ae3135c",
+    "title": "Old church modeling - Interior Scene",
+    "author": "Aurélien Martel",
+    "authorUrl": "https://sketchfab.com/aurelien_martel",
+    "license": "CC Attribution",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "url": "https://sketchfab.com/3d-models/old-church-modeling-interior-scene-eb6cf543aa7d45e3acee49887ae3135c",
+    "faces": 306300
+  },
+  "boveda-senlis": {
+    "uid": "461c7770fad34ae09377f9d267bcdeb6",
+    "title": "Vault, Senlis Cathedral, France",
+    "author": "Zoilo",
+    "authorUrl": "https://sketchfab.com/iliedom",
+    "license": "CC Attribution",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "url": "https://sketchfab.com/3d-models/vault-senlis-cathedral-france-461c7770fad34ae09377f9d267bcdeb6",
+    "faces": 658554
+  },
+  "roseton": {
+    "uid": "9785040d7f5245a38a2c4b1f15912b5c",
+    "title": "Rosetón 2021 Rose window",
+    "author": "carlos.moreno.g",
+    "authorUrl": "https://sketchfab.com/carlos.moreno.g",
+    "license": "CC Attribution",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "url": "https://sketchfab.com/3d-models/roseton-2021-rose-window-9785040d7f5245a38a2c4b1f15912b5c",
+    "faces": 101668
+  },
+  "arbol-viejo": {
+    "uid": "3cb4d59eb4844dc4802480e9ee53785e",
+    "title": "Old tree",
+    "author": "evolveduk",
+    "authorUrl": "https://sketchfab.com/evolveduk",
+    "license": "CC Attribution",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "url": "https://sketchfab.com/3d-models/old-tree-3cb4d59eb4844dc4802480e9ee53785e",
+    "faces": 8107
+  },
+  "robles": {
+    "uid": "750fac732a8c453e9dd748f1396275fa",
+    "title": "3 English Oak Set (Quercus Robur) *Updated",
+    "author": "Yag1z",
+    "authorUrl": "https://sketchfab.com/Yag1z",
+    "license": "CC Attribution",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "url": "https://sketchfab.com/3d-models/3-english-oak-set-quercus-robur-updated-750fac732a8c453e9dd748f1396275fa",
+    "faces": 28379
+  },
+  "cruz-cementerio": {
+    "uid": "1fa4ab76d8514d5bab79912faca486fd",
+    "title": "Ornate Cross, St. Peter's Church of Llanwenarth",
+    "author": "Thomas Flynn",
+    "authorUrl": "https://sketchfab.com/nebulousflynn",
+    "license": "CC Attribution",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "url": "https://sketchfab.com/3d-models/ornate-cross-st-peters-church-of-llanwenarth-1fa4ab76d8514d5bab79912faca486fd",
+    "faces": 160342
+  },
+  "candelabro": {
+    "uid": "a3467b35348244b6a26897d46f218f86",
+    "title": "Medieval Candelabra (Free Download)",
+    "author": "NeverSleep",
+    "authorUrl": "https://sketchfab.com/neversleep",
+    "license": "CC Attribution",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "url": "https://sketchfab.com/3d-models/medieval-candelabra-free-download-a3467b35348244b6a26897d46f218f86",
+    "faces": 9952
+  },
+  "velas": {
+    "uid": "56a68205dae649a388c6e3ba04145a9e",
+    "title": "Candles Asset Pack",
+    "author": "Em Marshall",
+    "authorUrl": "https://sketchfab.com/emarshall",
+    "license": "CC Attribution",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "url": "https://sketchfab.com/3d-models/candles-asset-pack-56a68205dae649a388c6e3ba04145a9e",
+    "faces": 31444
+  },
+  "atril-grimorio": {
+    "uid": "96622987667c4b30b85c6867afbb64c0",
+    "title": "Arcane Grimoire on Lectern",
+    "author": "Noobozkurt",
+    "authorUrl": "https://sketchfab.com/noobozkurt",
+    "license": "CC0 Public Domain",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://sketchfab.com/3d-models/arcane-grimoire-on-lectern-96622987667c4b30b85c6867afbb64c0",
+    "faces": 29784
+  },
+  "cruz-altar": {
+    "uid": "c394785cdb6f4a01b4e804bd7c307ec9",
+    "title": "Altar cross (napriestolnyj)",
+    "author": "Virtual Museums of Małopolska",
+    "authorUrl": "https://sketchfab.com/WirtualneMuzeaMalopolski",
+    "license": "CC0 Public Domain",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://sketchfab.com/3d-models/altar-cross-napriestolnyj-c394785cdb6f4a01b4e804bd7c307ec9",
+    "faces": 262546
+  },
+  "retablo": {
+    "uid": "931b869d79854e0cb8b8a227e79ae150",
+    "title": "Portable small altar",
+    "author": "Virtual Museums of Małopolska",
+    "authorUrl": "https://sketchfab.com/WirtualneMuzeaMalopolski",
+    "license": "CC0 Public Domain",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://sketchfab.com/3d-models/portable-small-altar-931b869d79854e0cb8b8a227e79ae150",
+    "faces": 29415
+  },
+  "murcielago": {
+    "uid": "28af38de4d2c401d809148c7f63a73f9",
+    "title": "Bat",
+    "author": "matisosanimation",
+    "authorUrl": "https://sketchfab.com/matisosanimation",
+    "license": "CC Attribution",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "url": "https://sketchfab.com/3d-models/bat-28af38de4d2c401d809148c7f63a73f9",
+    "faces": 5232
+  }
+}
