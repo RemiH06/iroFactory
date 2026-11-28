@@ -1,0 +1,42 @@
+/* DOC CERTIFICATE · papel, tinta y lacre los pone el tema (--paper, --paper-ink, --wax…). */
+.ct-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+@media (max-width: 760px) { .ct-grid { grid-template-columns: 1fr; } }
+.ct-paper {
+  position: relative; background: var(--paper, #ece2dd); color: var(--paper-ink, #1f0d10); padding: 1.6rem 1.8rem 1.2rem;
+  border: 1px solid var(--line); box-shadow: inset 0 0 0 6px var(--paper, #ece2dd), inset 0 0 0 7px rgba(31, 13, 16, .35);
+  --muted: #6b4a44;
+}
+.ct-kicker { font: .7rem var(--f-mono, monospace); letter-spacing: .14em; text-transform: uppercase; text-align: center; color: var(--muted); }
+.ct-title { font: 400 2.4rem/1.05 var(--f-title, serif); text-align: center; margin: .35rem 0 1rem; }
+.ct-data { display: grid; grid-template-columns: auto 1fr; gap: .2rem .9rem; font-size: .9rem; }
+.ct-data dt { font: .7rem var(--f-mono, monospace); color: var(--muted); padding-top: .2rem; }
+.ct-text { margin-top: 1rem; font-size: .95rem; font-style: italic; }
+.ct-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 1.2rem; }
+.ct-sign { display: flex; flex-direction: column; min-width: 12rem; }
+.ct-signature { font: italic 400 1.9rem/1 var(--f-title, serif); min-height: 1.9rem; transform: rotate(-3deg); transform-origin: left bottom; }
+.ct-line { border-bottom: 1px solid var(--paper-ink, #1f0d10); margin-top: .2rem; }
+.ct-sign small { font: .65rem var(--f-mono, monospace); color: var(--muted); margin-top: .2rem; }
+.ct-no { margin-top: .8rem; font: .68rem var(--f-mono, monospace); color: var(--muted); text-align: right; }
+/* El sello: invisible hasta que se estampa. */
+.ct-seal { width: 6.2rem; aspect-ratio: 1; opacity: 0; transform: scale(1.6) rotate(-14deg); filter: drop-shadow(0 3px 2px rgba(31, 13, 16, .35)); }
+.is-sealed .ct-seal { opacity: 1; transform: scale(1) rotate(-8deg); }
+.is-stamping .ct-seal { animation: ct-stamp .7s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes ct-stamp { 0% { opacity: 0; transform: scale(1.9) rotate(-24deg); } 55% { opacity: 1; transform: scale(.94) rotate(-6deg); } 100% { opacity: 1; transform: scale(1) rotate(-8deg); } }
+.ct-form { display: grid; gap: .25rem; }
+.ct-form label { font: .72rem var(--f-mono, monospace); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: .45rem; }
+.ct-form input { font: inherit; color: var(--text); background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: .2rem 0; }
+.ct-form input:focus { outline: none; border-bottom-color: var(--accent); }
+.ct-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.ct-btn { font: .78rem var(--f-mono, monospace); color: var(--text); background: var(--surf); border: 1px solid var(--line); padding: .4rem .7rem; cursor: pointer; }
+.ct-btn.primary { border-color: var(--accent); color: var(--accent); }
+.ct-status { min-height: 1.2em; font-size: .85rem; color: var(--muted); margin-top: .3rem; }
+/* Imprimir: solo el certificado. */
+@media print {
+  body.print-cert * { visibility: hidden !important; }
+  body.print-cert .is-printing .ct-paper, body.print-cert .is-printing .ct-paper * { visibility: visible !important; }
+  body.print-cert .is-printing .ct-paper { position: fixed; inset: 1.5cm; box-shadow: none; }
+}
+/* En pantallas angostas el pie no puede empujar el ancho de la página. */
+.ct-grid > * { min-width: 0; }
+.ct-sign { min-width: 0; flex: 1; }
+@media (max-width: 520px) { .ct-paper { padding: 1.1rem 1rem 1rem; } .ct-title { font-size: 1.9rem; } .ct-seal { width: 4.4rem; } .ct-signature { font-size: 1.5rem; } }

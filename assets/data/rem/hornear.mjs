@@ -6,7 +6,8 @@
 //   npm i --prefix _dev playwright-core
 // Uso, desde la raíz: node assets/data/rem/hornear.mjs [obra ...]
 // Sale assets/img/rem/vitral/<obra>.webp (1600 × 900) y <obra>-<ventana>.webp
-// (solo la forma de la ventana que le toca, según obras.js).
+// (solo la forma de la ventana que le toca, según obras.js), y en capas/ las
+// etapas del taller (<obra>-1 color, -2 plomo o junta, -3 grisalla o bisel; 960 × 540).
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +23,7 @@ const VENTANAS = { nave: 4.02 / 7.35, abside: 3.41 / 5.28 };
 
 const { OBRAS } = await import('./obras.js');
 const pick = process.argv.slice(2);
-mkdirSync(out, { recursive: true });
+mkdirSync(join(out, 'capas'), { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage();
 await page.goto('http://127.0.0.1:8037/assets/data/rem/hornear.html');
@@ -33,6 +34,7 @@ for (const { id, ventana } of OBRAS.filter(o => !pick.length || pick.includes(o.
   const r = await page.evaluate(([id, v]) => window.hornear(id, v), [id, { [ventana]: VENTANAS[ventana] }]);
   save(`${id}.webp`, r.full);
   for (const [name, c] of Object.entries(r.crops)) save(`${id}-${name}.webp`, c.url);
+  r.capas.forEach((url, i) => save(`capas/${id}-${i + 1}.webp`, url));
   console.log(`✓ ${id} (${Date.now() - t0} ms) · centro del recorte ${Object.values(r.crops).map(c => c.fx).join(' / ')}`);
 }
 await browser.close();

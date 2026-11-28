@@ -4,11 +4,16 @@ body {
   --sangre: #ea3e53; --sangre-honda: #8e0f1e; --accent: #ea3e53;
   --line: #3b1b20; --veil: rgba(11, 7, 8, 0.8);
   --f-title: 'UnifrakturMaguntia', serif; --f-body: 'Alegreya', serif; --f-mono: 'Fira Code', monospace;
+  /* nombres que usan los componentes compartidos */
+  --border: var(--line); --text2: var(--muted); --mono: var(--f-mono); --display: var(--f-title);
+  --paper: #ece2dd; --paper-ink: #1f0d10; --wax: #9e1024; --wax-hi: #d9344a; --wax-lo: #4a0610; --dot: #c8102e;
+  --wall: #1d1214; --frame: #0b0708;
 }
 body.light {
   --bg: #f2ebe8; --surf: #e7dcd8; --text: #1a0a0d; --muted: #5e4146;
   --sangre: #a8122a; --sangre-honda: #a8122a; --accent: #a8122a;
   --line: #d2bfbb; --veil: rgba(242, 235, 232, 0.84);
+  --paper: #f7f1ee; --wall: #e2d6d2; --frame: #1a0a0d;
 }
 
 html { background: var(--bg); }
@@ -74,3 +79,31 @@ main { position: relative; z-index: 2; }
 /* Las fichas de obra, angostas y en la orilla: el vitral queda libre al centro. */
 .obra .card { max-width: 25rem; }
 .obra.station { padding-left: clamp(1rem, 2.5vw, 2rem); padding-right: clamp(1rem, 2.5vw, 2rem); }
+
+/* Estaciones anchas: las plantillas necesitan espacio; la escena sigue detrás. */
+.station.wide { min-height: 120vh; padding-top: 10vh; padding-bottom: 10vh; }
+.station.wide .card { max-width: min(68rem, 100%); width: 100%; }
+.card .note { margin-top: .8rem; font-size: .85rem; color: var(--muted); font-style: italic; }
+.card h3.sub { font: 400 1.6rem/1.1 var(--f-title); margin: 1.6rem 0 .6rem; }
+.card h3.sub::first-letter { color: var(--sangre); }
+.tpl { margin-top: 1rem; }
+.card blockquote { margin: 1rem 0; padding: .2rem 0 .2rem 1rem; border-left: 2px solid var(--sangre); font-style: italic; }
+.card blockquote footer { font-style: normal; font-size: .85rem; color: var(--muted); margin-top: .3rem; }
+.doc-layout { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 1.5rem; margin-top: .8rem; }
+@media (max-width: 860px) { .doc-layout { grid-template-columns: 1fr; } .doc-toc { display: none; } }
+.doc h3 { font: 400 1.35rem/1.15 var(--f-title); margin: 1.2rem 0 .4rem; }
+.doc h3::first-letter { color: var(--sangre); }
+.doc-lede { font-size: 1.15rem; font-style: italic; }
+.doc mark { background: var(--sangre-honda); color: var(--text); padding: 0 .2em; }
+.doc dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; }
+.doc dt { font-weight: 700; }
+.doc kbd { font: .8em var(--f-mono); border: 1px solid var(--line); border-bottom-width: 2px; padding: 0 .3em; border-radius: 3px; background: var(--surf); }
+.doc details { border: 1px solid var(--line); padding: .5rem .8rem; margin-top: .8rem; }
+.doc summary { cursor: pointer; }
+.doc-notes { margin-top: 1rem; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: .5rem; }
+.doc-notes ol { padding-left: 1.2rem; }
+.station.wide { text-align: left; }
+.station.wide .card > .kicker, .station.wide .card > h2 { text-align: center; }
+.grimorio { max-width: 52rem; margin: .8rem auto 0; }
+/* El muro de 12 m: en el teléfono la pared se recorre de lado, a una escala que se lee. */
+@media (max-width: 760px) { #salon .sw-wall { min-width: 52rem; } #salon { overflow-x: auto; } }
