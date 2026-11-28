@@ -1,0 +1,37 @@
+/* rem · el grimorio: pergamino oscuro, tinta roja en las capitulares. */
+.grimorio .folio { padding: 1.4rem 1.5rem; font-size: .95rem; line-height: 1.55; }
+.grimorio .folio h3 { font: 400 1.7rem/1.1 var(--f-title); margin-bottom: .5rem; }
+.grimorio .folio h3::first-letter { color: var(--sangre); }
+.grimorio .folio p + p { margin-top: .5rem; }
+.grimorio .folio ol { list-style: none; display: grid; gap: .35rem; font-size: .88rem; }
+.grimorio .folio ol b { font: .72rem var(--f-mono); color: var(--muted); margin-right: .4rem; }
+.grimorio .folio .gr-title { font: 400 4.2rem/.9 var(--f-title); font-style: italic; text-align: center; margin-top: 18%; }
+.grimorio .folio .gr-title::first-letter { color: var(--sangre); }
+.grimorio .folio .gr-sub { text-align: center; color: var(--muted); font-style: italic; margin-top: .6rem; }
+.grimorio .folio .gr-folio { position: absolute; bottom: .8rem; left: 0; right: 0; text-align: center; font: .7rem var(--f-mono); color: var(--muted); }
+
+/* Libro armado. */
+.grimorio.is-book { perspective: 2200px; }
+.gr-book {
+  position: relative; width: 100%; aspect-ratio: 1.42; margin: 0 auto; outline: none;
+  --paper: #ece2dd; --paper-ink: #1f0d10;
+}
+body.light .gr-book { --paper: #f4ece8; }
+.gr-book:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+.gr-cover-left, .gr-leaf { position: absolute; top: 0; height: 100%; width: 50%; }
+.gr-cover-left { left: 0; background: linear-gradient(90deg, #2a0a10, #3d0d16 92%, #1a0508); border-radius: 6px 0 0 6px; box-shadow: inset -12px 0 20px rgba(0, 0, 0, .45); }
+.gr-leaf { left: 50%; transform-origin: left center; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.45, .05, .25, 1); cursor: pointer; }
+.gr-leaf.is-turned { transform: rotateY(-180deg); }
+.is-still .gr-leaf { transition: none; }
+.gr-face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
+  background: var(--paper); color: var(--paper-ink); --text: var(--paper-ink); --muted: #6b4a44; --sangre: #a8122a;
+}
+.gr-front { border-radius: 0 6px 6px 0; box-shadow: inset 14px 0 22px -10px rgba(60, 20, 15, .45); }
+.gr-back { transform: rotateY(180deg); border-radius: 6px 0 0 6px; box-shadow: inset -14px 0 22px -10px rgba(60, 20, 15, .45); }
+.gr-face .folio { position: relative; height: 100%; }
+.gr-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: .8rem; }
+.gr-btn { font: 400 1.5rem/1 var(--f-title); color: var(--text); background: var(--surf); border: 1px solid var(--line); width: 2.4rem; height: 2.2rem; cursor: pointer; }
+.gr-btn:disabled { opacity: .35; cursor: default; }
+.gr-pos { font: .75rem var(--f-mono); color: var(--muted); min-width: 10rem; text-align: center; }
+@media (max-width: 640px) { .grimorio .folio { padding: .8rem; font-size: .78rem; } .grimorio .folio h3 { font-size: 1.2rem; } .grimorio .folio .gr-title { font-size: 2.6rem; } }

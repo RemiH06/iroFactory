@@ -45,6 +45,13 @@ window.hornear = async (id, ventanas) => {
     c.getContext('2d').drawImage(full, sx, 0, cw, FULL[1], 0, 0, cw, FULL[1]);
     out.crops[name] = { url: c.toDataURL('image/webp', 0.86), fx: +(fx).toFixed(3) };
   }
+  // Capas del proceso (para la lente del coro): 1 color, 2 plomo o junta, 3 grisalla o bisel.
+  out.capas = [1, 2, 3].map(stage => {
+    const c = document.createElement('canvas');
+    [c.width, c.height] = [960, 540];
+    paint(c, carton, { ...obra.paint, detail, seed: ALL.indexOf(id) + 1, lit: 1, stage });
+    return c.toDataURL('image/webp', 0.84);
+  });
   return out;
 };
 document.body.dataset.ready = '1';

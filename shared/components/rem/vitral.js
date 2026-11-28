@@ -11,6 +11,9 @@
 //
 // paint(canvas, carton, { detail, ... }) dibuja en el canvas; detail es el
 // proun original (assets/img/rem/<tema>.webp). Determinista por semilla.
+// stage detiene el taller a medio camino, para documentar el proceso:
+//   1 solo el color (regiones del cartón, o teselas planas), 2 más el plomo o la
+//   junta, 3 más la grisalla o el bisel, 4 la obra terminada (luz y vidrio).
 
 export const STYLES = {
   vitral: { cell: 1 / 4, jitter: 0.9, lead: 1 / 300, vary: 0.12, grain: 0.04 },
@@ -24,7 +27,7 @@ function rng(seed) {
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-export function paint(canvas, carton, { detail = null, style = 'vitral', seed = 7, lit = 0, mix = 0.5, line: lineK = 0.82, lift = 0, edges = 0, regionLead = true, edgeKeep = 1, circles = [], cell: cellF, lead: leadF, plomo = [52, 55, 61], junta = [38, 36, 40] } = {}) {
+export function paint(canvas, carton, { detail = null, style = 'vitral', seed = 7, lit = 0, mix = 0.5, line: lineK = 0.82, lift = 0, edges = 0, regionLead = true, edgeKeep = 1, circles = [], cell: cellF, lead: leadF, plomo = [52, 55, 61], junta = [38, 36, 40], stage = 4 } = {}) {
   const S = { ...STYLES[style], ...(style === 'vitral' && cellF ? { cell: cellF } : {}), ...(style === 'vitral' && leadF ? { lead: leadF } : {}) };
   const W = canvas.width, H = canvas.height;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -174,7 +177,7 @@ export function paint(canvas, carton, { detail = null, style = 'vitral', seed = 
   const grain = rng(seed);
   const lc = style === 'vitral' ? plomo : junta;
   for (let p = 0, q = 0; p < W * H; p++, q += 4) {
-    if (lead[p]) {
+    if (lead[p] && stage >= 2) {
       // Plomo con un filo de luz arriba a la izquierda.
       const hi = p > W && !lead[p - W - 1] ? 22 : 0;
       o[q] = lc[0] + hi; o[q + 1] = lc[1] + hi; o[q + 2] = lc[2] + hi; o[q + 3] = 255;
@@ -189,7 +192,7 @@ export function paint(canvas, carton, { detail = null, style = 'vitral', seed = 
       r = m0 + (c[s] - m0) * 1.35; g = m0 + (c[s + 1] - m0) * 1.35; b = m0 + (c[s + 2] - m0) * 1.35;
     } else {
       r = src[q]; g = src[q + 1]; b = src[q + 2];
-      if (det) {
+      if (det && stage >= 3) {
         // El vidrio de la región, con un tercio del color del original encima.
         r = r * (1 - mix) + det[q] * mix; g = g * (1 - mix) + det[q + 1] * mix; b = b * (1 - mix) + det[q + 2] * mix;
         // Grisalla: sombra por tonos (tres capas de pintura) y el trazo del contorno.
@@ -205,6 +208,12 @@ export function paint(canvas, carton, { detail = null, style = 'vitral', seed = 
         }
         r *= tone * ink; g *= tone * ink; b *= tone * ink;
       }
+    }
+    if (stage < 4) {
+      // Etapas del taller: sin luz ni variación del vidrio; el bisel entra en la 3.
+      const x = p % W, bev = stage >= 3 && style === 'mosaico' && p > W && x > 0 && x < W - 1 ? 1 + Math.max(-0.15, Math.min(0.15, (dist[p] - dist[p - W - 1]) * 0.03)) : 1;
+      o[q] = Math.min(250, Math.max(6, r * bev)); o[q + 1] = Math.min(250, Math.max(6, g * bev)); o[q + 2] = Math.min(250, Math.max(6, b * bev)); o[q + 3] = 255;
+      continue;
     }
     const f = Math.min(1, dist[p] / reach);
     const glow = 0.62 + 0.55 * f * (2 - f); // sube rápido y se aplana hacia el centro

@@ -42,7 +42,14 @@ export function poses() {
     nartex: { world: 'int', pos: V(-23, EYE + 0.4, 0), look: V(6, -11, 0) },
     crucero: { world: 'int', pos: V(2.2, EYE, 0), look: V(3.2, 4.5, 0.2) },
     abside: { world: 'int', pos: V(-5, FLOOR + 0.9, 0), look: V(7, -9.5, 0) },
-    lapidas: { world: 'int', pos: V(-0.4, FLOOR + 4.2, 0), look: V(1.6, FLOOR, 0) },
+    ficha: { world: 'int', pos: V(1.4, EYE + 0.6, 2.4), look: V(-16, -11, -1.5) },
+    proceso: { world: 'int', pos: V(3.6, EYE, 0.4), look: V(8.6, -1.5, 0) },
+    salon: { world: 'int', pos: V(-1.5, EYE, 8.4), look: V(-22, EYE - 0.4, 8.9) },
+    encargos: { world: 'int', pos: V(-21, EYE, -8.4), look: V(-2, EYE - 0.6, -8.9) },
+    grimorio: { world: 'int', pos: V(0.9, FLOOR + 2.05, 0.8), look: V(2.6, FLOOR + 1.05, 0) },
+    certificado: { world: 'int', pos: V(3.3, FLOOR + 1.75, -1.7), look: V(6.1, -13.5, 0.2) },
+    sacristia: { world: 'int', pos: V(-6, EYE, 0.5), look: V(-12, 1.5, 5.9) },
+    lapidas: { world: 'int', pos: V(-2.6, FLOOR + 2.5, 0), look: V(0.1, FLOOR, 0) },
   };
   WINDOWS.forEach((w, i) => {
     const back = w.n.clone().multiplyScalar(i < 8 ? 7.2 : 4.6);
@@ -67,7 +74,7 @@ const MODES = {
   },
 };
 
-export async function mount({ canvas, sections, obras, base = '..', reduced = false, mode = 'noche', onReady }) {
+export async function mount({ canvas, sections, obras, lapidas = [], base = '..', reduced = false, mode = 'noche', onReady }) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
   catch (e) { canvas.remove(); return null; }
@@ -306,6 +313,22 @@ export async function mount({ canvas, sections, obras, base = '..', reduced = fa
     for (const [x, z] of [[2.2, -2.9], [2.2, 2.9], [6.6, -1.9], [6.6, 1.9]]) { const v = vel.clone(); v.position.set(x, FLOOR + 0.4, z); v.rotation.y = x * z; int.add(v); addCandle(x, FLOOR + 1.0, z, 2.2, 5); }
     const at = normalize(atril.scene, 1.15); at.position.set(2.6, FLOOR + 0.4, 0); at.rotation.y = -Math.PI / 2; int.add(at);
     addCandle(-7, -2, 0, 3, 18);   // los candiles de la nave
+    // Lápidas en el piso del crucero (entre la última banca y la tarima): citas,
+    // créditos y colofón, grabados.
+    await document.fonts.load('60px UnifrakturMaguntia').catch(() => {});
+    await document.fonts.load('28px Alegreya').catch(() => {});
+    lapidas.slice(0, 8).forEach((l, i) => {
+      const tex = new THREE.CanvasTexture(lapida(l, i)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+      const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.22 });
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.04, 1.86), mat);
+      slab.position.set(-0.1, FLOOR + 0.02, -3.85 + i * 1.1);
+      slab.rotation.y = -Math.PI / 2;   // se leen desde la nave, mirando al altar
+      int.add(slab); disposables.push(slab.geometry, mat, tex);
+    });
+    // Un haz de luna que baja de lo alto sobre las lápidas.
+    const beam = new THREE.SpotLight(0xc9d2ee, 60, 26, 0.42, 0.65, 1.4);
+    beam.position.set(-2.5, 4, -4); beam.target.position.set(-0.1, FLOOR, 0);
+    int.add(beam, beam.target);
     applyMode(currentMode);
     onReady?.('int');
   })();
@@ -387,6 +410,30 @@ export async function mount({ canvas, sections, obras, base = '..', reduced = fa
       renderer.dispose();
     },
   };
+}
+
+// Una lápida: piedra con vetas y el texto grabado (sombra abajo, filo de luz arriba).
+function lapida({ titulo, lineas = [], pie }, seed) {
+  const W = 512, H = 928, c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = W; c.height = H;
+  const r = mulberry(seed + 3);
+  x.fillStyle = '#6d6a6c'; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '30,28,30' : '160,156,158'},${r() * 0.08})`; x.fillRect(r() * W, r() * H, 2 + r() * 6, 2 + r() * 6); }
+  for (let i = 0; i < 7; i++) { x.strokeStyle = `rgba(40,38,40,${0.15 + r() * 0.2})`; x.lineWidth = 1 + r() * 2; x.beginPath(); let px = r() * W, py = r() * H; x.moveTo(px, py); for (let k = 0; k < 8; k++) { px += (r() - 0.5) * 120; py += (r() - 0.3) * 90; x.lineTo(px, py); } x.stroke(); }
+  x.strokeStyle = 'rgba(30,28,30,.55)'; x.lineWidth = 6; x.strokeRect(22, 22, W - 44, H - 44);
+  const carve = (txt, y, font, size, align = 'center') => {
+    x.font = `${size}px ${font}`; x.textAlign = align; x.textBaseline = 'alphabetic';
+    const X = align === 'center' ? W / 2 : 56;
+    x.fillStyle = 'rgba(205,200,202,.55)'; x.fillText(txt, X + 1.5, y + 2);
+    x.fillStyle = '#1b1719'; x.fillText(txt, X, y);
+  };
+  const wrap = (txt, font, size, max) => { x.font = `${size}px ${font}`; const out = []; let line = ''; for (const w of String(txt).split(' ')) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; };
+  let y = 140;
+  for (const l of wrap(titulo, 'UnifrakturMaguntia', 58, W - 110)) { carve(l, y, 'UnifrakturMaguntia', 58); y += 64; }
+  y += 22;
+  for (const p of lineas) { for (const l of wrap(p, 'Alegreya', 30, W - 120)) { carve(l, y, 'Alegreya', 30); y += 38; } y += 18; }
+  if (pie) carve(pie, H - 70, 'Alegreya', 24);
+  return c;
 }
 
 // Escala un modelo para que su mayor medida (o el eje dado) valga size, con la base en y = 0 y centrado en x y z.

@@ -16,7 +16,16 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
 <link rel="preconnect" href="https://fonts.bunny.net">
 <link href="https://fonts.bunny.net/css?family=unifrakturmaguntia:400|alegreya:400,400i,700|fira-code:400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/core/core.css">
+<link rel="stylesheet" href="../shared/components/doc-prose/doc-prose.css">
+<link rel="stylesheet" href="../shared/components/doc-specimen/doc-specimen.css">
+<link rel="stylesheet" href="../shared/components/doc-brief/doc-brief.css">
+<link rel="stylesheet" href="../shared/components/doc-artwork/doc-artwork.css">
+<link rel="stylesheet" href="../shared/components/doc-certificate/doc-certificate.css">
+<link rel="stylesheet" href="../shared/components/salon-wall/salon-wall.css">
 <link rel="stylesheet" href="rem.css">
+<link rel="stylesheet" href="../shared/components/rem/proceso.css">
+<link rel="stylesheet" href="../shared/components/rem/grimorio.css">
+<link rel="stylesheet" href="../shared/components/rem/frascos.css">
 <script type="importmap">{ "imports": {
   "three": "../shared/vendor/three/three.module.min.js",
   "three/addons/": "../shared/vendor/three/addons/"
@@ -130,6 +139,52 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
       <dl><dt>técnica</dt><dd>mosaico a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../odysseus/">odysseus</a></dd></dl>
     </article>
   </section>
+
+  <section class="station" data-station="crucero" data-side="center">
+    <article class="card">
+      <p class="kicker">el crucero</p>
+      <h2>Proceso</h2>
+      <p>Cada vitral pasó por las mismas capas: el proun, sus colores cuantizados, las regiones, el plomo y la luz. Aquí se podrán ver una por una.</p>
+    </article>
+  </section>
+
+  <section class="station wide" data-station="ficha" data-side="center" id="ficha-sec">
+    <article class="card">
+      <p class="kicker">el crucero · catálogo razonado</p>
+      <h2>Ficha de pieza</h2>
+      <p>Cada obra tiene su ficha: número, fecha, técnica, medidas, edición, estado, precio, procedencia y exposiciones, y la cédula que se pega en el muro junto a ella. Una pieza vendida lleva el punto rojo, como en las galerías. Los campos se editan aquí mismo y se exportan.</p>
+      <div id="ficha" class="tpl"><p>Ficha de ejemplo: abre la página con JavaScript para editarla.</p></div>
+      <p class="note">Medidas, ediciones, estados y precios son de ejemplo; las fechas son las reales de cada tema.</p>
+    </article>
+  </section>
+
+  <section class="station wide" data-station="proceso" data-side="center" id="proceso-sec">
+    <article class="card">
+      <p class="kicker">el coro · proceso</p>
+      <h2>Debajo del vidrio</h2>
+      <p>Como quien restaura y mira bajo la pintura con luz infrarroja: pasa la lente sobre la obra terminada y adentro verás la etapa del taller que elijas. Las etapas son reales, salen del mismo programa que cortó los vidrios, y cada paso dice con qué números se hizo esa obra.</p>
+      <div id="proceso" class="tpl"></div>
+    </article>
+  </section>
+
+  <section class="station wide" data-station="salon" data-side="center" id="salon-sec">
+    <article class="card">
+      <p class="kicker">la sala capitular · montaje</p>
+      <h2>Muro de salón</h2>
+      <p>Las piezas a su medida real sobre una pared de doce metros. Arrástralas, o enfócalas con Tab y muévelas con las flechas; la línea roja es la altura de ojo, 145 cm al centro de cada pieza, como en los museos. El montaje sale en Markdown o JSON para quien cuelga.</p>
+      <div id="salon" class="tpl"></div>
+    </article>
+  </section>
+
+  <section class="station wide" data-station="encargos" data-side="center" id="encargos-sec">
+    <article class="card">
+      <p class="kicker">el confesionario · encargos</p>
+      <h2>Encargar una pieza</h2>
+      <p>Lo que hace falta saber antes de cortar el primer vidrio: qué quieres, dónde va, de dónde le llega la luz y para cuándo. El calendario se arma solo con la fecha de entrega, y el encargo sale en Markdown para mandarlo.</p>
+      <div id="encargos" class="tpl"></div>
+    </article>
+  </section>
+
   <section class="station obra" data-station="obra-8" data-side="right" id="sherry">
     <article class="card">
       <p class="kicker">09 · ábside, izquierda</p>
@@ -157,15 +212,6 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
       <dl><dt>técnica</dt><dd>vitral a partir de vectorización (Zootropo)</dd><dt>origen</dt><dd>proun del tema <a href="../tarot/">tarot</a></dd></dl>
     </article>
   </section>
-
-  <section class="station" data-station="crucero" data-side="center">
-    <article class="card">
-      <p class="kicker">el crucero</p>
-      <h2>Proceso</h2>
-      <p>Cada vitral pasó por las mismas capas: el proun, sus colores cuantizados, las regiones, el plomo y la luz. Aquí se podrán ver una por una.</p>
-    </article>
-  </section>
-
   <section class="station" data-station="abside" data-side="left">
     <article class="card">
       <p class="kicker">el ábside</p>
@@ -174,41 +220,186 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
     </article>
   </section>
 
+  <section class="station wide" data-station="grimorio" data-side="center" id="grimorio-sec">
+    <article class="card">
+      <p class="kicker">el atril · la artista</p>
+      <h2>El grimorio</h2>
+      <div class="grimorio" id="grimorio">
+        <section class="folio"><p class="gr-title">Rem</p><p class="gr-sub">Libro de horas de RemLam</p><p class="gr-folio">iroFactory · 2026</p></section>
+        <section class="folio"><h3>Sobre la obra</h3><p>Cada tema de iroFactory tiene un proun: una composición hecha con las imágenes de su concepto, en la tradición de los prouns de El Lisitski, que no eran ni pintura ni arquitectura sino la estación donde se cambia de una a otra.</p><p>Aquí los prouns cambian otra vez de estación: del archivo a la vidriera. Se vectorizan, se cortan en vidrio o en teselas y se pintan en grisalla, para que la luz los termine.</p></section>
+        <section class="folio"><h3>Quién</h3><p>RemLam (Remi) diseña iroFactory, una colección de temas de documentación para sus propios proyectos: cada tema es la piel de un tipo de proyecto, y su proun, su retrato.</p><p>Escribe ensayo, poesía y una saga de fantasía, y documenta en la misma colección lo que construye.</p></section>
+        <section class="folio"><h3>Cronología</h3><ol><li><b>2026·05·10</b>sherry y metro</li><li><b>2026·05·11</b>ludus, lambda, elixir y disco</li><li><b>2026·05·12</b>tarot y bookworm</li><li><b>2026·05·13</b>shui, apolo y odysseus</li><li><b>2026·05·14</b>forge</li></ol></section>
+        <section class="folio"><h3>Exposiciones</h3><ol><li><b>2026·10</b>La travesía, iroFactory: los doce temas, antes y ahora</li><li><b>2026·11·11</b>mirai, campañas y marca</li><li><b>2026·11·27</b>Nave nocturna, rem: once vitrales</li></ol></section>
+        <section class="folio"><h3>Colofón</h3><p>Este libro se hojea con las flechas, o tocando la mitad de la página hacia donde se quiere ir.</p><p class="gr-folio">Explicit liber</p></section>
+      </div>
+    </article>
+  </section>
+
+  <section class="station wide" data-station="certificado" data-side="center" id="certificado-sec">
+    <article class="card">
+      <p class="kicker">el altar · autenticidad</p>
+      <h2>Certificado</h2>
+      <p>Cada pieza vendida sale con su certificado: los datos de la obra, a quién se entrega, dónde y cuándo, la firma y el sello de lacre. La obra es la que elegiste en la ficha del crucero. Llena los datos y séllalo; se imprime solo el certificado.</p>
+      <div id="certificado" class="tpl"></div>
+    </article>
+  </section>
+
+  <section class="station wide" data-station="sacristia" data-side="center" id="sacristia-sec">
+    <article class="card">
+      <p class="kicker">la sacristía · base común</p>
+      <h2>Cómo se documenta una obra</h2>
+      <div class="doc-layout">
+        <article class="doc">
+          <p class="doc-lede">Una obra sin ficha es una imagen. La documentación es lo que la vuelve una pieza: algo que se puede citar, prestar, vender y volver a encontrar.</p>
+          <h3 id="rem-d-foto">Antes de fotografiar</h3>
+          <p>Fotografía la pieza completa, de frente y con luz pareja, y luego los detalles que solo se ven de cerca. Un vitral se fotografía con la luz detrás: <mark>de frente y apagado no es la misma obra</mark>.</p>
+          <h3 id="rem-d-ficha">La ficha</h3>
+          <dl><dt>Título y fecha</dt><dd>La fecha de cuando se terminó, no de cuando se empezó.</dd><dt>Medidas</dt><dd>Alto por ancho por fondo, en centímetros, sin marco.</dd><dt>Edición</dt><dd>«Única», o n / N si hay varias iguales.</dd></dl>
+          <h3 id="rem-d-cedula">La cédula</h3>
+          <p>La cédula de muro dice lo mismo que la ficha en cuatro renglones: título en itálica, fecha, técnica y medidas<sup><a href="#rem-n1" id="rem-r1">1</a></sup>.</p>
+          <blockquote><p>Escúchenlos, los hijos de la noche. ¡Qué música hacen!</p><footer>Bram Stoker, <cite>Drácula</cite> (1897)</footer></blockquote>
+          <h3 id="rem-d-teclado">Con el teclado</h3>
+          <p>En el muro, <kbd>Tab</kbd> pasa de pieza en pieza y las flechas la mueven 5 cm (<kbd>Mayús</kbd>, 1 cm). En la lente, <kbd>1</kbd> a <kbd>5</kbd> eligen la etapa. En el grimorio, <kbd>←</kbd> y <kbd>→</kbd> pasan las hojas.</p>
+          <details><summary>¿Qué significa el punto rojo?</summary><p>En una galería, un punto rojo junto a la cédula quiere decir que la pieza ya se vendió. Aquí es de lacre.</p></details>
+          <aside class="doc-notes" aria-label="Notas"><ol><li id="rem-n1">El estado y el precio van aparte, en la lista de precios, salvo en ferias. <a href="#rem-r1" aria-label="Volver al texto">↑</a></li></ol></aside>
+        </article>
+        <aside class="doc-toc" aria-label="En esta página"></aside>
+      </div>
+      <h3 class="sub">Tipografía</h3>
+      <div id="rem-type"></div>
+      <h3 class="sub">Contraste</h3>
+      <ul id="rem-contrast" class="spec-contrast"></ul>
+      <h3 class="sub">Tintas</h3>
+      <div id="frascos"></div>
+    </article>
+  </section>
   <section class="station" data-station="lapidas" data-side="right">
     <article class="card">
       <p class="kicker">las lápidas</p>
-      <h2>Quienes hicieron esto</h2>
+      <h2>Lo que dicen las piedras</h2>
+      <blockquote><p>Nobile claret opus, sed opus quod nobile claret clarificet mentes.</p><footer>Brilla la noble obra; pero que la obra que noblemente brilla ilumine las mentes. Abad Suger, puertas de Saint-Denis (c. 1140)</footer></blockquote>
+      <blockquote><p>Esto matará aquello.</p><footer>Victor Hugo, <cite>Nuestra Señora de París</cite> (1831)</footer></blockquote>
+      <h3 class="sub">Quienes hicieron esto</h3>
       <ul class="creditos" id="creditos"></ul>
       <p><small>rem · iroFactory · MIT · tipografía UnifrakturMaguntia, Alegreya y Fira Code (Bunny Fonts)</small></p>
     </article>
   </section>
+
+
+
 </main>
 
 <script type="module">
 import { initTheme, reduceMotion, onTheme, theme } from '../shared/core/core.js';
 import { OBRAS } from '../assets/data/rem/obras.js';
+import { CATALOGO, ESTADOS } from '../assets/data/rem/catalogo.js';
 import { mount as venas } from '../shared/components/rem/venas.js';
+import { setObra, onObra } from '../shared/components/rem/kit.js';
+import { mount as docArtwork } from '../shared/components/doc-artwork/doc-artwork.js';
+import { mount as proceso } from '../shared/components/rem/proceso.js';
+import { mount as salonWall } from '../shared/components/salon-wall/salon-wall.js';
+import { mount as docBrief, words } from '../shared/components/doc-brief/doc-brief.js';
+import { mount as grimorio } from '../shared/components/rem/grimorio.js';
+import { mount as docCertificate } from '../shared/components/doc-certificate/doc-certificate.js';
+import { mount as docProse } from '../shared/components/doc-prose/doc-prose.js';
+import { mount as docSpecimen } from '../shared/components/doc-specimen/doc-specimen.js';
+import { mount as frascos } from '../shared/components/rem/frascos.js';
 
-venas({ canvas: document.querySelector('.venas'), reduced: reduceMotion.matches, until: document.querySelector('[data-station="portal"]') });
-
+const reduced = reduceMotion.matches;
+venas({ canvas: document.querySelector('.venas'), reduced, until: document.querySelector('[data-station="portal"]') });
 initTheme({ altClass: 'light', render: (alt, b) => { b.textContent = alt ? '☀ alba' : '☾ noche'; b.setAttribute('aria-label', alt ? 'Cambiar a noche, el modo oscuro' : 'Cambiar a alba, el modo claro'); } });
 
-// Créditos de los modelos, de creditos.json.
-fetch('../assets/data/rem/creditos.json').then(r => r.json()).then(c => {
-  document.getElementById('creditos').innerHTML = Object.values(c).map(m =>
-    `<li><a href="${m.url}">${m.title}</a><br><small>${m.author} · ${m.license}</small></li>`).join('');
+// ── La obra elegida es la misma en la ficha, la lente y el certificado ──
+const ficha = docArtwork({ el: '#ficha', entries: CATALOGO, states: ESTADOS, sold: 'vendida', base: '../assets/img/rem/', storage: 'rem-ficha', onSelect: setObra });
+const lente = proceso({ el: '#proceso', obras: OBRAS, base: '..', onSelect: setObra });
+const cert = docCertificate({
+  el: '#certificado', entry: () => ficha.current(), storage: 'rem-certificado', reduced,
+  issuer: { name: 'RemLam', place: 'iroFactory' }, seal: { letter: 'R', label: 'Sello de lacre' },
+});
+onObra(id => { ficha.select(id); lente.select(id); cert.refresh(); });
+setObra(CATALOGO[0].id);
+
+// ── Muro de salón: seis piezas a su medida, en una pared de 12 m ──
+salonWall({
+  el: '#salon', wall: { w: 1200, h: 420 }, eye: 145, storage: 'rem-muro',
+  pieces: CATALOGO.filter(c => ['sherry', 'metro', 'elixir', 'bookworm', 'apolo', 'lambda'].includes(c.id))
+    .map(c => ({ id: c.id, title: c.titulo, w: c.medidas.w, h: c.medidas.h, src: `../assets/img/rem/${c.imagen}` })),
 });
 
+// ── Encargos: el brief compartido, con campos de comisión ──
+const iso = d => d.toISOString().slice(0, 10), plus = (d, w) => new Date(d.getTime() + w * 7 * 864e5);
+const semanas = v => { const d = new Date(v.fecha + 'T12:00'); return isNaN(d) ? 0 : (d - new Date()) / (7 * 864e5); };
+docBrief({
+  el: '#encargos', name: 'Encargo · Rem', storage: 'rem-encargo',
+  value: { quien: '', tecnica: 'vitral', idea: 'Una ventana para la escalera: el proun de shui, con los peces subiendo hacia la luz.', lugar: 'Escalera de casa, ventana al poniente: le da el sol de la tarde.', medidas: '90 × 180 cm', fecha: iso(plus(new Date(), 12)), presupuesto: 'b', referencias: ['shui', 'odysseus'] },
+  fields: [
+    { id: 'quien', label: 'Quién encarga', type: 'text', max: 60 },
+    { id: 'fecha', label: 'Entrega', type: 'date' },
+    { id: 'tecnica', label: 'Técnica', type: 'choice', options: [['vitral', 'Vitral emplomado'], ['mosaico', 'Mosaico'], ['cualquiera', 'Lo que mejor le quede']] },
+    { id: 'idea', label: 'La idea', type: 'area', wide: true, words: 40, hint: 'Qué quieres ver, en cuarenta palabras o menos.' },
+    { id: 'lugar', label: 'Dónde va', type: 'area', wide: true, hint: 'Y de dónde le llega la luz: un vitral depende de ella.' },
+    { id: 'medidas', label: 'Medidas', type: 'text', max: 40, hint: 'Ancho × alto, en centímetros.' },
+    { id: 'presupuesto', label: 'Presupuesto', type: 'choice', options: [['a', 'Hasta $20,000'], ['b', '$20,000 a $45,000'], ['c', 'Más de $45,000']] },
+    { id: 'referencias', label: 'Obras de referencia', type: 'multi', wide: true, options: OBRAS.map(o => [o.id, o.id]) },
+  ],
+  checks: [
+    v => ({ ok: words(v.idea).length > 0 && words(v.idea).length <= 40, text: 'La idea cabe en cuarenta palabras.' }),
+    v => ({ ok: /luz|sol|ventana|norte|sur|oriente|poniente|este|oeste/i.test(v.lugar), text: 'Dice de dónde le llega la luz.' }),
+    v => ({ ok: /\d+\s*[×x]\s*\d+/.test(v.medidas), text: 'Trae medidas, ancho por alto.' }),
+    v => ({ ok: semanas(v) >= 8, text: 'Hay al menos ocho semanas para hacerla.' }),
+    v => ({ ok: v.referencias.length > 0, text: 'Señala al menos una obra de referencia.' }),
+  ],
+  tables: v => {
+    const hoy = new Date(), fin = new Date(v.fecha + 'T12:00');
+    if (isNaN(fin)) return [{ title: 'Calendario', head: ['Semana', 'Etapa'], rows: [] }];
+    const f = d => d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+    return [{ title: 'Calendario', head: ['Fecha', 'Etapa'], rows: [
+      [f(plus(hoy, 1)), 'Boceto aprobado'], [f(plus(hoy, 3)), 'Cartón a escala'], [f(plus(hoy, 6)), 'Vidrio cortado y emplomado'], [f(fin), v.tecnica === 'mosaico' ? 'Entrega del mosaico' : 'Entrega e instalación'],
+    ] }];
+  },
+});
+
+grimorio({ el: '#grimorio', reduced });
+
+// ── Base común: prosa, tipografía, contraste y tintas ──
+docProse();
+docSpecimen({
+  type: { el: '#rem-type', fonts: [
+    { name: 'UnifrakturMaguntia · Rem', family: 'var(--f-title)', use: 'Títulos y capitulares. Sin itálica propia: el navegador la inclina en la portada.', size: 40 },
+    { name: 'Alegreya · el cuerpo del texto', family: 'var(--f-body)', use: 'Texto, fichas y cédulas; su itálica es la de los títulos de obra.', size: 24 },
+    { name: 'Fira Code · REM-001', family: 'var(--f-mono)', use: 'Números de obra, etiquetas y medidas.', size: 18 },
+  ] },
+  contrast: { el: '#rem-contrast', pairs: [['--text', '--bg', 'Texto sobre la nave'], ['--text', '--surf', 'Texto en las tarjetas'], ['--muted', '--bg', 'Secundario'], ['--sangre', '--bg', 'Rojo de texto'], ['--sangre', '--surf', 'Rojo en tarjetas']] },
+});
+frascos({ el: '#frascos', reduced, tokens: [
+  ['--bg', 'Hollín', 'el fondo de la nave'], ['--surf', 'Losa', 'tarjetas y fichas'], ['--text', 'Hueso', 'el texto'],
+  ['--muted', 'Ceniza', 'lo secundario'], ['--sangre', 'Sangre', 'enlaces y capitulares'], ['--sangre-honda', 'Sangre honda', 'raíces y lacre'], ['--line', 'Plomo', 'filetes y bordes'],
+] });
+
+// ── Créditos (lista y lápidas) ──
+const creditos = await fetch('../assets/data/rem/creditos.json').then(r => r.json()).catch(() => ({}));
+document.getElementById('creditos').innerHTML = Object.values(creditos).map(m =>
+  `<li><a href="${m.url}">${m.title}</a><br><small>${m.author} · ${m.license}</small></li>`).join('');
+const autores = Object.values(creditos).map(m => `${m.title}, de ${m.author}`);
+const lapidas = [
+  { titulo: 'Abad Suger', lineas: ['Nobile claret opus, sed opus quod nobile claret clarificet mentes.'], pie: 'Saint-Denis, c. 1140' },
+  { titulo: 'Victor Hugo', lineas: ['Esto matará aquello.'], pie: 'Nuestra Señora de París, 1831' },
+  { titulo: 'Bram Stoker', lineas: ['Escúchenlos, los hijos de la noche. ¡Qué música hacen!'], pie: 'Drácula, 1897' },
+  { titulo: 'Rem', lineas: ['Once prouns de iroFactory, cortados en vidrio y en teselas.', 'RemLam, 2026'], pie: 'MIT' },
+  ...[0, 1, 2].map(k => ({ titulo: 'Modelos', lineas: autores.slice(k * 5, k * 5 + 5), pie: 'Sketchfab · CC BY y CC0' })),
+  { titulo: 'Letras', lineas: ['UnifrakturMaguntia', 'Alegreya', 'Fira Code'], pie: 'Bunny Fonts' },
+];
+
+// ── La catedral ──
 const canvas = document.querySelector('.rem-stage');
 import('../shared/components/rem/nave-3d.js').then(async ({ mount }) => {
   const nave = await mount({
-    canvas, obras: OBRAS, reduced: reduceMotion.matches, mode: theme.alt ? 'alba' : 'noche',
+    canvas, obras: OBRAS, lapidas, reduced, mode: theme.alt ? 'alba' : 'noche',
     sections: [...document.querySelectorAll('[data-station]')],
     onReady: w => { document.body.dataset[w] = '1'; if (w === 'int') document.body.dataset.ready = '1'; },
   });
   if (!nave) return;
   onTheme(() => nave.setMode(theme.alt ? 'alba' : 'noche'));
-  window.__nave = nave;
 }).catch(e => { console.error(e); canvas.remove(); });
 </script>
 </body>
