@@ -116,3 +116,4 @@ main { position: relative; z-index: 2; }
 /* Red de seguridad: si por lo que sea nadie marca la escena como lista, a los 6 s aparece. */
 .rem-stage:not(.is-ready) { animation: rem-show .9s ease 6s forwards; }
 @keyframes rem-show { to { opacity: 1; } }
+.card kbd { font: .8em var(--f-mono); border: 1px solid var(--line); border-bottom-width: 2px; padding: 0 .3em; border-radius: 3px; background: var(--surf); font-style: normal; }
