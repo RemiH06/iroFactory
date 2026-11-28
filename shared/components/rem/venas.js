@@ -1,12 +1,14 @@
 // rem · las raíces rojas de la portada: suben desde el borde de abajo y se
 // ramifican como venas, más delgadas y más claras hacia la punta. Crecen al
-// cargar; con reduced motion aparecen ya completas. Canvas 2D: es un dibujo
-// plano, no hace falta más.
+// cargar y, al bajar, se recogen hacia el suelo en el orden inverso (hasta
+// desaparecer cuando la sección `until` llega a la pantalla); al subir vuelven
+// a crecer. Así nunca se cortan con el borde de una sección. Con reduced motion
+// aparecen ya completas. Canvas 2D: es un dibujo plano, no hace falta más.
 //
-// mount({ canvas, reduced, seed }) → { dispose }
+// mount({ canvas, reduced, seed, until }) → { dispose }
 import { cssVar } from '../../core/core.js';
 
-export function mount({ canvas, reduced = false, seed = 7 }) {
+export function mount({ canvas, reduced = false, seed = 7, until = null }) {
   const ctx = canvas.getContext('2d');
   let segs = [], W = 0, H = 0, dpr = 1, t0 = 0, raf = 0, grown = reduced;
   const DUR = 3200; // ms de crecimiento
@@ -38,8 +40,12 @@ export function mount({ canvas, reduced = false, seed = 7 }) {
     segs.forEach(s => (s.birth = (s.birth / maxBirth) * DUR));
   }
 
+  // Cuánto queda de raíz según el scroll: 1 arriba de todo, 0 al llegar a `until`.
+  const left = () => (until ? Math.min(1, Math.max(0, 1 - scrollY / Math.max(1, until.offsetTop - innerHeight * 0.5))) : 1);
   function draw(now) {
-    const t = grown ? Infinity : now - t0;
+    const k0 = left();
+    const t = Math.min(grown ? DUR + 300 : now - t0, k0 * (DUR + 300));
+    canvas.style.visibility = t <= 0 ? 'hidden' : '';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const deep = cssVar('--sangre-honda') || '#8e0f1e', bright = cssVar('--sangre') || '#ea3e53';
@@ -56,16 +62,20 @@ export function mount({ canvas, reduced = false, seed = 7 }) {
       ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x + (s.nx - s.x) * k, s.y + (s.ny - s.y) * k); ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    if (!grown && t < DUR + 300) raf = requestAnimationFrame(draw);
+    if (!grown && now - t0 < DUR + 300) raf = requestAnimationFrame(draw);
     else grown = true;
   }
+  // Al bajar o subir, se redibuja a lo mucho una vez por cuadro.
+  let pending = false;
+  const onScroll = () => { if (grown && !pending) { pending = true; requestAnimationFrame(() => { pending = false; draw(performance.now()); }); } };
+  addEventListener('scroll', onScroll, { passive: true });
 
   function resize() {
     dpr = Math.min(devicePixelRatio, 2);
     W = canvas.clientWidth; H = canvas.clientHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     grow();
-    if (grown) draw(0);
+    if (grown) draw(performance.now());
   }
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
@@ -73,10 +83,10 @@ export function mount({ canvas, reduced = false, seed = 7 }) {
   t0 = performance.now();
   if (!grown) raf = requestAnimationFrame(draw);
   // El color sigue al modo.
-  const mo = new MutationObserver(() => { if (grown) draw(0); });
+  const mo = new MutationObserver(() => { if (grown) draw(performance.now()); });
   mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-  return { dispose() { cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); } };
+  return { dispose() { cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); removeEventListener('scroll', onScroll); } };
 }
 
 function rng(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
