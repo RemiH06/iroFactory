@@ -26,6 +26,7 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
 <link rel="stylesheet" href="../shared/components/rem/proceso.css">
 <link rel="stylesheet" href="../shared/components/rem/grimorio.css">
 <link rel="stylesheet" href="../shared/components/rem/frascos.css">
+<link rel="stylesheet" href="../shared/components/rem/roseton.css">
 <!-- El mapa de importación va antes de cualquier carga de módulos (también de los
      modulepreload): Firefox ignora el que llega después y 'three' queda sin resolver. -->
 <script type="importmap">{ "imports": {
@@ -49,7 +50,10 @@ las lápidas del ábside, en assets/data/rem/creditos.json y en THIRD_PARTY_NOTI
 
 <header class="rem-top">
   <a class="rem-brand" href="#portada" aria-label="rem · portada">rem</a>
-  <button class="rem-btn" type="button" data-theme-toggle aria-label="Cambiar a alba, el modo claro">☾ noche</button>
+  <div class="rem-tools">
+    <button type="button" id="rem-roseton" aria-haspopup="true"></button>
+    <button class="rem-btn" type="button" data-theme-toggle aria-label="Cambiar a alba, el modo claro">☾ noche</button>
+  </div>
 </header>
 
 <main>
@@ -316,11 +320,19 @@ import { mount as docCertificate } from '../shared/components/doc-certificate/do
 import { mount as docProse } from '../shared/components/doc-prose/doc-prose.js';
 import { mount as docSpecimen } from '../shared/components/doc-specimen/doc-specimen.js';
 import { mount as frascos } from '../shared/components/rem/frascos.js';
+import { mount as roseton } from '../shared/components/rem/roseton.js';
 
 const reduced = reduceMotion.matches;
 // Las raíces crecen cuando la catedral ya dibujó su primer cuadro (o si no hay escena).
 const raices = venas({ canvas: document.querySelector('.venas'), reduced, until: document.querySelector('[data-station="portal"]') });
 const raicesFallback = setTimeout(() => raices.start(), 6000);
+// El rosetón: el mapa del recorrido, con un pétalo por capítulo.
+roseton({
+  button: document.getElementById('rem-roseton'), reduced,
+  sections: [...document.querySelectorAll('[data-station]')],
+  chapters: [['Afuera', 'sendero'], ['Nave', 'nartex'], ['Crucero', 'crucero'], ['Ábside', 'obra-8'], ['Sacristía', 'sacristia']],
+  label: s => s.querySelector('h2')?.textContent.trim() || 'la portada',
+});
 initTheme({ altClass: 'light', render: (alt, b) => { b.textContent = alt ? '☀ alba' : '☾ noche'; b.setAttribute('aria-label', alt ? 'Cambiar a noche, el modo oscuro' : 'Cambiar a alba, el modo claro'); } });
 
 // ── Plantillas: cada una se monta cuando su sección está a una pantalla de

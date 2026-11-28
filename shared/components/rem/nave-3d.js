@@ -479,7 +479,7 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
   }
   // Un clic en lo oscuro (no en tarjetas, enlaces ni controles); la tecla E, al centro.
   const onDown = e => {
-    if (e.button !== 0 || e.target.closest('.card, a, button, input, select, textarea, label, summary, .rem-top, [tabindex]')) return;
+    if (e.button !== 0 || e.target.closest('.card, a, button, input, select, textarea, label, summary, .rem-top, .rs-panel, [tabindex]')) return;
     pulse(e.clientX, e.clientY);
   };
   const onKey = e => {
