@@ -13,6 +13,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
+// La geometría comprimida se descomprime en Workers, no en el hilo de la página.
+MeshoptDecoder.useWorkers?.(Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) >> 1)));
+
 const FLOOR = -15.15;           // piso de la nave
 const EYE = FLOOR + 1.75;       // altura de los ojos adentro
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -78,12 +81,13 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
   catch (e) { canvas.remove(); return null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  let pr = Math.min(devicePixelRatio, 2), acc = 0, nAcc = 0;   // densidad de pixeles (ver adapt)
+  renderer.setPixelRatio(pr);
   // Duotono: la escena se dibuja en una textura y un pase final lleva cada pixel,
   // según su luz, por negro, rojo hondo, rojo y hueso (como la portada de
   // referencia). Todo oscila entre esos dos polos, salvo las obras: sus vitrales
   // escriben alfa 0 y el pase los deja con su color.
-  const rt = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType });
+  const rt = new THREE.WebGLRenderTarget(1, 1, { samples: devicePixelRatio > 1.25 ? 0 : 4, type: THREE.HalfFloatType });
   const grade = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false, toneMapped: false,
     uniforms: { src: { value: rt.texture }, exposure: { value: 1 }, stops: { value: [] }, at: { value: [0, .34, .62, .86, 1] }, grain: { value: 0 } },
@@ -154,12 +158,13 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
         return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-      float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 6; i++) { v += a * n(p); p *= 2.03; a *= .5; } return v; }
+      float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++) { v += a * n(p); p *= 2.03; a *= .5; } return v; }
+      float fbm3(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 3; i++) { v += a * n(p); p *= 2.03; a *= .5; } return v; }
       void main(){
         vec3 dir = normalize(d);
         float up = clamp(dir.y, 0., 1.);
         vec2 q = dir.xz / (dir.y + .25) * 1.6 + vec2(time * .012 * (1. - still), 0.);
-        float c = fbm(q + fbm(q * .6 + time * .004 * (1. - still)) * 1.4);
+        float c = fbm(q + fbm3(q * .6 + time * .004 * (1. - still)) * 1.4);
         float m = max(dot(dir, normalize(moonDir)), 0.);
         float glow = pow(m, 24.) * .9 + pow(m, 5.) * .35;
         vec3 col = base * (.55 + .45 * (1. - up));                       // más claro hacia el horizonte
@@ -236,6 +241,26 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
   cathedral.traverse(m => { if (m.isMesh) { cathedralMat = m.material; m.material.fog = true; } });
   ext.add(cathedral);
 
+  // Afuera todo es silueta (noche y duotono): árboles, cruces y murciélagos
+  // comparten un material simple por tipo, sin texturas. Así se compilan unos
+  // cuantos programas en vez de treinta y no se suben veinte texturas de 1024.
+  // Las ramas finas son planos con textura recortada: esas conservan su textura
+  // solo para el recorte (alphaTest, sin mezcla), teñida del mismo color.
+  const cutouts = new Map();
+  const plain = (scene, mat) => scene.traverse(m => {
+    if (!m.isMesh) return;
+    const old = [].concat(m.material)[0];
+    if (old.map && (old.alphaTest > 0 || old.transparent)) {
+      if (!cutouts.has(old.uuid)) cutouts.set(old.uuid, new THREE.MeshLambertMaterial({ color: mat.color, map: old.map, alphaTest: Math.max(old.alphaTest, 0.35), side: THREE.DoubleSide }));
+      m.material = cutouts.get(old.uuid);
+      return;
+    }
+    [].concat(m.material).forEach(x => { x.map?.dispose(); x.dispose(); });
+    m.material = mat;
+  });
+  const bark = new THREE.MeshLambertMaterial({ color: 0x2a2423 }), stone = new THREE.MeshLambertMaterial({ color: 0x55504f }), batSkin = new THREE.MeshLambertMaterial({ color: 0x1c1517 });
+  plain(oldTree.scene, bark); plain(oaks.scene, bark); plain(graveCross.scene, stone); plain(bat.scene, batSkin);
+
   // Bosque: árboles secos alrededor, sin tapar el sendero ni la fachada.
   const rnd = mulberry(11);
   const treeTemplates = [];
@@ -274,11 +299,39 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
 
   applyMode(mode);
   resize();
+  await warm(ext);
   renderNow();
+  canvas.classList.add('is-ready');
   onReady?.('ext');
 
-  // Adentro, en segundo plano.
-  const intReady = (async () => {
+  // Adentro, después: cuando el navegador queda libre (pasadas las raíces) o en
+  // cuanto alguien baja hacia el portal, lo que pase primero. Mientras no esté,
+  // el negro del portal espera.
+  let intLoaded = false, intStarted = null;
+  const loadInterior = () => (intStarted ??= buildInterior());
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+  const intTimer = setTimeout(() => idle(loadInterior, { timeout: 3000 }), reduced ? 600 : 4200);
+  const portalEl = sections.find(s => s.dataset.station === 'portal');
+  const nearPortal = () => { if (portalEl && scrollY + innerHeight * 2.2 > portalEl.offsetTop) { removeEventListener('scroll', nearPortal); loadInterior(); } };
+  addEventListener('scroll', nearPortal, { passive: true });
+  nearPortal();
+
+  // Compila los shaders en paralelo (KHR_parallel_shader_compile) y sube las
+  // texturas una por cuadro, para que nada de eso caiga en un solo cuadro largo.
+  // Un material a la vez, con un cuadro de respiro entre cada uno: ningún paso
+  // bloquea la página más de unas decenas de milisegundos.
+  async function warm(scene) {
+    const byMat = new Map();
+    scene.traverse(o => { if ((o.isMesh || o.isPoints) && o.material && !byMat.has([].concat(o.material)[0].uuid)) byMat.set([].concat(o.material)[0].uuid, o); });
+    // compileAsync con un objeto suelto a veces no resuelve: cada uno tiene un tope
+    // de 300 ms y lo que falte se compila al dibujar.
+    for (const o of byMat.values()) { await Promise.race([renderer.compileAsync(o, camera, scene).catch(() => {}), cap(300)]); await nextFrame(); }
+      const maps = new Set();
+    scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap'].forEach(k => m[k] && maps.add(m[k]))); });
+    for (const t of maps) { renderer.initTexture(t); await nextFrame(); }
+  }
+
+  async function buildInterior() {
     const [nave, retablo, crossAltar, candelabro, velas, atril] = await Promise.all(['nave', 'retablo', 'cruz-altar', 'candelabro', 'velas', 'atril-grimorio'].map(load));
     nave.scene.traverse(m => {
       if (!m.isMesh) return;
@@ -317,21 +370,24 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
     // créditos y colofón, grabados.
     await document.fonts.load('60px UnifrakturMaguntia').catch(() => {});
     await document.fonts.load('28px Alegreya').catch(() => {});
-    lapidas.slice(0, 8).forEach((l, i) => {
+    for (const [i, l] of lapidas.slice(0, 8).entries()) {
+      await nextFrame();   // una lápida por cuadro: grabarlas es trabajo de canvas
       const tex = new THREE.CanvasTexture(lapida(l, i)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
       const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.22 });
       const slab = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.04, 1.86), mat);
       slab.position.set(-0.1, FLOOR + 0.02, -3.85 + i * 1.1);
       slab.rotation.y = -Math.PI / 2;   // se leen desde la nave, mirando al altar
       int.add(slab); disposables.push(slab.geometry, mat, tex);
-    });
+    }
     // Un haz de luna que baja de lo alto sobre las lápidas.
     const beam = new THREE.SpotLight(0xc9d2ee, 60, 26, 0.42, 0.65, 1.4);
     beam.position.set(-2.5, 4, -4); beam.target.position.set(-0.1, FLOOR, 0);
     int.add(beam, beam.target);
     applyMode(currentMode);
+    await warm(int);
+    intLoaded = true;
     onReady?.('int');
-  })();
+  }
 
   // ── Modo ──
   function applyMode(name) {
@@ -366,6 +422,7 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
     const k = reduced ? 1 : 1 - Math.exp(-dt * 5);
     cur.pos.lerp(target.pos, k); cur.look.lerp(target.look, k);
     if (target.world !== world) { world = target.world; cur.pos.copy(target.pos); cur.look.copy(target.look); }
+    if (target.world === 'int' && !intLoaded) { loadInterior(); target.fade = 1; }
     fade += (target.fade - fade) * (reduced ? 1 : 1 - Math.exp(-dt * 10));
     fadeEl.style.opacity = fade.toFixed(3);
     if (world === 'ext' && !reduced) {
@@ -379,9 +436,19 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
     }
     for (const c of candleLights) c.l.intensity = c.base * (0.85 + 0.15 * Math.sin(t * 9 + c.seed) * Math.sin(t * 5.3 + c.seed * 2));
     camera.position.copy(cur.pos); camera.lookAt(cur.look);
+    adapt(dt);
     grade.uniforms.grain.value = t % 10;
     skyMat.uniforms.time.value = t;
     draw(world === 'ext' ? ext : int);
+  }
+  // Si un segundo entero va lento (más de 22 ms por cuadro), se dibuja con
+  // menos pixeles: hasta 0.75 del tamaño CSS. Solo baja; no oscila.
+  function adapt(dt) {
+    if (!dt) return;
+    acc += dt; nAcc++;
+    if (acc < 1) return;
+    const avg = acc / nAcc; acc = 0; nAcc = 0;
+    if (avg > 0.022 && pr > 0.75) { pr = Math.max(0.75, pr * 0.8); renderer.setPixelRatio(pr); resize(); }
   }
   function renderNow() { computeTarget(); cur.pos.copy(target.pos); cur.look.copy(target.look); world = target.world; camera.position.copy(cur.pos); camera.lookAt(cur.look); draw(world === 'ext' ? ext : int); }
   const start = () => { if (!running) { running = true; raf = requestAnimationFrame(frame); } };
@@ -399,11 +466,11 @@ export async function mount({ canvas, sections, obras, lapidas = [], base = '..'
   start();
 
   return {
-    intReady,
+    loadInterior,
     setMode: applyMode,
     poses: P,
     dispose() {
-      stop(); ro.disconnect(); document.removeEventListener('visibilitychange', onVis); fadeEl.remove();
+      stop(); ro.disconnect(); document.removeEventListener('visibilitychange', onVis); removeEventListener('scroll', nearPortal); clearTimeout(intTimer); fadeEl.remove();
       for (const s of [ext, int]) s.traverse(o => { if (o.isMesh || o.isPoints) { o.geometry?.dispose(); [].concat(o.material).forEach(m => { m?.map?.dispose(); m?.dispose(); }); } });
       disposables.forEach(d => d.dispose?.());
       rt.dispose(); grade.dispose(); gradeScene.geometry.dispose();
@@ -449,5 +516,8 @@ function normalize(obj, size, axis, copy = true) {
   o.position.sub(V(c.x, b2.min.y, c.z));
   return g;
 }
+
+function nextFrame() { return new Promise(r => requestAnimationFrame(r)); }
+function cap(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
