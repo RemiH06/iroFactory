@@ -1,0 +1,16 @@
+/* Doc Errors · códigos con causa, arreglo y reintento. Variables de doc-prose. */
+.doc-err-q { display: grid; gap: 5px; }
+.doc-err-q input { width: 100%; font: inherit; color: var(--_ink); background: var(--_surface); border: 1px solid var(--_line); border-radius: var(--_r); padding: 8px 11px; min-height: 40px; }
+.doc-err-q input::placeholder { color: var(--_muted); opacity: 1; }
+.doc .doc-err-n { min-height: 1.6em; margin: 4px 0; font-size: 14px; color: var(--_muted); }
+.doc-err summary b { font: 600 15px var(--_mono); color: var(--_accent); }
+.doc .doc-err details > div { margin-left: 1.2em; }
+.doc .doc-err dl { grid-template-columns: max-content minmax(0, 1fr); margin-bottom: .9em; }
+.doc .doc-err dt { font: inherit; color: var(--_muted); }
+.doc-err [data-try] { font: inherit; font-size: 15px; color: var(--_accent); background: none; border: 1px solid var(--_line); border-radius: var(--_r); padding: 5px 13px; min-height: 36px; cursor: pointer; }
+.doc-err [data-try]:hover { border-color: var(--_accent); }
+.doc-err-int { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; } .doc-err-int input { accent-color: var(--_accent); }
+.doc-err-cal { list-style: none; display: flex; align-items: flex-end; gap: 4px; height: 84px; margin: 6px 0 16px; padding: 0; }
+.doc .doc-err-cal li { flex: 1; margin: 0; padding: 0; text-align: center; font-size: 13px; line-height: 1.3; }
+.doc-err-cal li::after { content: ''; display: block; height: calc(3px + var(--w) * 56px); background: var(--_accent); border-radius: 2px 2px 0 0; }
+@media (max-width: 480px) { .doc .doc-err dl { grid-template-columns: 1fr; } }

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<!--
+empress_theme · iroFactory · https://github.com/RemiH06/iroFactory
+Copyright (c) 2026 RemLam (@RemiH06) · MIT License (ver LICENSE en el repo).
+Este tema solo compone: los componentes viven en shared/ y conservan su propia
+licencia. La API documentada es un ejemplo inventado (assets/data/empress/api.js).
+-->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>empress_theme · APIs y servicios</title>
+<link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+<meta name="description" content="empress: tema de documentación para APIs y servicios. Un jarrón de porcelana azul y blanca donde cada franja es una sección: credenciales, rangos, endpoints y errores. De noche, negro espejo con oro.">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=italiana:400|spectral:400,400i,600|fira-code:400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/core/core.css">
+<link rel="stylesheet" href="../shared/components/doc-prose/doc-prose.css">
+<link rel="stylesheet" href="../shared/components/doc-specimen/doc-specimen.css">
+<link rel="stylesheet" href="../shared/components/doc-changelog/doc-changelog.css">
+<link rel="stylesheet" href="../shared/components/doc-api/doc-api.css">
+<link rel="stylesheet" href="../shared/components/doc-access/doc-access.css">
+<link rel="stylesheet" href="../shared/components/doc-errors/doc-errors.css">
+<link rel="stylesheet" href="empress.css">
+<link rel="stylesheet" href="../shared/components/empress/audiencia.css">
+<link rel="stylesheet" href="../shared/components/empress/silueta.css">
+<script type="importmap">{ "imports": { "three": "../shared/vendor/three/three.module.min.js" } }</script>
+<link rel="modulepreload" href="../shared/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="../shared/components/empress/jarron-3d.js">
+</head>
+<body>
+<p class="titulo" aria-hidden="true">Empress</p>
+<canvas class="jarron" aria-hidden="true"></canvas>
+
+<header class="top">
+  <button type="button" id="secciones"></button>
+  <button type="button" class="btn" data-theme-toggle></button>
+</header>
+
+<main>
+  <section id="portada" class="franja portada" data-nombre="Portada" data-franja="greca" data-y="5" data-d="27" data-a="0.66" data-lado="0" data-libre="1">
+    <h1 class="sr-only">Empress</h1>
+    <div class="pie">
+      <p>Documentación de APIs y servicios, pintada en un jarrón. Cada franja es una sección.</p>
+      <a class="btn btn-lleno" href="#audiencia">Pedir audiencia</a>
+    </div>
+  </section>
+
+  <section id="inicio" class="franja" data-nombre="Inicio rápido" data-franja="hojas" data-y="8.6" data-d="10.5" data-a="0.1" data-lado="0.52"><article class="doc">
+    <h2>Inicio rápido</h2>
+    <p class="doc-lede">De cero a la primera respuesta en tres pasos. La API de este ejemplo es la de un taller de porcelana inventado.</p>
+    <ol>
+      <li>Pide una llave de prueba y guárdala en la variable <code>EMPRESS_KEY</code>.</li>
+      <li>Lista las piezas del catálogo:</li>
+    </ol>
+    <div id="ej-listar"></div>
+    <ol start="3"><li>Registra la tuya. La respuesta es un <b>201</b> y trae su <code>id</code>:</li></ol>
+    <div id="ej-crear"></div>
+    <p>Si algo falla, el cuerpo dice qué pasó. La lista completa está en <a href="#errores">Errores</a>.</p>
+    <p class="motivo">Franja: hojas de plátano, <span lang="zh">蕉葉</span></p>
+  </article></section>
+
+  <section id="credenciales" class="franja" data-der data-nombre="Credenciales" data-franja="cuello" data-y="7.2" data-d="9.5" data-a="0.28" data-lado="-0.52"><article class="doc">
+    <h2>Credenciales</h2>
+    <p>Cada petición lleva una llave en la cabecera <code>Authorization</code>. La llave dice quién eres; su rango, qué puedes hacer.</p>
+    <pre class="bloque" tabindex="0"><code>Authorization: Bearer emp_prueba_…</code></pre>
+    <div id="llave"></div>
+    <h3>Renovar sin cortar el servicio</h3>
+    <ol>
+      <li>Genera la llave nueva. La anterior sigue sirviendo.</li>
+      <li>Cámbiala en tus servicios y confirma que ya nadie use la vieja.</li>
+      <li>Revoca la anterior.</li>
+    </ol>
+    <details><summary>Subí una llave al repositorio. ¿Qué hago?</summary><p>Revócala primero y limpia el historial después. Mientras siga vigente, cualquiera que la haya copiado puede usarla.</p></details>
+    <details><summary>¿Puedo usarla desde el navegador?</summary><p>No. Todo lo que llega al navegador lo puede leer quien visita la página. Llama a la API desde tu servidor.</p></details>
+    <p class="motivo">Franja: roleo de lotos, <span lang="zh">纏枝蓮</span></p>
+  </article></section>
+
+  <section id="rangos" class="franja" data-nombre="Rangos y cuotas" data-franja="hombro" data-y="5.7" data-d="10.5" data-a="0.42" data-lado="0.52"><article class="doc">
+    <h2>Rangos y cuotas</h2>
+    <p>Hay cuatro rangos y cada uno puede todo lo del anterior. Usa el más bajo que te alcance: si la llave se filtra, se lleva menos.</p>
+    <div id="acceso"></div>
+    <p class="motivo">Franja: collar de nubes, <span lang="zh">雲肩</span></p>
+  </article></section>
+
+  <section id="audiencia" class="franja" data-der data-nombre="Audiencia" data-franja="vientre" data-y="3.9" data-d="11" data-a="0.66" data-lado="-0.5"><article class="doc">
+    <h2>Audiencia</h2>
+    <p>Presenta una petición y el fénix trae la respuesta. Lo que registres aquí existe hasta que recargues la página.</p>
+    <div id="aud"></div>
+    <h3>La urna de las cuatro ranuras</h3>
+    <p>En 686, Wu Zetian mandó fundir una urna de bronce y la puso en la corte para recibir escritos de cualquiera.<sup><a href="#nota-1" id="ref-1">1</a></sup> Tenía cuatro compartimentos, uno por tipo de asunto. En la práctica sirvió sobre todo para delatar: un buzón abierto también necesita reglas.</p>
+    <p class="motivo">Franja: fénix entre peonías, <span lang="zh">鳳穿牡丹</span></p>
+  </article></section>
+
+  <section id="endpoints" class="franja" data-nombre="Endpoints" data-franja="mar" data-y="1.95" data-d="9.5" data-a="0.9" data-lado="0.52"><article class="doc">
+    <h2>Endpoints</h2>
+    <p>Elige una ruta y cambia sus parámetros: el ejemplo se reescribe con tus valores.</p>
+    <div id="api"></div>
+    <p class="motivo">Franja: olas y rocas, <span lang="zh">海水江崖</span></p>
+  </article></section>
+
+  <section id="errores" class="franja" data-der data-nombre="Errores" data-franja="petalos" data-y="0.9" data-d="9" data-a="1.05" data-lado="-0.52"><article class="doc">
+    <h2>Errores</h2>
+    <p>Los 4xx se corrigen de tu lado. Los 5xx, del nuestro: ahí sí conviene reintentar.</p>
+    <div id="err"></div>
+    <p class="motivo">Franja: pétalos de loto, <span lang="zh">蓮瓣</span></p>
+  </article></section>
+
+  <section id="versiones" class="franja" data-nombre="Versiones" data-franja="base" data-y="0.55" data-d="10" data-a="1.05" data-lado="0.5" data-inclina="1.2"><article class="doc">
+    <h2>Versiones</h2>
+    <p>Las piezas imperiales llevan en la base la marca del reinado en que se hicieron. Esta lleva su versión: <span lang="zh">后窯一二〇製</span>, «hecho en el horno de la emperatriz, 1.2.0».</p>
+    <p>El número mayor va en la ruta (<code>/v1</code>) y solo cambia cuando algo deja de ser compatible. Lo obsoleto avisa seis meses antes de irse.</p>
+    <div id="cambios"></div>
+    <p class="motivo">Base: marca de reinado, <span lang="zh">款</span></p>
+  </article></section>
+
+  <section id="esmaltes" class="franja" data-der data-nombre="Esmaltes" data-y="5" data-d="25" data-a="1.66" data-lado="-0.5" data-libre="1"><article class="doc">
+    <h2>Esmaltes</h2>
+    <p class="doc-lede">El sistema del tema, y cómo escribir con él la documentación de una API.</p>
+    <div class="azulejos">
+      <div><i style="background:var(--bg)"></i>Fondo<code id="hex-bg" class="hex"></code></div>
+      <div><i style="background:var(--bg2)"></i>Vidriado<code id="hex-bg2" class="hex"></code></div>
+      <div><i style="background:var(--accent)"></i>Acento<code id="hex-accent" class="hex"></code></div>
+      <div><i style="background:var(--text)"></i>Texto<code id="hex-text" class="hex"></code></div>
+      <div><i style="background:var(--text2)"></i>Secundario<code id="hex-text2" class="hex"></code></div>
+      <div><i style="background:var(--danger)"></i>Sello<code id="hex-danger" class="hex"></code></div>
+    </div>
+    <div class="doc-spec"><div class="doc-spec-card"><h3>Tipografía</h3><div id="tipos"></div></div><div class="doc-spec-card"><h3>Contraste</h3><ul class="spec-contrast" id="contraste"></ul></div></div>
+
+    <h3>Escribir la documentación de una API</h3>
+    <p>Quien la consulta suele llegar con un problema abierto. Pon la respuesta antes que la explicación:</p>
+    <ul>
+      <li>Empieza cada endpoint con un ejemplo que se pueda copiar.</li>
+      <li>Di qué rango pide <em>antes</em> de los parámetros.</li>
+      <li>Documenta los errores con el mismo cuidado que los aciertos.</li>
+    </ul>
+    <blockquote><p>Sé conservador en lo que haces y liberal en lo que aceptas de los demás.</p><footer>Jon Postel, RFC 761, 1980<sup><a href="#nota-2" id="ref-2">2</a></sup></footer></blockquote>
+    <dl>
+      <dt>Idempotente</dt><dd>Repetir la petición deja todo igual que hacerla una vez. <code>PUT</code> y <code>DELETE</code> lo son; <code>POST</code> no.</dd>
+      <dt>Cuota</dt><dd>Cuántas peticiones acepta el servicio en un periodo.</dd>
+    </dl>
+    <figure><pre tabindex="0"><code>HTTP/1.1 429 Too Many Requests
+Content-Type: application/problem+json
+Retry-After: 42
+
+{ "title": "Cuota agotada", "status": 429 }</code></pre><figcaption><b>Un error completo.</b> Dice qué pasó, y la cabecera dice cuánto esperar.</figcaption></figure>
+    <p>Para buscar en esta página, <kbd>Ctrl</kbd> + <kbd>F</kbd>. Los bloques de código se recorren con las flechas al enfocarlos.</p>
+
+    <div class="doc-notes"><ol>
+      <li id="nota-1">La fecha y los cuatro compartimentos vienen en el <cite>Zizhi Tongjian</cite> de Sima Guang, año 686. <a href="#ref-1" aria-label="Volver al texto">↩</a></li>
+      <li id="nota-2">Traducción propia. El original: <span lang="en">«be conservative in what you do, be liberal in what you accept from others»</span>. <a href="#ref-2" aria-label="Volver al texto">↩</a></li>
+    </ol></div>
+    <p class="motivo"><a href="../index.html">iroFactory</a>, de RemLam. Jarrón pintado con código y <a href="https://threejs.org">Three.js</a>.</p>
+  </article></section>
+</main>
+
+<script type="module">
+import { $, $$, cssVar, initTheme, onTheme, theme } from '../shared/core/core.js';
+import { API, PIEZAS } from '../assets/data/empress/api.js';
+import { TRAZOS } from '../assets/data/empress/trazos.js';
+import { mount as docApi, mountCode } from '../shared/components/doc-api/doc-api.js';
+import { mount as docAccess } from '../shared/components/doc-access/doc-access.js';
+import { mount as docErrors } from '../shared/components/doc-errors/doc-errors.js';
+import { mount as docChangelog } from '../shared/components/doc-changelog/doc-changelog.js';
+import { mount as docSpecimen } from '../shared/components/doc-specimen/doc-specimen.js';
+import { mount as llave } from '../shared/components/empress/llave.js';
+import { mount as audiencia } from '../shared/components/empress/audiencia.js';
+import { mount as silueta } from '../shared/components/empress/silueta.js';
+
+const hexes = () => $$('.hex').forEach(e => { e.textContent = cssVar('--' + e.id.slice(4)); });
+initTheme({ altClass: 'dark', hexes, label: alt => (alt ? 'Hornear en cobalto' : 'Hornear en oro'), aria: alt => (alt ? 'Hornear en cobalto, el modo claro' : 'Hornear en oro, el modo oscuro') }).set(new URLSearchParams(location.search).has('noche'));
+
+let jarron = null; // llega después que el contenido, y puede no llegar
+silueta({ boton: '#secciones', secciones: $$('.franja').map(s => ({ id: s.id, nombre: s.dataset.nombre, franja: s.dataset.franja || null })) });
+mountCode({ el: '#ej-listar', peticion: () => ({ metodo: 'GET', url: `${API.base}/v1/piezas?limite=5` }) });
+mountCode({ el: '#ej-crear', peticion: () => ({ metodo: 'POST', url: `${API.base}/v1/piezas`, cuerpo: { nombre: 'Cuenco de lotos', esmalte: 'cobalto', alto_cm: 12 } }) });
+llave({ el: '#llave' });
+docAccess({ el: '#acceso', api: API });
+docApi({ el: '#api', api: API });
+const corte = audiencia({ el: '#aud', api: API, piezas: PIEZAS, volar: () => jarron?.volar(), quebrar: () => jarron?.quebrar() });
+docErrors({ el: '#err', api: API, onTry: n => { $('#aud').scrollIntoView({ block: 'start', behavior: 'instant' }); corte.provocar(n); } });
+docChangelog({ el: '#cambios', releases: API.cambios });
+docSpecimen({
+  type: { el: '#tipos', fonts: [{ name: 'Italiana', family: 'Italiana', use: 'Títulos', size: 34 }, { name: 'Spectral', family: 'Spectral', use: 'Texto', size: 24 }, { name: 'Fira Code', family: "'Fira Code'", use: 'Código y rutas', size: 20 }] },
+  contrast: { el: '#contraste', pairs: [['--text', '--bg2', 'Texto'], ['--text2', '--bg2', 'Secundario'], ['--accent', '--bg2', 'Acento'], ['--danger', '--bg2', 'Sello'], ['--ok', '--bg2', 'Aprobada'], ['--bg2', '--accent', 'Botón']] }
+});
+
+// La marca de reinado: doble círculo y dos columnas, de derecha a izquierda.
+function marca() {
+  const c = Object.assign(document.createElement('canvas'), { width: 1024, height: 1024 }), x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 1024); x.strokeStyle = x.fillStyle = 'rgb(242,0,0)';
+  for (const [r, w] of [[372, 11], [350, 6]]) { x.lineWidth = w; x.beginPath(); x.arc(512, 512, r, 0, Math.PI * 2); x.stroke(); }
+  [...'后窯一二〇製'].forEach((s, i) => { x.save(); x.translate(i < 3 ? 522 : 332, 235 + (i % 3) * 186); x.scale(0.175, 0.175); x.fill(new Path2D(TRAZOS[s])); x.restore(); });
+  return c;
+}
+const t0 = performance.now(), num = (el, k) => +(el.dataset[k] || 0);
+import('../shared/components/empress/jarron-3d.js').then(({ mount }) => {
+  jarron = mount({
+    canvas: $('.jarron'), marca: marca(),
+    poses: $$('.franja').map(el => ({ el, ...Object.fromEntries(['y', 'd', 'a', 'lado', 'inclina', 'libre'].map(k => [k, num(el, k)])) })),
+    onReady: () => { document.body.dataset.listo = Math.round(performance.now() - t0); }
+  });
+  if (jarron) onTheme(() => jarron.hornear(theme.dark));
+}).catch(e => { console.warn(e); $('.jarron')?.remove(); });
+</script>
+</body>
+</html>

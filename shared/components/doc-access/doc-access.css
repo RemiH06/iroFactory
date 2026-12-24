@@ -1,0 +1,24 @@
+/* Doc Access · matriz de rangos y calculadora de cuotas. Variables de doc-prose. */
+.doc-acc-scroll { position: relative; overflow-x: auto; } /* relative: los .sr-only de la tabla se recortan aquí */
+.doc-acc table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.4; }
+.doc-acc :is(th, td) { padding: 7px 8px; border-bottom: 1px solid var(--_line); text-align: center; font-weight: 400; font-variant-numeric: tabular-nums; }
+.doc-acc th:first-child { text-align: left; white-space: nowrap; }
+.doc-acc thead th { font-weight: 600; } .doc-acc code { font: 400 13px var(--_mono); }
+.doc-acc .doc-api-m { display: inline-block; }
+.doc-acc tfoot :is(th, td) { color: var(--_muted); } .doc-acc tr:last-child > * { border-bottom: 0; }
+.doc-acc .is-col { background: color-mix(in srgb, var(--_accent) 9%, transparent); }
+.doc-acc td > [aria-hidden] { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--_line); vertical-align: middle; }
+.doc-acc .si > [aria-hidden] { background: var(--_accent); border-color: var(--_accent); box-shadow: inset 0 0 0 2px var(--_surface); }
+.doc-acc-ritmo { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.doc-acc-ritmo output { font: 600 16px var(--_mono); color: var(--_accent); }
+.doc-acc-ritmo input { grid-column: 1 / -1; width: 100%; accent-color: var(--_accent); min-height: 28px; }
+.doc-acc-cal { list-style: none; margin: 10px 0 16px; padding: 0; display: grid; gap: 6px; }
+.doc .doc-acc-cal li { display: grid; grid-template-columns: 6.5em minmax(50px, 1fr) minmax(0, 13em); align-items: center; gap: 12px; margin: 0; padding: 0; max-width: none; font-size: 15px; line-height: 1.35; }
+.doc-acc-cal b { font-weight: 400; } .doc-acc-cal .is-mejor b { font-weight: 600; color: var(--_accent); }
+.doc-acc-bar { height: 8px; border: 1px solid var(--_line); border-radius: 4px; overflow: hidden; }
+.doc-acc-bar i { display: block; height: 100%; background: var(--_accent); transition: width .18s ease-out; }
+.is-corto .doc-acc-bar i { background: var(--danger, var(--_accent)); } .is-corto .doc-acc-txt { color: var(--_muted); }
+.doc-acc-copy { font: inherit; font-size: 14px; color: var(--_accent); background: none; border: 1px solid var(--_line); border-radius: var(--_r); padding: 4px 12px; min-height: 34px; cursor: pointer; }
+.doc-acc-copy:hover { border-color: var(--_accent); }
+@media (max-width: 560px) { .doc .doc-acc-cal li { grid-template-columns: 6.5em 1fr; } .doc-acc-txt { grid-column: 1 / -1; margin-top: -4px; } }
+@media (prefers-reduced-motion: reduce) { .doc-acc-bar i { transition: none; } }

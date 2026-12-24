@@ -1,0 +1,27 @@
+/* Doc API · referencia de endpoints y ejemplos de código. Variables de doc-prose. */
+.doc-api-list { display: grid; gap: 4px; }
+.doc .doc-api-list p { margin: 8px 0 0; font-size: 14px; color: var(--_muted); }
+.doc .doc-api-list ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 4px; }
+.doc .doc-api-list li { margin: 0; padding: 0; max-width: none; }
+.doc-api-list button { width: 100%; display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--_ink); background: none; border: 1px solid transparent; border-radius: var(--_r); padding: 7px 10px; min-height: 36px; cursor: pointer; }
+.doc-api-list button:hover { border-color: var(--_line); }
+.doc-api-list button[aria-current] { border-color: var(--_accent); background: color-mix(in srgb, var(--_accent) 9%, transparent); }
+.doc-api-m { font: 600 13px/1.4 var(--_mono); color: var(--_accent); min-width: 4.2em; }
+.doc-api code, .doc-code code { font-family: var(--_mono); font-size: 13px; }
+.doc-api-ruta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.doc-api-ruta span { color: var(--_muted); font-size: 14px; }
+.doc-api-params { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px 18px; margin: 0 0 18px; }
+.doc-api-params > div { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.doc-api-params label span { color: var(--_muted); font-size: 13px; }
+.doc-api-params :is(input, select) { width: 100%; font: 400 14px/1.4 var(--_mono); color: var(--_ink); background: var(--_surface); border: 1px solid var(--_line); border-radius: var(--_r); padding: 7px 9px; min-height: 36px; }
+.doc-api-params small { font-size: 13px; line-height: 1.4; }
+.doc :is(.doc-code, .doc-api-det) pre { margin: 0; padding: 14px 16px; overflow: auto; max-height: 22rem; font: 400 13px/1.6 var(--_mono); color: var(--_ink); background: color-mix(in srgb, var(--_accent) 6%, var(--_surface)); border: 1px solid var(--_line); border-radius: var(--_r); tab-size: 2; }
+.doc-code { margin: 0 0 1em; }
+.doc .doc-code pre { border-radius: 0 0 var(--_r) var(--_r); }
+.doc-code-bar { display: flex; justify-content: space-between; gap: 8px; border: 1px solid var(--_line); border-bottom: 0; border-radius: var(--_r) var(--_r) 0 0; padding: 4px; }
+.doc-code-bar button, .doc-api-exp button { font: inherit; font-size: 14px; color: var(--_muted); background: none; border: 1px solid transparent; border-radius: var(--_r); padding: 4px 10px; min-height: 32px; cursor: pointer; }
+.doc-code-bar button:hover, .doc-code-bar button[aria-pressed="true"] { color: var(--_accent); border-color: var(--_line); }
+.doc .doc-api-res { margin: 1em 0 .4em; } .doc .doc-api-err { margin: .8em 0 0; }
+.doc-api-exp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--_line); }
+.doc-api-exp span { margin-right: auto; } .doc-api-exp button { color: var(--_accent); border-color: var(--_line); } .doc-api-exp button:hover { border-color: var(--_accent); }
+@media (max-width: 480px) { .doc-code-bar button { padding: 4px 7px; } }

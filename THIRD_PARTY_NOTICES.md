@@ -57,6 +57,7 @@ The React Bits license allows using the components as part of an application, we
 | "Bat" · 3D model by matisosanimation ([Sketchfab](https://sketchfab.com/3d-models/bat-28af38de4d2c401d809148c7f63a73f9)) · reduced and recompressed (meshopt, WebP textures) by `assets/data/rem/modelos.mjs` | CC BY 4.0 | rem (`assets/models/rem/murcielago.glb`) |
 | Fish radiographs · photos by Sandra Raredon, from the Smithsonian exhibition «X-Ray Vision: Fish Inside Out» | Credited to the photographer and the exhibition | elixir, shui |
 | The 色 glyph of [Shippori Mincho](https://github.com/fontdasu/ShipporiMincho) ExtraBold by FONTDASU, converted to outlines (no font is shipped) | SIL OFL 1.1 | the iroFactory logo (`shared/components/brand/brand.js`, `assets/logo/`) |
+| Eight glyphs (后窯一二〇製准駁) of [LXGW WenKai TC](https://github.com/lxgw/LxgwWenkaiTC), converted to outlines (no font is shipped) | SIL OFL 1.1 | empress (`assets/data/empress/trazos.js`) |
 
 ## Fonts from ffonts.net (unmodified; embedded in the older single-file themes, as files in `assets/fonts/` in the migrated ones)
 

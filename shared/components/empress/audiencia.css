@@ -1,0 +1,43 @@
+/* Audiencia · la urna de cuatro ranuras, el camino de la petición y el sello. */
+.aud fieldset { border: 0; } .aud legend { margin-bottom: .35rem; }
+.aud-ranuras { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.aud-ranuras legend { grid-column: 1 / -1; }
+.aud-ranuras label { position: relative; cursor: pointer; }
+.aud-ranuras input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.aud-ranuras span { display: grid; justify-items: center; gap: .1rem; border: 1px solid var(--border); padding: 1.35rem .3rem .6rem; font-size: .9375rem; line-height: 1.35; background: linear-gradient(var(--border), var(--border)) center .7rem / 62% 3px no-repeat; }
+.aud-ranuras b { font: 400 .875rem var(--mono); }
+.aud-ranuras :checked + span { border-color: var(--accent); color: var(--accent); background: linear-gradient(var(--accent), var(--accent)) center .6rem / 62% 7px no-repeat, color-mix(in srgb, var(--accent) 9%, transparent); }
+.aud-ranuras label:hover span { border-color: var(--accent); } .aud-ranuras :focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+.doc .aud-ruta { margin: .9rem 0; } .aud .aud-ruta code { font-size: 1rem; }
+.aud-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: .75rem; }
+.aud [hidden] { display: none; }
+.aud-campos label, .aud-cuerpo { display: grid; gap: .25rem; font-size: .9375rem; align-content: start; }
+.aud :is(input[name="id"], select, textarea) { width: 100%; font: 400 .9375rem/1.4 Spectral, serif; color: var(--text); background: var(--bg2); border: 1px solid var(--border); border-radius: 2px; padding: .45rem .55rem; min-height: 40px; }
+.aud input::placeholder { color: var(--text2); opacity: 1; }
+.aud :is(input[name="id"], textarea) { font: 400 13px/1.55 var(--mono); } .aud textarea { resize: vertical; } .aud-cuerpo { margin-top: .85rem; }
+.aud-pie { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 1rem; }
+.doc .aud-cuota { flex: 1 1 12rem; margin: 0; font-size: .9375rem; line-height: 1.4; color: var(--text2); font-variant-numeric: tabular-nums; }
+.aud-cuota i { display: block; height: 5px; margin-top: .25rem; border: 1px solid var(--border); } .aud-cuota i b { display: block; height: 100%; background: var(--accent); transition: width .25s ease-out; }
+.es-llena { color: var(--danger) !important; } .es-llena i b { background: var(--danger); }
+
+.aud-pasos { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); margin: 1.5rem 0 1rem; }
+.doc .aud-pasos li { position: relative; padding-top: 1.3rem; text-align: center; font-size: .875rem; line-height: 1.3; color: var(--text2); }
+.aud-pasos li::before { content: ''; position: absolute; top: 0; left: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg2); z-index: 1; }
+.aud-pasos li + li::after { content: ''; position: absolute; top: 6px; right: 50%; width: 100%; height: 1px; background: var(--border); }
+.doc .aud-pasos .es-pasa { color: var(--text); } .aud-pasos .es-pasa::before { background: var(--accent); border-color: var(--accent); }
+.doc .aud-pasos .es-falla { color: var(--danger); } .aud-pasos .es-falla::before { background: var(--danger); border-color: var(--danger); }
+
+.aud-resp { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .25rem 1rem; border: 1px solid var(--border); padding: 1rem; min-height: 8.5rem; transition: opacity .3s; }
+.aud-resp > * { grid-column: 1; } .aud-resp > pre, .aud-resp > p:last-child { grid-column: 1 / -1; } .doc .aud-resp p { margin: 0; }
+.aud-resp .aud-vacio { grid-column: 1 / -1; color: var(--text2); }
+.aud-resp.es-espera { opacity: .4; }
+.aud-sello { grid-column: 2; grid-row: 1; width: 76px; rotate: -5deg; animation: estampa .32s cubic-bezier(.2, .9, .3, 1.2) both; }
+.aud-sello rect { fill: none; stroke: currentColor; stroke-width: 56; } .aud-sello path { fill: currentColor; }
+@keyframes estampa { from { opacity: 0; scale: 1.7; } }
+.aud-estado { font-size: 1.25rem; } .aud-estado b { font: 400 1.9rem Italiana, serif; margin-right: .3rem; color: var(--accent); }
+.aud pre { max-height: 18rem; overflow: auto; margin: .35rem 0; font: 400 13px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.aud-bitacora { list-style: none; margin-top: .75rem; }
+.doc .aud-bitacora li { display: flex; flex-wrap: wrap; gap: 0 .75rem; max-width: none; font-size: .9375rem; padding: .2rem 0; border-bottom: 1px solid var(--border); }
+.aud-bitacora b { font: 400 13px/1.8 var(--mono); } .aud-bitacora code { color: var(--text); } .aud-bitacora span { margin-left: auto; color: var(--text2); }
+@media (max-width: 480px) { .aud-ranuras { grid-template-columns: 1fr 1fr; } .aud-pasos { margin-inline: -.6rem; } .doc .aud-pasos li { font-size: .8125rem; } }
+@media (prefers-reduced-motion: reduce) { .aud-sello { animation: none; } .aud-cuota i b, .aud-resp { transition: none; } }

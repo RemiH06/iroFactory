@@ -1,0 +1,17 @@
+/* Silueta · el jarrón como navegación: chico en la barra, grande al abrirlo. */
+.silueta-btn { display: flex; align-items: center; gap: .7rem; font: 400 1rem/1.2 Spectral, serif; color: var(--text); background: var(--bg2); border: 1px solid var(--border); border-radius: 2px; padding: .35rem 1rem .35rem .7rem; min-height: 44px; cursor: pointer; }
+.silueta-btn:hover { border-color: var(--accent); color: var(--accent); } .silueta-btn svg { height: 38px; }
+:is(.silueta-btn, .silueta) path { fill: var(--bg2); stroke: var(--accent); stroke-width: .07; transition: fill .2s; }
+.silueta-btn path { stroke-width: .16; } :is(.silueta-btn, .silueta) path.es-aqui { fill: var(--accent); }
+.silueta { margin: 0 auto 0 0; height: 100dvh; max-height: none; width: min(27rem, 100vw); max-width: none; border: 0; border-right: 1px solid var(--border); background: var(--bg2); color: var(--text); }
+.silueta::backdrop { background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.silueta[open] { animation: silueta-abre .32s cubic-bezier(.2, .8, .2, 1); } @keyframes silueta-abre { from { translate: -100% 0; } }
+.silueta-caja { height: 100%; min-height: 30rem; padding: 1rem 1.25rem; }
+.silueta-x { float: right; position: relative; z-index: 1; }
+.silueta-mapa { position: relative; height: calc(100% - 8.5rem); top: 4rem; }
+.silueta-mapa svg { height: 100%; width: 45%; overflow: visible; }
+.silueta path[data-id] { cursor: pointer; } .silueta path.es-sobre:not(.es-aqui) { fill: color-mix(in srgb, var(--accent) 35%, var(--bg2)); }
+.silueta nav a { position: absolute; left: 47%; right: 0; top: calc(var(--y) * 100%); translate: 0 -50%; display: flex; align-items: center; gap: .6rem; min-height: 32px; color: var(--text); text-decoration: none; font-size: 1.125rem; }
+.silueta nav a::before { content: ''; width: 1.5rem; height: 1px; background: var(--border); }
+.silueta nav a:is(:hover, .es-sobre, .es-aqui) { color: var(--accent); } .silueta nav a:is(:hover, .es-sobre, .es-aqui)::before { background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .silueta[open] { animation: none; } }
