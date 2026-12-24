@@ -2,3 +2,8 @@
 # En el repo va únicamente la versión optimizada, en assets/.
 src/
 _dev/
+
+# Contexto de trabajo local: no se publica.
+CLAUDE.md
+steps.md
+plan.md
