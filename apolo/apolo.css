@@ -7,51 +7,54 @@
 @font-face { font-family: 'Dolphian'; src: url('../assets/fonts/Dolphian.ttf') format('truetype'); font-display: swap; }
 @font-face { font-family: 'GreeKish'; src: url('../assets/fonts/GreeKish.ttf') format('truetype'); font-display: swap; }
 /* ── PALETA (skill colorimetría) ──
-   Concepto: el Mediterráneo de Apolo en dos luces. Día: oro (40°) y
-   azul Egeo (215°), regla Complementary (175° de separación, casi el
-   opuesto exacto), con el rosa de los pétalos (352°) y el olivo (80°)
-   como acentos de contenido. Atardecer: el Egeo pasa a terracota (20°)
-   y la paleta se vuelve Analogous cálida (rosa 355°, terracota 20°,
-   oro 40°). Las tintas --*-ink son los mismos matices con la
-   luminosidad justa para texto WCAG AA en cada modo. */
+   Concepto (2026-12-24, antes mármol y oro): Santorini y su loza. Cal
+   fría, cobalto de las cúpulas y de la pintura bajo cubierta (218°) y
+   oro solo de detalle (40°): Complementary, casi el opuesto exacto,
+   como antes, pero ahora manda el azul. La buganvilia (330°) queda
+   para los pétalos y las cadenas del código, y el olivo (80°) como
+   acento de contenido. Atardecer: la hora azul de Oia, noche cobalto
+   con el oro y el azul celeste encendidos. Sin rojo fuera de --danger.
+   Las tintas --*-ink son los mismos matices con la luminosidad justa
+   para texto WCAG AA en cada modo. */
 /* ══════════════════════════════════════════════════════
-   TOKENS · CLARO (default) · día griego
+   TOKENS · CLARO (default) · día en las Cícladas
 ══════════════════════════════════════════════════════ */
 body {
-  --bg:       #F5F0E8;
-  --bg2:      #EDE8DC;
-  --bg3:      #E0D8C8;
-  --text:     #1A1408;
-  --text2:    #6A5840;
-  --border:   #C8B888;
-  --marble:   #F8F4EC;
+  --bg:       #F2F4F3;
+  --bg2:      #E9EEF1;
+  --bg3:      #DCE4EC;
+  --text:     #0F1B36;
+  --text2:    #4A5A78;
+  --border:   #B8C6D9;
+  --marble:   #F7F8F6;
   --gold:     #C8900A;
   --gold-lt:  #E8B030;
-  --aegean:   #0F4FA8;
-  --aegean-lt:#2C82DE;
+  --aegean:   #1D4FA8;
+  --aegean-lt:#3D7FD6;
   --olive:    #607830;
-  --rose:     #E87080;
-  --rose-dark:#B8394C;
+  --rose:     #D9558C;
+  --rose-dark:#A8305F;
   --petal:    #F0A0B0;
   --petal-dark:#D4728A;
   --yellow:   #F0C840;
   --yellow-dark:#C89A18;
-  --sky:      #3E8DE0;
-  --sea:      #1A6BC2;
-  --cliff:    #507040;
-  --accent:   #C8900A;
-  --accent2:  #0F4FA8;
+  --sky:      #5FA8E8;
+  --sea:      #1A5BB0;
+  --cliff:    #8A8478;
+  --accent:   #1D4FA8;
+  --accent2:  #C8900A;
   --ok:       #507040;
   --warn:     #C8900A;
   --danger:   #C03030;
-  --black:    #100C04;
-  --white:    #FEFAF4;
-  --gray:     #907860;
+  --black:    #0A1226;
+  --white:    #FBFCFA;
+  --gray:     #8590A6;
   --display:  'Cinzel', serif;
   --title:    'Dolphian', 'Cinzel', serif;
   --serif:    'Newsreader', serif;
   --mono:     'Fira Code', monospace;
-  --radius:   3px;
+  /* la cal redondea todas las aristas */
+  --radius:   8px;
   /* Título: oro sólido en modo día (como estaba antes de probar
      mármol ahí) · el mármol como base del título es solo para modo
      noche, ver body.dark. */
@@ -61,9 +64,9 @@ body {
      token original se queda para rellenos y muestras de la paleta. */
   --gold-ink: #795706;
   --aegean-lt-ink: #1A5EA7;
-  --rose-ink: #B61D32;
+  --rose-ink: #9E2560;
   --yellow-ink: #725A09;
-  --accent-ink: #795706;
+  --accent-ink: #1D4FA8;
   --ok-ink: #48653A;
   --warn-ink: #795706;
   --danger-ink: #AF2C2C;
@@ -71,35 +74,35 @@ body {
   --sky-ink: #1B5EA5;
 }
 /* ══════════════════════════════════════════════════════
-   TOKENS · OSCURO · atardecer griego
+   TOKENS · OSCURO · atardecer · la hora azul de Oia
 ══════════════════════════════════════════════════════ */
 body.dark {
-  --bg:       #0E0A14;
-  --bg2:      #160E1C;
-  --bg3:      #201428;
-  --text:     #F0E8D8;
-  --text2:    #C0A870;
-  --border:   #503820;
-  --marble:   #E8D8B8;
-  --gold:     #E8A820;
-  --gold-lt:  #F8C840;
-  --aegean:   #DA5B24;
-  --aegean-lt:#E07040;
-  --olive:    #405820;
-  --rose:     #D06070;
-  --petal:    #E08090;
-  --yellow:   #E0A820;
-  --sky:      #804060;
-  --sea:      #201840;
-  --cliff:    #304020;
-  --accent:   #E8A820;
-  --accent2:  #DA5B24;
-  --ok:       #405820;
-  --warn:     #E8A820;
-  --danger:   #C03030;
-  --black:    #060408;
-  --white:    #F8F0E0;
-  --gray:     #806040;
+  --bg:       #0A1230;
+  --bg2:      #101B40;
+  --bg3:      #18264F;
+  --text:     #EEF1F7;
+  --text2:    #AAB7D4;
+  --border:   #2F4275;
+  --marble:   #E3E8F2;
+  --gold:     #E8B640;
+  --gold-lt:  #F6D27A;
+  --aegean:   #8DB0F0;
+  --aegean-lt:#A8C4F6;
+  --olive:    #6F8C3A;
+  --rose:     #E472A2;
+  --petal:    #E890B4;
+  --yellow:   #E8C050;
+  --sky:      #5D7FCC;
+  --sea:      #0E1E52;
+  --cliff:    #4A4F66;
+  --accent:   #E8B640;
+  --accent2:  #8DB0F0;
+  --ok:       #6F8C3A;
+  --warn:     #E8B640;
+  --danger:   #D04848;
+  --black:    #050A1C;
+  --white:    #F6F8FB;
+  --gray:     #6A7898;
   --title-base: var(--marble);
   /* Tintas de texto (skill colorimetría): mismo matiz, solo luminosidad,
      para pasar WCAG AA (4.5:1) sobre --bg/--bg2/--bg3 de este modo. El
@@ -109,11 +112,11 @@ body.dark {
   --rose-ink: var(--rose);
   --yellow-ink: var(--yellow);
   --accent-ink: var(--accent);
-  --ok-ink: #678E34;
+  --ok-ink: #8FB04E;
   --warn-ink: var(--warn);
-  --danger-ink: #D65B5B;
-  --olive-ink: #678E34;
-  --sky-ink: #B56C90;
+  --danger-ink: #E07070;
+  --olive-ink: #8FB04E;
+  --sky-ink: #9DB4EA;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}

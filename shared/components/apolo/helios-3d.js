@@ -1,6 +1,6 @@
 // ══════════════════════════════════════════════════════
 // Helios y el día · la placa en relieve (relief-plate/plate-3d.js) con el
-// paño de mármol y oro de helios-pattern.js, y detrás, en el mismo lienzo,
+// cuarto cicládico de helios-pattern.js (mosaico, fresco, talavera), y detrás, en el mismo lienzo,
 // el cielo que se ve por el óculo: degradado, mar con islas, sol, luna y
 // estrellas, todo en un shader que solo depende de la hora.
 // La hora sale del scroll: de día la página va del amanecer a la noche
@@ -9,7 +9,7 @@
 // piedra: al alba y al ocaso entra rasante y naranja (el oro se marca y
 // la piedra pulida refleja de lado), a mediodía cae de arriba, blanca; de
 // noche alumbra la luna, fría y tenue.
-// La piedra cambia con el modo: verde antico de día, pórfido de atardecer.
+// La cal cambia con el modo: blanca de día, teñida de azul de atardecer.
 // Avisa la hora con el evento `ap:hour` ({ hour, sun, x }: x es el sol en
 // la vista, de 0 a 1) para el reloj de la página y los rayos de luz.
 //   mount({ host }) → { set(), hour() }
@@ -18,13 +18,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mount as plate } from '../relief-plate/plate-3d.js';
 import { clamp, onTheme, reduceMotion, smooth, theme } from '../../core/core.js';
 
-// las dos piedras: verde antico (día) y pórfido (atardecer), con el oro y la piedra de los medallones
-const VERDE = { stone: '#1F3B33', deep: '#0F201B', vein: '#CFDCCB', inlay: '#6E2A24', gold: ['#8C6A22', '#EBCB74'] };
-const PORPHYRY = { stone: '#4A1E2C', deep: '#230C14', vein: '#E2C2B0', inlay: '#1F3B33', gold: ['#946A20', '#F0C860'] };
-// a prueba (2026-10-13): las dos en mármol claro · blanco de Carrara (día) y rosado (atardecer); vetas oscuras y oro más hondo para que se lea
-const CARRARA = { stone: '#ECE7DE', deep: '#CFC7B9', vein: '#6F6A62', inlay: '#8A3328', gold: ['#6E5014', '#D2A84C'] };
-const ROSA = { stone: '#EAD6C3', deep: '#C9AE98', vein: '#8A5C44', inlay: '#2A4A40', gold: ['#6E4E14', '#D6A646'] };
-const DAY = CARRARA, DUSK = ROSA; // volver a las oscuras: DAY = VERDE, DUSK = PORPHYRY
+// el cuarto cicládico (2026-12-24, antes mármol con oro): de día, cal blanca; de atardecer,
+// la misma cal teñida por la hora azul y las ventanas del panel de Oia en oro (la loza no cambia)
+const LOZA = { glaze: '#F4F3EC', grout: '#C9C6BC', cobalt: ['#17337A', '#2D57A8'], wash: '#7F9BD0', ochre: '#C8963A', umber: '#4A4250', fresco: ['#C9A25A', '#8FA3B8', '#E6DCC6', '#5E7FA6'] };
+export const DAY = { ...LOZA, plaster: '#EEEFEA', shade: '#CBD2D8', gold: ['#6E5014', '#D8AE4E'], lit: false };
+export const DUSK = { ...LOZA, plaster: '#D9DBE6', shade: '#A9B2CB', glaze: '#E9E9EC', grout: '#AFB0BC', gold: ['#8A6420', '#F0CC6A'], lit: true };
 
 const skyFs = `
 varying vec2 vUv;
@@ -98,7 +96,7 @@ export function mount({ host = document.body } = {}) {
       const U = { uSunEl: { value: 0 }, uTime: { value: 0 }, uAspect: { value: 16 / 9 }, uHorizon: { value: HORIZON }, uSun: { value: new THREE.Vector2() }, uMoon: { value: new THREE.Vector2() } };
       const sky = new THREE.Mesh(new THREE.PlaneGeometry(16, 9), new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: skyFs, depthWrite: false }));
       sky.position.z = -0.02; sky.renderOrder = -1; scene.add(sky);
-      const sun = new THREE.DirectionalLight(0xffffff, 0), moon = new THREE.DirectionalLight(0x9fb4ff, 0), hemi = new THREE.HemisphereLight(0xbfd8ff, 0x4a3a28, 0.3);
+      const sun = new THREE.DirectionalLight(0xffffff, 0), moon = new THREE.DirectionalLight(0x9fb4ff, 0), hemi = new THREE.HemisphereLight(0xbfd8ff, 0x3a4258, 0.3);
       scene.add(sun, moon, hemi);
       const warm = new THREE.Color(0xff9a52), white = new THREE.Color(0xfff3e2), skyDay = new THREE.Color(0xbcd6f2), skyDusk = new THREE.Color(0xc89aa8), skyNight = new THREE.Color(0x2a3260);
       return t => {
