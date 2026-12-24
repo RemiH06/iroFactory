@@ -76,7 +76,7 @@ iroFactory/
 
 ## Gallery
 
-Live preview at **[remih06.github.io/iroFactory](https://remih06.github.io/iroFactory/)**
+Live preview at **[irofactory.remlam.dev](https://irofactory.remlam.dev)**
 
 ## License
 
