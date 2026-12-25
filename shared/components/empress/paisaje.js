@@ -1,68 +1,22 @@
 // ══════════════════════════════════════════════════════
-// El biombo de la sala · un paisaje de montaña y agua (山水) pintado con el
-// mismo pincel que el jarrón: línea en R y aguada en G, el color lo pone
-// sala.js. En unidades de la sala, con y hacia abajo. De lejos a cerca: luna,
-// sierras que se pierden en la niebla, peñas con pinos, la pagoda y el
-// palacio entre nubes, el lago y las olas. Al centro va poco: lo tapa el jarrón.
+// El biombo de la sala · un paisaje de montaña y agua (山水). El monte es un
+// relieve pintado a pinceladas (monte.js); aquí van la composición y lo que lo
+// habita: arboledas donde ningún árbol se repite, la pagoda y el palacio a
+// medio esconder, el lago casi en blanco y un pino viejo en primer plano.
+// Línea en R y aguada en G, como el jarrón; el color lo pone sala.js. En
+// unidades de la sala, con y hacia abajo. Al centro va poco: lo tapa el jarrón.
 //   biombo({ res }) → lienzo ANCHO × ALTURA
-//   recortes({ res }) → hoja de 2 × 2 con silueta en B: dos nubes, el cuerpo
-//     de la grulla y su ala (con el hombro en el centro de la orilla de abajo)
+//   recortes({ res }) → el ala de la grulla vista desde arriba, silueta en B:
+//     del hombro (izquierda) a la punta, con el filo de ataque arriba
+// Corre en el horno (assets/data/empress/hornear.mjs), no en la página.
 // ══════════════════════════════════════════════════════
-import { ALTURA, ANCHO, catmull } from './perfil.js';
+import { ALTURA, ANCHO } from './perfil.js';
 import { pincel, azar, TAU } from './pincel.js';
-import { nube, olas, peonia, hoja, ruyi } from './flora.js';
+import { monte, suave } from './monte.js';
 
 const lienzo = (w, h) => (typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }));
 const caja = (x, y, w, h) => { const p = new Path2D(); p.rect(x, y, w, h); return p; };
 const via = pts => { const p = new Path2D(); pts.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); return p; };
-
-// Niebla: el papel vuelve a cubrir lo pintado, de nada a todo
-function niebla(B, y0, y1, k = 1) {
-  const { ctx } = B, g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${k})`);
-  ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = g; ctx.fillRect(0, y0, ANCHO, y1 - y0); ctx.globalCompositeOperation = 'lighter';
-}
-
-function sierra(B, base, alto, tono, ondas) { // cordillera lejana, casi solo aguada
-  const { rnd, poli, tapa, agua, linea, trazo } = B, f = Array.from({ length: 4 }, () => rnd() * TAU), pts = [];
-  const y = x => base - alto * (0.5 + 0.24 * Math.sin(x * ondas + f[0]) + 0.17 * Math.sin(x * ondas * 2.3 + f[1]) + 0.08 * Math.sin(x * ondas * 5.1 + f[2]) + 0.035 * Math.sin(x * ondas * 13 + f[3]));
-  for (let x = -0.5; x <= ANCHO + 0.5; x += 0.12) pts.push([x, y(x)]);
-  const p = poli([...pts, [ANCHO + 1, base], [-1, base]]); tapa(p); agua(p, tono, [0, base - alto, 0, base], 0); linea(via(pts), 0.03, tono * 1.1);
-  for (let x = 0; x < ANCHO; x += 0.3 + rnd() * 0.3) { const d = rnd() < 0.5 ? -1 : 1, l = alto * (0.12 + rnd() * 0.22); trazo([[x, y(x) + 0.05], [x + d * l * 0.25, y(x) + l * 0.5], [x + d * l * 0.42, y(x) + l]], 0.035, { tono: tono * 0.75, sale: 0.8 }); }
-}
-
-function pino(B, x, y, s, dir = 1) {
-  B.en(x, y, 0, [s * dir, s], () => {
-    B.trazo([[0, 0], [0.1, -0.35], [-0.04, -0.7], [0.2, -1.05], [0.5, -1.3]], 0.13, { entra: 0.02, sale: 0.5 });
-    const copa = (cx, cy, r) => {
-      const c = B.poli(Array.from({ length: 22 }, (_, i) => { const a = i / 22 * TAU; return [cx + Math.cos(a) * r * (1 + 0.07 * Math.sin(a * 7)), cy + Math.sin(a) * r * 0.36 * (1 + 0.1 * Math.sin(a * 5))]; }));
-      B.tapa(c); B.agua(c, 0.75, [0, cy - r * 0.36, 0, cy + r * 0.36], 0.25);
-      for (let i = 0; i < 15; i++) { const u = (i / 14 - 0.5) * 1.8, bx = cx + u * r, by = cy + r * 0.2; for (const k of [-0.5, 0, 0.5]) B.trazo([[bx, by], [bx + (u * 0.3 + k * 0.35) * r * 0.6, by - r * 0.5 * (1 - Math.abs(u) * 0.55)]], 0.028, { suave: false }); }
-    };
-    for (const [ax, ay, bx, by] of [[0.05, -0.55, -0.55, -0.72], [0.12, -0.95, 0.75, -0.9], [0.02, -0.8, -0.35, -1.15]]) B.trazo([[ax, ay], [(ax + bx) / 2, (ay + by) / 2 - 0.05], [bx, by]], 0.06);
-    copa(-0.62, -0.78, 0.44); copa(0.86, -0.95, 0.46); copa(-0.35, -1.22, 0.42); copa(0.5, -1.42, 0.54);
-  });
-}
-
-function pena(B, x, base, w, h, { pinos = 1, tono = 0.8, cae = false } = {}) { // peña alta de caliza
-  const { rnd, poli, tapa, agua, linea, trazo, punto, ctx } = B, izq = [], der = [], n = 16;
-  for (let i = 0; i <= n; i++) { const t = i / n, q = Math.pow(t, 0.46) * (0.62 + 0.38 * t); izq.push([x - w * q * (0.88 + rnd() * 0.2), base - h * (1 - t)]); der.push([x + w * q * (0.88 + rnd() * 0.2), base - h * (1 - t) + 0.05]); }
-  const con = [...izq.slice().reverse(), ...der], p = poli(con); tapa(p);
-  agua(p, tono * 0.75, [x - w, base - h, x + w * 0.7, base - h * 0.2], 0.05); linea(via(con), 0.05);
-  ctx.save(); ctx.clip(p);
-  for (let i = 0; i < 6; i++) { // aristas y el rayado de la roca
-    const u = -0.75 + i * 0.3 + rnd() * 0.12, y0 = base - h * (0.96 - Math.abs(u) * 0.42), eje = [];
-    for (let k = 0; k <= 5; k++) eje.push([x + u * w * (0.55 + k * 0.11) + (k % 2 ? 0.07 : -0.05) * w, y0 + (base - y0) * k / 5.6]);
-    trazo(eje, 0.055, { sale: 0.7 });
-    for (let k = 0; k < 13; k++) { const t = k / 13, yy = y0 + (base - y0) * t * 0.9, xx = x + u * w * (0.55 + t * 0.6); trazo([[xx, yy], [xx + w * 0.07, yy + h * 0.03], [xx + w * (0.11 + rnd() * 0.07), yy + h * (0.07 + rnd() * 0.05)]], 0.034, { tono: 0.75, sale: 0.8 }); }
-  }
-  if (cae) { // cascada, en reserva
-    const c = poli([[x + w * 0.1, base - h * 0.62], [x + w * 0.24, base - h * 0.63], [x + w * 0.34, base], [x + w * 0.04, base]]); tapa(c);
-    for (let k = 0; k < 7; k++) trazo([[x + w * (0.115 + k * 0.018), base - h * 0.61], [x + w * (0.1 + k * 0.03), base - h * 0.3], [x + w * (0.06 + k * 0.042), base]], 0.02, { tono: 0.7 });
-  }
-  ctx.restore();
-  for (let k = 0; k < 26; k++) { const [a, b] = con[Math.floor(rnd() * con.length)]; punto(a + (rnd() - 0.5) * 0.16, b + (rnd() - 0.5) * 0.12, 0.035 + rnd() * 0.035, 0.85); }
-  for (let k = 0; k < pinos; k++) { const j = 2 + k * 3, [a, b] = k % 2 ? izq[j] : der[j]; pino(B, a - (k % 2 ? -0.05 : 0.05), b + 0.06, 0.62 + rnd() * 0.2, k % 2 ? -1 : 1); }
-}
 
 // Tejado de aleros levantados; (x, y) es el centro del alero
 function tejado(B, x, y, w, h, cumbre = 0.45) {
@@ -132,69 +86,135 @@ function barca(B, x, y, s, dir = 1) {
   });
 }
 
-function bambu(B, x, base, h, dir) {
-  const { rnd, trazo, linea } = B, n = 9;
-  for (let k = 0; k < 5; k++) {
-    const X = x + k * 0.42 * dir, H = h * (0.72 + rnd() * 0.3), incl = dir * (0.35 + k * 0.12), en = t => [X + incl * t * t, base - H * t];
-    for (let i = 0; i < n; i++) {
-      const a = en(i / n); linea(via([a, en((i + 0.9) / n)]), 0.085 - k * 0.008, 0.85 - k * 0.09);
-      if (i > 2) for (let j = 0; j < 6; j++) { const s = i % 2 ? 1 : -1, g = s * (0.5 + j * 0.27) + 1.35, l = 0.55 + rnd() * 0.4; trazo([a, [a[0] + Math.cos(g) * l * 0.5 * s, a[1] + Math.sin(g) * l * 0.35 - 0.06], [a[0] + Math.cos(g) * l * s, a[1] + Math.sin(g) * l * 0.75]], 0.115, { entra: 0.45, sale: 0.6, tono: 0.92 - k * 0.1 }); }
-    }
-  }
+// Mancha de papel limpio con orilla difusa: la niebla que se come el pie de las cosas
+function vaho(B, x, y, rx, ry, k = 1) {
+  const { ctx } = B; ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.translate(x, y); ctx.scale(rx, ry);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(0,0,0,${k})`); g.addColorStop(0.45, `rgba(0,0,0,${k * 0.72})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); ctx.globalCompositeOperation = 'lighter';
 }
+
+// Rama que se tuerce y se bifurca. `hoja(x, y, ángulo, nivel)` se llama en las puntas.
+function rama(B, x, y, ang, largo, w, nivel, o) {
+  const { rnd } = B, pts = [[x, y]], n = 7; let a = ang; const giro = (rnd() - 0.5) * o.tuerce;
+  for (let i = 1; i <= n; i++) { a += giro / n + (rnd() - 0.5) * o.tuerce * 0.55; a += (o.sube - a) * o.jala; x += Math.cos(a) * largo / n; y += Math.sin(a) * largo / n; pts.push([x, y]); }
+  B.trazo(pts, w, { entra: 0.01, sale: nivel ? 2.2 : 0.8, tono: o.tono });
+  if (nivel <= 0) { o.hoja(x, y, a, pts); return; }
+  const hijos = 2 + (rnd() < o.denso ? 1 : 0);
+  for (let i = 0; i < hijos; i++) { const k = i ? 3 + Math.floor(rnd() * 4) : n, d = (i % 2 ? -1 : 1) * (0.35 + rnd() * 0.75) * (i ? 1 : 0.5); rama(B, ...pts[k], a + d, largo * (0.58 + rnd() * 0.22), w * (i ? 0.5 : 0.66), nivel - 1, o); }
+}
+
+// Pino: agujas en abanico (松針), encimadas en capas planas
+function agujas(B, x, y, r, tono, n = 17) {
+  const { rnd } = B, g = new Path2D(); g.ellipse(x, y - r * 0.18, r * 1.05, r * 0.5, 0, 0, TAU); B.agua(g, tono * 0.3, [0, y - r * 0.7, 0, y + r * 0.3], tono * 0.12);
+  for (let i = 0; i < n; i++) { const a = -Math.PI * (0.02 + 0.96 * (i + rnd() * 0.7) / n), l = r * (0.78 + rnd() * 0.36); B.trazo([[x, y], [x + Math.cos(a) * l * 0.55, y + Math.sin(a) * l * 0.42], [x + Math.cos(a) * l, y + Math.sin(a) * l * 0.62]], r * 0.034, { suave: false, entra: 0.2, sale: 0.6, tono: tono * (0.55 + rnd() * 0.3) }); }
+}
+function pinoViejo(B, x, y, alto, dir, tono) { // tronco con escamas, ramas que caen hacia el agua
+  const { rnd, trazo, linea } = B, t = [], n = 22; let a = -Math.PI / 2 + dir * 0.3, X = x, Y = y;
+  for (let i = 0; i <= n; i++) { t.push([X, Y]); a += dir * 0.075 * Math.sin(i * 0.62 + 0.4) * 2.1 + (rnd() - 0.5) * 0.12; X += Math.cos(a) * alto / n; Y += Math.sin(a) * alto / n; }
+  const g = i => alto * 0.075 * Math.pow(1 - i / (n + 3), 0.8), izq = t.map(([p, q], i) => [p - g(i) / 2, q + (rnd() - 0.5) * 0.05]), der = t.map(([p, q], i) => [p + g(i) / 2, q + (rnd() - 0.5) * 0.05]), cuerpo = B.poli([...izq, ...der.slice().reverse()]);
+  // ramas de atrás, luego el tronco, luego las de enfrente
+  const brazo = (i, d, largo) => {
+    const [bx, by] = t[i], p = [[bx, by]]; let q = d > 0 ? -0.35 : Math.PI + 0.35, u = bx, v = by; const m = 9;
+    for (let k = 1; k <= m; k++) { q += (rnd() - 0.5) * 0.55 + d * 0.06; u += Math.cos(q) * largo / m; v += Math.sin(q) * largo / m; p.push([u, v]); }
+    trazo(p, g(i) * 0.5, { entra: 0.01, sale: 0.9, tono });
+    for (let k = 3; k <= m; k++) for (let c = 0; c < (k % 2 ? 1 : 2); c++) { const r = alto * (0.05 + rnd() * 0.036), ex = p[k][0] + (rnd() - 0.5) * largo * 0.2, ey = p[k][1] - alto * (0.005 + rnd() * 0.05); trazo([p[k], [ex, ey]], g(i) * 0.14, { tono, suave: false }); agujas(B, ex, ey, r, tono * (0.72 + rnd() * 0.28)); }
+  };
+  brazo(9, -dir, alto * 0.34); brazo(13, dir, alto * 0.36); brazo(17, -dir, alto * 0.24);
+  B.tapa(cuerpo); B.agua(cuerpo, tono * 0.6, [x - g(0), 0, x + g(0), 0], tono * 0.2); trazo(izq, 0.05, { tono, suave: false, entra: 0.05 }); trazo(der, 0.075, { tono, suave: false, entra: 0.05 });
+  B.ctx.save(); B.ctx.clip(cuerpo); for (let i = 0; i < 130; i++) { const k = rnd() * (n - 2), j = Math.floor(k), [p, q] = t[j], r = g(j) * (0.09 + rnd() * 0.09), e = new Path2D(); e.ellipse(p + (rnd() - 0.5) * g(j), q - rnd() * alto / n, r, r * 1.5, (rnd() - 0.5) * 0.6, 0.4, 5.2); linea(e, 0.014, tono * 0.8); } B.ctx.restore();
+  brazo(7, dir, alto * 0.46); brazo(11, -dir, alto * 0.36); brazo(15, dir, alto * 0.32); brazo(19, dir, alto * 0.22); brazo(21, -dir, alto * 0.16);
+  for (let k = 0; k < 5; k++) agujas(B, X + (rnd() - 0.5) * alto * 0.12, Y - rnd() * alto * 0.05, alto * 0.06, tono);
+}
+
+// Árboles chicos: cuatro maneras de hoja, y ninguno sale igual a otro
+const HOJAS = {
+  punto: (B, x, y, r, t) => { for (let i = 0; i < 9; i++) B.punto(x + (B.rnd() - 0.5) * r * 2.2, y + (B.rnd() - 0.5) * r * 1.5, r * (0.1 + B.rnd() * 0.13), t * (0.5 + B.rnd() * 0.5)); },
+  raya: (B, x, y, r, t) => { for (let i = 0; i < 8; i++) { const a = (B.rnd() - 0.5) * r * 2.1, b = (B.rnd() - 0.6) * r * 1.3; B.trazo([[x + a - r * 0.28, y + b], [x + a + r * 0.28, y + b + r * 0.05]], r * 0.17, { suave: false, tono: t * (0.5 + B.rnd() * 0.5) }); } },
+  cae: (B, x, y, r, t) => { for (let i = 0; i < 5; i++) { const a = (B.rnd() - 0.5) * r * 1.6, l = r * (1.1 + B.rnd() * 1.5); B.trazo([[x, y], [x + a * 0.7, y + l * 0.25], [x + a, y + l]], r * 0.08, { tono: t * 0.8, sale: 0.7 }); } },
+  pino: (B, x, y, r, t) => agujas(B, x, y, r * 1.05, t, 9)
+};
+function arbol(B, x, y, alto, tipo, tono) {
+  const { rnd } = B, r = alto * 0.17, copa = tipo === 'cae' ? 0.5 : 0.62;
+  const m = new Path2D(); m.ellipse(x, y - alto * 0.8, alto * 0.42, alto * 0.36, 0, 0, TAU); if (tipo !== 'pino') B.agua(m, tono * 0.16, [0, y - alto * 1.2, 0, y - alto * 0.4], tono * 0.05);
+  rama(B, x, y, -Math.PI / 2 + (rnd() - 0.5) * 0.5, alto * copa * 0.72, alto * 0.06, alto > 0.75 ? 3 : 2, { tuerce: 0.75, sube: tipo === 'pino' ? (rnd() < 0.5 ? -0.3 : -2.8) : -Math.PI / 2, jala: 0.05, denso: 0.45, tono, hoja: (a, b) => HOJAS[tipo](B, a, b, r, tono) });
+}
+function arboleda(B, x0, x1, y, alto, n, tono, tipos) { // de atrás hacia adelante, más altos al centro
+  const { rnd } = B, l = Array.from({ length: n }, () => { const u = rnd(); return [x0 + (x1 - x0) * u, y + (rnd() - 0.6) * alto * 0.5, alto * (0.55 + rnd() * 0.5) * (0.72 + 0.4 * Math.sin(Math.PI * u))]; }).sort((a, b) => a[1] - b[1]);
+  l.forEach(([x, b, h], i) => arbol(B, x, b, h, tipos[Math.floor(rnd() * tipos.length)], tono * (0.62 + 0.38 * i / n)));
+}
+
+// Ribera: lengua de tierra baja, con su orilla rota y su sombra en el agua
+function ribera(B, x0, x1, y, tono) {
+  const { rnd, agua, trazo, ctx } = B, n = 40, w = x1 - x0, arr = [], aba = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, e = Math.sin(Math.PI * t); arr.push([x0 + w * t, y - 0.16 * e - rnd() * 0.05]); aba.push([x0 + w * t, y + 0.07 * e + rnd() * 0.05]); }
+  const p = B.poli([...arr, ...aba.slice().reverse()]); ctx.globalCompositeOperation = 'source-over'; B.tapa(p); agua(p, tono * 0.42, [0, y - 0.2, 0, y + 0.1], tono * 0.12);
+  for (let i = 0; i < n; i += 5) if (rnd() < 0.86) trazo(aba.slice(i, i + 5 + Math.floor(rnd() * 4)), 0.05, { tono, sale: 0.6 });
+  for (let i = 0; i < w * 9; i++) { const a = x0 + w * (0.06 + rnd() * 0.88), l = 0.15 + rnd() * 0.5; trazo([[a, y - 0.1 + rnd() * 0.14], [a + l, y - 0.1 + rnd() * 0.14]], 0.02, { suave: false, tono: tono * 0.5 }); }
+  for (let i = 0; i < w * 7; i++) { const a = x0 + w * (0.04 + rnd() * 0.86), l = 0.25 + rnd() * 0.8, b = y + 0.14 + rnd() * rnd() * 0.42; trazo([[a, b], [a + l * 0.5, b + 0.012], [a + l, b]], 0.026, { tono: tono * 0.42 }); }
+}
+
+// Cumbres: [x, z, altura, radio, filo]. Un macizo a la izquierda que domina, la sierra
+// que se aleja detrás del jarrón y otro grupo, más bajo y más lejos, a la derecha.
+const CUMBRES = [
+  [10.2, 15, 7.1, 3.0, 0.72], [7.0, 13, 5.0, 2.7, 0.8], [13.2, 17, 5.6, 2.1, 0.7], [15.6, 20, 4.1, 2.2, 0.8], [3.4, 12, 6.5, 2.9, 0.75], [0.4, 16, 7.4, 3.2, 0.8], [11.8, 11, 3.2, 2.2, 0.9], [5.2, 9, 2.7, 2.2, 1],
+  [19, 38, 3.8, 4.2, 1.0], [24, 40, 3.6, 4.6, 1.1], [28.6, 36, 4.3, 3.6, 0.95], [15, 36, 4.7, 3.6, 0.95],
+  [32.4, 26, 5.3, 2.5, 0.75], [34.6, 24, 6.5, 2.2, 0.7], [37.2, 22, 5.5, 2.6, 0.8], [30.4, 29, 3.6, 2.4, 0.85], [41.4, 17, 7.0, 3.1, 0.75], [44, 14, 5.3, 2.8, 0.85], [39.4, 12, 2.9, 2.4, 1],
+  [4.4, 1.7, 1.25, 2.5, 0.8], [1.6, 2.4, 1.9, 2.2, 0.8], [7.3, 1.3, 0.6, 1.4, 0.8], [41.8, 1.8, 1.35, 2.3, 0.8], [39.2, 1.3, 0.6, 1.5, 0.8], [43.8, 2.6, 2.0, 1.8, 0.8] // las rocas de enfrente
+];
+// Tierra firme (más de 0) o lago: la orilla entra por los dos lados y deja abierto el centro
+const orilla = (x, z) => {
+  const izq = suave(17.5, 11, x + Math.sin(z * 0.8) * 1.3) * suave(3.2, 7.5, z), der = suave(27, 33, x + Math.sin(z * 0.7 + 2) * 1.2) * suave(4, 8, z), fondo = suave(28, 34, z);
+  return Math.max(izq, der, fondo) * 1.15 - 0.5;
+};
 
 export function biombo({ res = 4096 } = {}) {
   const s = res / ANCHO, cv = lienzo(res, Math.round(ALTURA * s)), ctx = cv.getContext('2d', { alpha: false, willReadFrequently: true }), W = ANCHO, H = ALTURA;
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.scale(s, s); ctx.lineJoin = ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
-  const B = pincel(ctx, azar(686)), { agua, tapa, linea, trazo, rnd } = B;
-  // cielo en aguada y la luna en reserva, detrás del cuello
-  agua(caja(0, 0, W, 10), 0.34, [0, 0, 0, 10], 0.02);
-  const disco = r => { const p = new Path2D(); p.arc(22, 6.1, r, 0, TAU); return p; }; tapa(disco(3.5)); linea(disco(3.5), 0.05); linea(disco(3.32), 0.02, 0.8);
-  sierra(B, 10.6, 4.4, 0.3, 0.33); niebla(B, 8.4, 10.6); sierra(B, 12, 4.2, 0.46, 0.45); niebla(B, 9.6, 12);
-  for (const n of [[3.2, 2.9, 0.62, 1], [9.4, 2.1, 0.46, -1], [16.4, 3.5, 0.5, 1], [28.6, 2.4, 0.5, -1], [35.4, 3.4, 0.66, 1], [41.2, 2.2, 0.5, -1]]) nube(B, ...n);
-  // peñas, en dos planos
-  for (const p of [[16.2, 12.6, 1.5, 6.6], [26.6, 12.4, 1.35, 5.4], [37.4, 12.6, 1.5, 7.2], [1.4, 12.6, 1.7, 7.6]]) pena(B, ...p, { tono: 0.55 });
-  niebla(B, 10, 12.7);
-  pena(B, 7.2, 13.6, 2.1, 8.6, { pinos: 3, cae: true }); pena(B, 4.7, 13.8, 1.5, 5.2, { pinos: 2 }); pena(B, 41.2, 13.7, 2.2, 8.2, { pinos: 3, cae: true }); pena(B, 38.7, 13.8, 1.3, 4.3);
-  niebla(B, 11.4, 13.8, 0.9);
-  // arquitectura entre nubes
-  pagoda(B, 12.4, 12.9, 0.98); palacio(B, 31.8, 13, 0.98); pino(B, 27.6, 13, 1.25); pino(B, 36.2, 13, 1.15, -1); pino(B, 14.5, 13, 1.1); pino(B, 10.2, 13.1, 0.95, -1);
-  for (const n of [[10.6, 12.95, 0.62, -1], [14.6, 13.15, 0.55, 1], [28.7, 13.1, 0.62, -1], [35.1, 13.15, 0.66, 1], [32, 13.35, 0.4, 1]]) nube(B, ...n);
-  // lago
-  for (let i = 0; i < 230; i++) { const y = 13.55 + Math.pow(rnd(), 1.4) * 1.5, x = rnd() * W, l = 0.4 + rnd() * 1.5; trazo([[x, y], [x + l * 0.5, y - 0.035], [x + l, y]], 0.024, { tono: 0.6 }); }
-  puente(B, 20.4, 14.1, 2.2); barca(B, 25.4, 14.35, 0.62); barca(B, 7.4, 14.5, 0.55, -1); barca(B, 38.6, 14.45, 0.5);
-  // primer plano: olas, rocas, bambú y peonías
-  B.en(0, H - 2.55, 0, 4, () => olas(B, W / 4, 0.64));
-  bambu(B, 0.5, 14.9, 6.4, 1); bambu(B, 43.5, 14.9, 6.8, -1);
-  for (const [x, y, r, a] of [[3.1, 14.7, 0.75, 0.3], [4.5, 15.3, 0.6, 1], [17.6, 15.3, 0.55, 2], [26.9, 15.35, 0.6, 0.5], [40.2, 14.8, 0.72, 1.4], [38.8, 15.35, 0.55, 0.2]]) { for (const g of [-2.3, -1.5, -0.8, 0.7, 1.5, 2.2]) hoja(B, x + Math.sin(g) * r * 0.6, y - Math.cos(g) * r * 0.6, r * 1.1, g); peonia(B, x, y, r, a); }
-  // marco: greca y ruyi arriba, greca abajo
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const M = monte({ W, H, res, rnd: azar(1117), cumbres: CUMBRES, orilla }); M.aguada(ctx);
+  ctx.scale(s, s); ctx.lineJoin = ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
+  const B = pincel(ctx, azar(686)), { tapa, linea, trazo, rnd } = B;
+  M.tinta(B);
+
+  // Pinos y matas agarrados a las crestas, donde la pendiente los deja
+  for (const { pts } of M.bordes) for (let i = 20; i < pts.length - 20; i += 10 + Math.floor(rnd() * 34)) {
+    const [x, y, z] = pts[i], h = M.suelo(z) - y, k = M.aire(z) * M.niebla(x, z, h); if (h < 1 || k < 0.2 || M.n(x * 0.8, z + 50) < 0.02) continue;
+    const e = 0.62 * (1 - z / 62) * (0.7 + rnd() * 0.5); if (Math.abs(pts[i + 12][1] - pts[i - 12][1]) < 0.75) arbol(B, x, y + 0.05, e, rnd() < 0.8 ? 'pino' : 'punto', Math.min(0.9, k));
+  }
+  // La pagoda en su ladera y el palacio al otro lado del lago, entre árboles y con el pie en la niebla
+  arboleda(B, 13, 18.4, 13.2, 0.95, 12, 0.5, ['punto', 'raya', 'pino']); pagoda(B, 15.9, 13.0, 0.5); vaho(B, 15.9, 13.25, 2.6, 0.75, 0.85);
+  ribera(B, 10.4, 19.2, 13.82, 0.75); arboleda(B, 11.2, 18.6, 13.8, 0.95, 20, 0.82, ['punto', 'raya', 'pino', 'cae']);
+  arboleda(B, 27, 36.4, 12.75, 1.25, 17, 0.45, ['punto', 'raya', 'pino']); palacio(B, 31.6, 13.15, 0.56); palacio(B, 35, 12.85, 0.3); vaho(B, 32.4, 13.4, 4.4, 0.55, 0.9);
+  ribera(B, 26, 39.6, 13.84, 0.75); arboleda(B, 26.8, 30.2, 13.8, 1.15, 13, 0.85, ['punto', 'raya', 'pino', 'cae']); arboleda(B, 33.4, 38.6, 13.8, 1.2, 16, 0.85, ['punto', 'raya', 'pino', 'cae']);
+  // Lago: casi todo papel. Rizos cortos junto a las orillas y las barcas, y nada más
+  for (let i = 0; i < 520; i++) { const y = 13.95 + Math.pow(rnd(), 1.2) * 2.1, x = rnd() * W, c = M.fbm(x * 0.2, y * 1.6 + 12, 3); if (c < 0.06 || M.alto(x, Math.max(0, (14.7 - y) / 0.105)) > 0) continue; const l = (0.25 + rnd() * 0.9) * (0.6 + (y - 13.9) * 0.4); trazo([[x, y], [x + l * 0.3, y - 0.022], [x + l * 0.65, y + 0.014], [x + l, y - 0.006]], 0.022 + (y - 13.9) * 0.006, { tono: 0.3 + c * 0.9 }); }
+  ribera(B, 20.7, 23.4, 13.98, 0.7); puente(B, 19.9, 13.9, 1.05); arboleda(B, 21.2, 22.9, 13.95, 0.7, 4, 0.7, ['cae', 'punto']); barca(B, 25.2, 14.55, 0.42); barca(B, 23.9, 14.22, 0.26, -1); barca(B, 9.9, 14.95, 0.5, -1);
+  // Primer plano: el pino viejo sobre su orilla, juncos, y la otra ribera con sauces
+  pinoViejo(B, 5.4, 13.75, 6.6, 1, 0.95); pinoViejo(B, 41.6, 13.6, 4.6, -1, 0.9); arboleda(B, 38.6, 43.4, 14.5, 1.7, 7, 0.95, ['cae', 'raya', 'punto']);
+  for (const [a, b] of [[1, 9.6], [37, 43.6]]) for (let i = 0; i < 90; i++) { const x = a + (b - a) * rnd(), y = 14.9 + rnd() * 0.9, l = 0.25 + rnd() * 0.75, d = (rnd() - 0.4) * 0.5; trazo([[x, y], [x + d * 0.3, y - l * 0.6], [x + d, y - l]], 0.035, { tono: 0.55 + rnd() * 0.4, sale: 0.8 }); }
+  // marco: greca arriba y abajo
   const giro = [[0, 1], [0, 0], [1, 0], [1, 1], [0.26, 1], [0.26, 0.3], [0.74, 0.3], [0.74, 0.7], [0.5, 0.7]], n = 88, w = W / n;
   for (const y of [0, H - 0.62]) {
     tapa(caja(0, y, W, 0.62)); for (const d of [0.05, 0.57]) linea(via([[0, y + d], [W, y + d]]), 0.05);
     for (let i = 0; i < n; i++) linea(via(giro.map(([u, v]) => [(i + 0.08 + 0.84 * u) * w, y + 0.14 + 0.34 * v])), 0.036);
   }
-  for (let i = 0; i < W; i++) ruyi(B, i + 0.5, 0.88, 0.36, Math.PI, 0.9);
   return cv;
 }
 
+// Ala de grulla de Manchuria desde arriba: blanca, con las secundarias negras.
+// La hoja mide 1.25 × 0.75 (envergadura de un lado × cuerda), hombro en x = 0.
 export function recortes({ res = 2048 } = {}) {
-  const cv = lienzo(res, res), ctx = cv.getContext('2d', { alpha: false }); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, res, res); ctx.lineJoin = ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter'; ctx.scale(res / 2, res / 2);
-  const B = pincel(ctx, azar(9), '#00f'), { en, poli, tapa, agua, linea, trazo, punto } = B;
-  const banco = (x, y, c) => en(x, y, 0, 0.128, () => c.forEach(([a, b, k, r]) => ruyi(B, a, b, k, r, 0.6)));
-  banco(0.5, 0.5, [[-2.9, 0.5, 0.7, -0.3], [2.9, 0.55, 0.72, 0.3], [-1.7, 0.1, 1.05, -0.12], [1.65, 0.05, 1.1, 0.12], [0, -0.35, 1.5, 0], [-0.95, 0.72, 0.85, -0.1], [0.95, 0.72, 0.85, 0.1]]);
-  banco(1.5, 0.5, [[-3, 0.3, 0.6, -0.2], [-2.05, 0.05, 0.9, 0], [3, 0.5, 0.55, 0.3], [2, 0.35, 0.85, 0.15], [-0.7, -0.2, 1.25, -0.1], [0.85, 0.1, 1.1, 0.1]]);
-  en(0.5, 1.5, 0, 0.44, () => { // cuerpo de la grulla, vuela hacia la derecha
-    for (const d of [0, 0.05]) trazo([[-0.4, 0.05 + d], [-0.75, 0.1 + d], [-1.08, 0.13 + d]], 0.03);
-    const c = poli(catmull([[-0.5, 0.02], [-0.3, -0.12], [0.05, -0.16], [0.32, -0.1], [0.55, -0.14], [0.8, -0.2], [0.86, -0.15], [0.78, -0.1], [0.56, -0.05], [0.35, 0.05], [0.05, 0.13], [-0.25, 0.1], [-0.5, 0.02]], 6)); tapa(c); agua(c, 0.2, [0, -0.1, 0, 0.12], 0.45); linea(c, 0.018);
-    trazo([[0.38, -0.03], [0.58, -0.1], [0.78, -0.15]], 0.07); trazo([[0.84, -0.175], [1.06, -0.2]], 0.035, { suave: false }); punto(0.82, -0.2, 0.03);
-    for (let i = 0; i < 4; i++) trazo([[-0.25, -0.03 + i * 0.03], [-0.42, i * 0.03], [-0.6, 0.02 + i * 0.045]], 0.05);
-  });
-  en(1.5, 1.97, 0, 0.92, () => { // ala: remeras oscuras y coberteras blancas
-    for (let i = 0; i < 13; i++) {
-      const t = i / 12, a = -0.05 - t * 1.15, l = 0.96 - t * 0.5, bx = 0.05 - t * 0.16, g = 0.042, n = Math.cos(a) * g, q = Math.sin(a) * g, m = [bx + Math.sin(a) * l * 0.55 - 0.03, -Math.cos(a) * l * 0.62], fin = [bx + Math.sin(a) * l, -Math.cos(a) * l];
-      const f = poli([[bx - g, 0], [m[0] - n, m[1] - q], fin, [m[0] + n, m[1] + q], [bx + g, 0]]); tapa(f); agua(f, t < 0.75 ? 0.95 : 0.4, [...fin, bx, 0], 0.02); linea(f, 0.009);
-    }
-    for (let i = 0; i < 9; i++) { const t = i / 8, a = 0.02 - t * 1.1, l = 0.5 - t * 0.17, f = new Path2D(); f.ellipse(Math.sin(a) * l * 0.62, -Math.cos(a) * l * 0.62, 0.05, l * 0.42, a, 0, TAU); tapa(f); agua(f, 0.12); linea(f, 0.009); }
-  });
+  const s = res / 1.25, cv = lienzo(res, Math.round(0.75 * s)), ctx = cv.getContext('2d', { alpha: false }); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.lineJoin = ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter'; ctx.scale(s, s);
+  const B = pincel(ctx, azar(9), '#00f'), { poli, tapa, agua, linea, trazo, rnd } = B, mez = (a, b, t) => a + (b - a) * t;
+  // Una pluma: nace en (x, y), se curva hacia la punta del ala y termina redonda
+  const pluma = (x, y, a, l, w, tono, curva = 0.12, barbas = 14) => {
+    const eje = t => { const b = a - curva * t; return [x + Math.cos(b) * l * t, y + Math.sin(b) * l * t]; }, n = 22, p = [], q = [];
+    for (let i = 0; i <= n; i++) { const t = Math.sin(i / n * Math.PI / 2), [X, Y] = eje(t), g = w * Math.pow(Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.62)), 0.7) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 9))), b = a - curva * t; p.push([X - Math.sin(b) * g * 0.42, Y + Math.cos(b) * g * 0.42]); q.unshift([X + Math.sin(b) * g * 0.58, Y - Math.cos(b) * g * 0.58]); }
+    const f = poli([...p, ...q]); tapa(f); agua(f, tono, [...eje(1), ...eje(0)], tono * 0.55); if (tono > 0.8) { ctx.fillStyle = 'rgba(255,0,0,.5)'; ctx.fill(f); } linea(f, 0.0032, 0.85); trazo([eje(0), eje(0.5), eje(0.97)], 0.005, { tono: 0.8 });
+    for (let i = 2; i < barbas; i++) { const t = i / barbas, [X, Y] = eje(t); for (const d of [-1, 1]) { const b = a - curva * t + d * 0.62, m = w * 0.42; trazo([[X, Y], [X + Math.cos(b) * m, Y + Math.sin(b) * m]], 0.0018, { suave: false, tono: 0.38 }); } }
+  };
+  const filo = u => 0.17 - 0.115 * Math.sin(Math.PI * Math.min(1, u / 0.98)) + 0.05 * u * u; // borde de ataque, con la muñeca adelantada
+  for (let i = 0; i < 11; i++) { const t = i / 10; pluma(mez(0.8, 0.56, t), filo(0.6) + 0.045 + t * 0.03, mez(0.06, 1.12, Math.pow(t, 0.9)), mez(0.43, 0.4, t), mez(0.05, 0.066, t), 0.1 + 0.12 * (1 - t), 0.16); } // primarias, separadas como dedos
+  for (let i = 0; i < 15; i++) { const t = i / 14; pluma(mez(0.55, 0.05, t), filo(0.4) + 0.075 + t * 0.03, mez(1.18, 1.62, t), mez(0.4, 0.46, Math.sin(t * Math.PI * 0.8)), 0.068, 0.95, 0.1); } // secundarias, negras
+  for (const [n, l, w, y0] of [[17, 0.2, 0.062, 0.07], [19, 0.13, 0.05, 0.04], [21, 0.08, 0.04, 0.018]]) for (let i = 0; i < n; i++) { const t = i / (n - 1), x = mez(0.86, 0.03, t); pluma(x, filo(x / 1.25) + y0 * mez(0.5, 1, Math.min(1, t * 3)), mez(0.45, 1.5, Math.min(1, t * 1.7)), l * mez(0.8, 1, t), w, 0.06 + rnd() * 0.08, 0.1, 9); } // coberteras
+  const borde = Array.from({ length: 30 }, (_, i) => { const x = i / 29 * 0.92; return [x, filo(x / 1.25) + 0.012]; }), brazo = poli([...borde, ...borde.slice().reverse().map(([x, y]) => [x, y + 0.042 * (1 - x * 0.75)])]); tapa(brazo); agua(brazo, 0.12); trazo(borde, 0.013, { entra: 0.05, sale: 0.3 });
   return cv;
 }

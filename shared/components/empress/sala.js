@@ -1,14 +1,15 @@
 // ══════════════════════════════════════════════════════
 // La sala del jarrón · lo que lo rodea, en la misma escena: el biombo plegado
-// con el paisaje de paisaje.js, el piso que refleja, dos tibores, nubes en
-// recorte, grullas en vuelo y el título, que queda entre el biombo y el jarrón.
+// con el paisaje de paisaje.js, el piso que refleja, dos tibores, bancos de
+// niebla, grullas en vuelo (grullas.js) y el título, que queda entre el biombo y el jarrón.
 // Los sombreados son simples (sin luces) y comparten los uniforms del esmalte,
 // así que el frente de fuego del horneado también recorre la sala.
 //   sala(THREE, { scene, U, material }) → { pon(biombo, recortes, textura),
 //     titulo(el, camara), mueve(now, camera, { quieto, scroll, gira }) }
 // ══════════════════════════════════════════════════════
 import { ALTURA, ANCHO, ARCO, FRANJAS, catmull } from './perfil.js';
-import { clamp, smooth } from '../../core/core.js';
+import { grullas } from './grullas.js';
+import { smooth } from '../../core/core.js';
 
 const FONDO = -12, HOJA = 4; // dónde está el biombo y lo ancho de cada hoja
 
@@ -35,10 +36,13 @@ void main(){
   hornea(${ALTURA.toFixed(1)});
   vec2 k = texture2D(uTex, vUv).rg; float u = fract((vP.x + 30.) / ${HOJA.toFixed(1)}), hoja = floor((vP.x + 30.) / ${HOJA.toFixed(1)}), lado = mod(hoja, 2.) * 2. - 1.;
   float canto = min(u, 1. - u) * ${HOJA.toFixed(1)}, luz = exp(-pow((vP.x - uCam * 1.7 - lado * 3.2) / 4.5, 2.));
-  // de día, placas de porcelana con su junta; de noche, laca corrida
-  vec2 q = vec2(u * 4., vP.y); vec2 j = min(fract(q), 1. - fract(q)); float junta = 1. - smoothstep(.008, .022, min(j.x, j.y));
-  vec3 papel = vec3(.875, .908, .932) + (h21(floor(q) + hoja * 7.) - .5) * .014 - lado * .012; papel = mix(papel, papel * .945, junta) + luz * .035;
-  vec3 c = tinta(k, mix(.68, .8, gNoche), .56 + .62 * luz, papel, vec3(.064, .056, .070) + luz * .03 - lado * .006);
+  // de día, seda clara con su trama; de noche, laca corrida
+  float seda = (vn(vec2(vP.x * 60., vP.y * 3.)) + vn(vec2(vP.x * 3., vP.y * 60.)) - 1.) * .012 + (vn(vP.xy * .35) - .5) * .02;
+  vec3 papel = vec3(.878, .908, .928) + seda - lado * .012 + luz * .035;
+  vec3 c = tinta(k, mix(.74, .86, gNoche), .56 + .62 * luz, papel, vec3(.064, .056, .070) + luz * .03 - lado * .006);
+  // la luna: de día es papel en blanco; de noche, oro pálido que la niebla se come por abajo
+  vec2 l = vP.xy - vec2(4.1, 10.3); float r = length(l), luna = (1. - smoothstep(1.70, 1.76, r)) * (.72 + .28 * vn(l * 1.6 + 4.)) * smoothstep(-1.7, .3, l.y);
+  c = mix(c, vec3(.80, .64, .36), luna * .62 * gNoche) + vec3(.30, .20, .08) * exp(-max(0., r - 1.7) * 1.1) * step(1.7, r) * .34 * gNoche;
   float marco = smoothstep(.05, .065, canto) * (1. - smoothstep(.085, .1, canto)), gozne = 1. - smoothstep(0., .035, canto);
   c = mix(c, mix(vec3(.36, .48, .72), vec3(.62, .45, .19) * (.7 + .5 * luz), gNoche), marco * .8); c = mix(c, c * .62, gozne);
   c *= mix(1., .84, exp(-vP.y * .9)); // se apoya en el piso
@@ -62,20 +66,21 @@ void main(){
   float al = mix(.80, .60, gNoche); gl_FragColor = vec4(c + gFuego * .5, uSala * mix(1., al, step(-11.9, p.y)));
 }`;
 
-const RECORTE = `${COMUN} uniform vec4 uCaja; uniform float uFuerza;
-void main(){ hornea(17.); vec3 t = texture2D(uTex, uCaja.xy + vUv * uCaja.zw).rgb; float s = max(t.b, t.r);
-  vec3 c = tinta(t.rg, uFuerza, .95, vec3(.925, .945, .957), vec3(.105, .09, .095)); gl_FragColor = vec4(c + gFuego * .6, s * uSala); }`;
+// Banco de niebla: papel que se corre despacio, con dos capas de ruido que se deforman
+const NIEBLA = `${COMUN} uniform float uT, uSemilla, uCarga;
+float fb(vec2 p){ return vn(p) * .5 + vn(p * 2.1 + 7.) * .28 + vn(p * 4.3 + 3.) * .15 + vn(p * 8.7) * .07; }
+void main(){ hornea(17.); vec2 p = vec2(vP.x * .17 + uSemilla - uT * .018, vP.y * .55 + uSemilla), q = vec2(fb(p + uT * .012), fb(p + 5.2 - uT * .009));
+  float a = smoothstep(.40, .80, fb(p + q * 1.5)), o = smoothstep(0., .42, vUv.y) * smoothstep(1., .45, vUv.y) * smoothstep(0., .18, vUv.x) * smoothstep(1., .82, vUv.x);
+  gl_FragColor = vec4(mix(vec3(.893, .921, .940), vec3(.125, .108, .112), gNoche) + gFuego * .4, a * o * uCarga * mix(1., .7, gNoche) * uSala); }`;
 const TITULO = `${COMUN} uniform float uTit;
 void main(){ hornea(17.); float s = texture2D(uTex, vUv).a; gl_FragColor = vec4(mix(vec3(.122, .263, .588), vec3(.862, .682, .345), gNoche) + gFuego, s * uTit * uSala); }`;
 
-// x, y, z, ancho, cuál nube, deriva
-const NUBES = [[-7.4, 3.0, -2.3, 4.6, 0, 0.5], [7.6, 3.5, -2.2, 4.2, 1, 0.6], [-10.5, 8.7, -7, 5.4, 1, 0.9], [9.6, 9.6, -7.5, 5.8, 0, 0.8], [3.9, 6.6, -5, 3.2, 1, 0.5], [-4.6, 6.2, -5.5, 3.6, 0, 0.6], [5.6, 1.5, -6, 4.2, 0, 0.7], [-6.4, 1.2, -6.5, 4.4, 1, 0.6], [13.5, 5.4, -8, 5, 1, 1], [-14, 5.2, -8, 5, 0, 1]];
-// retraso (0 a 1), altura, z, tamaño
-const GRULLAS = [[0, 9.0, -6.5, 1], [0.045, 9.7, -7.2, 0.86], [0.06, 8.3, -6.9, 0.9], [0.5, 6.3, -4.4, 0.95], [0.545, 6.9, -5, 0.82]];
+// y, z, ancho, alto, carga: de la más lejana a la más cercana
+const BANCOS = [[4.6, -11, 46, 4.6, 0.85], [7.6, -9.4, 44, 3.4, 0.5], [2.5, -7, 40, 3.6, 0.7]];
 
 export function sala(THREE, { scene, U, material }) {
   const propios = { uSala: { value: 0 }, uTit: { value: 1 }, uCam: { value: 0 } }, tBiombo = { value: null }, tRec = { value: null };
-  const mat = (fragmentShader, tex, extra = {}) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, uniforms: { uFrente: U.uFrente, uDe: U.uDe, uA: U.uA, uCalor: U.uCalor, ...propios, uTex: tex, ...extra } });
+  const mat = (fragmentShader, tex, extra = {}, vertexShader = VERT) => new THREE.ShaderMaterial({ vertexShader, fragmentShader, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, uniforms: { uFrente: U.uFrente, uDe: U.uDe, uA: U.uA, uCalor: U.uCalor, ...propios, uTex: tex, ...extra } });
   const pon = (geo, m, orden, donde = scene) => { const o = new THREE.Mesh(geo, m); o.renderOrder = orden; donde.add(o); return o; };
 
   // biombo: quince hojas en zigzag; las orillas repiten el paisaje en espejo
@@ -93,15 +98,9 @@ export function sala(THREE, { scene, U, material }) {
   const tibores = new THREE.Group(); for (const [x, giro] of [[-4.7, 0.6], [4.7, 2.2]]) { const t = new THREE.Group(); t.position.set(x, 0, -2.6); t.rotation.y = giro; t.add(new THREE.Mesh(cuerpo, esmalte), new THREE.Mesh(tapa, esmalte), new THREE.Mesh(base, palo)); tibores.add(t); }
   scene.add(tibores);
 
-  // recortes
-  const plano = new THREE.PlaneGeometry(1, 1), caja = (x, y, w, h) => ({ uCaja: { value: new THREE.Vector4(x, y + h, w, -h) } }), F = (x, y, w, h, fuerza) => mat(RECORTE, tRec, { ...caja(x, y, w, h), uFuerza: { value: fuerza } });
-  const nubes = NUBES.map(([x, y, z, w, i, v], n) => { const o = pon(plano, F(i / 2, 0.125, 0.5, 0.25, z < -6 ? 0.5 : 0.72), 0); o.scale.set(w, w / 2, 1); o.position.set(x, y, z); return { o, x, v, n }; });
-  const alaG = new THREE.PlaneGeometry(1, 1); alaG.translate(0, 0.47, 0); // gira desde el hombro
-  const mCuerpo = F(0, 0.5, 0.5, 0.5, 0.95), mAla = F(0.5, 0.5, 0.5, 0.5, 0.95), mLejos = F(0.5, 0.5, 0.5, 0.5, 0.55);
-  const grullas = GRULLAS.map(([t, y, z, s], n) => {
-    const G = new THREE.Group(); G.scale.setScalar(s); scene.add(G);
-    const lejos = pon(alaG, mLejos, 0, G), c = pon(plano, mCuerpo, 0, G), cerca = pon(alaG, mAla, 0, G); c.scale.set(2.3, 2.3, 1); lejos.position.set(0.16, 0.06, -0.02); cerca.position.set(0.02, 0.06, 0.02); return { G, lejos, cerca, t, y, z, n };
-  });
+  const plano = new THREE.PlaneGeometry(1, 1), uT = { value: 0 };
+  BANCOS.forEach(([y, z, w, h, carga], i) => { const o = pon(plano, mat(NIEBLA, tRec, { uT, uSemilla: { value: i * 13.7 }, uCarga: { value: carga } }), -1.5 + i * 0.1); o.scale.set(w, h, 1); o.position.set(0, y, z); });
+  const aves = grullas(THREE, { scene, comun: COMUN, mat: (frag, extra, vert) => mat(frag, tRec, extra, vert) });
   const mTit = pon(plano, mat(TITULO, { value: null }), 0); let desde = 0; // desde el principio, para que se compile con los demás
 
   return {
@@ -123,13 +122,7 @@ export function sala(THREE, { scene, U, material }) {
     mueve(now, camera, { quieto, scroll }) {
       if (!tBiombo.value) return;
       if (!desde) desde = now; propios.uSala.value = quieto ? 1 : smooth(0, 1500, now - desde); propios.uCam.value = camera.position.x; propios.uTit.value = 1 - smooth(0.05, 0.6, scroll);
-      const s = quieto ? 0 : now / 1000;
-      for (const { o, x, v, n } of nubes) o.position.x = x + Math.sin(s * 0.07 * v + n * 1.7) * 1.3 * v;
-      for (const q of grullas) {
-        const t = quieto ? 0.3 + q.n * 0.09 : (s / 64 + q.t + 0.18) % 1, aleteo = Math.sin(s * 3.1 + q.n * 1.3), planea = smooth(-0.2, 0.5, Math.sin(s * 0.43 + q.n)), a = quieto ? 0.8 : 0.28 + 0.62 * (aleteo * planea + (1 - planea) * 0.55);
-        q.G.position.set(-19 + 38 * t, q.y + Math.sin(t * 9 + q.n) * 0.5 - aleteo * 0.06 * planea, q.z); q.G.rotation.z = Math.cos(t * 9 + q.n) * 0.09;
-        q.cerca.scale.set(1.55, 1.75 * (Math.abs(a) < 0.04 ? 0.04 : a), 1); q.lejos.scale.set(1.4, 1.6 * clamp(a + 0.12, 0.05, 1), 1);
-      }
+      const s = quieto ? 0 : now / 1000; uT.value = s; aves.mueve(s, quieto);
     }
   };
 }

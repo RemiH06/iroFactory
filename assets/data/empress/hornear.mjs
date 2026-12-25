@@ -1,6 +1,6 @@
 // Hornea la pintura de empress: la misma de cobalto.js y paisaje.js, corriendo una
 // vez en Chrome. Pintarla en cada visita tardaba de 4 a 9 s; horneada, la página
-// solo carga imágenes. Hay que correrlo si cambia cobalto, flora, fenix, paisaje,
+// solo carga imágenes. Hay que correrlo si cambia cobalto, flora, fenix, paisaje, monte,
 // pincel, perfil o la luz del estudio (hornear.html).
 //
 // Requiere: python serve.py en la raíz (puerto 8037) y, una vez,
