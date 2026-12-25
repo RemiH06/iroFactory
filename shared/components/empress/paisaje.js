@@ -8,11 +8,10 @@
 //   recortes({ res }) → hoja de 2 × 2 con silueta en B: dos nubes, el cuerpo
 //     de la grulla y su ala (con el hombro en el centro de la orilla de abajo)
 // ══════════════════════════════════════════════════════
-import { catmull } from './perfil.js';
+import { ALTURA, ANCHO, catmull } from './perfil.js';
 import { pincel, azar, TAU } from './pincel.js';
 import { nube, olas, peonia, hoja, ruyi } from './flora.js';
 
-export const ANCHO = 44, ALTURA = 17;
 const lienzo = (w, h) => (typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }));
 const caja = (x, y, w, h) => { const p = new Path2D(); p.rect(x, y, w, h); return p; };
 const via = pts => { const p = new Path2D(); pts.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); return p; };

@@ -3,14 +3,13 @@
 // de cobalto.js y el material de esmalte.js. Aquí vive el movimiento: la
 // cámara por sección, el giro con la mano, el horneado (un frente de fuego
 // que sube y cambia el esmalte), el vuelo del fénix y las grietas.
-//   mount({ canvas, poses, res, marca, titulo, onPintura, onReady })
+//   mount({ canvas, poses, marca, titulo, onReady })
 //     → { hornear(oscuro), volar(), quebrar(), still() } o null sin WebGL
 //   poses: [{ el, y, d, a, lado, inclina, libre }] una por sección: altura
 //     que mira, distancia, giro (vueltas), desplazamiento lateral,
 //     inclinación en radianes y si gira solo (0 o 1).
 //   marca: canvas con la marca de reinado (línea en R) para la base.
 //   titulo: el elemento del título; la sala lo lleva a la escena, detrás del jarrón.
-//   onPintura(cenefas): las franjas en chico, en cuanto se pintan.
 //   volar(): el fénix da una vuelta al jarrón; la promesa se cumple a la
 //     mitad, cuando llega al cuello (o enseguida con reduced motion).
 //   quebrar(): el esmalte se agrieta y sana en oro.
@@ -20,27 +19,15 @@ import { makeLoop, reduceMotion, clamp, lerp, smooth, theme } from '../../core/c
 import { ALTO, NIDOS, puntos } from './perfil.js';
 import { esmaltes } from './esmalte.js';
 import { sala } from './sala.js';
+import { imagen, trae } from './pintura.js';
 
 const VUELTA = Math.PI * 2, CLAVES = ['y', 'd', 'a', 'lado', 'inclina', 'libre'];
 
-function pintura(res, que) {
-  return new Promise((ok, mal) => {
-    const directo = () => (que === 'sala' ? import('./paisaje.js').then(m => ok([m.biombo({ res }), m.recortes({ res: res / 2 })]), mal) : import('./cobalto.js').then(async m => { const cv = m.paint({ res }); ok([cv, m.ave(), await m.cenefas(cv)]); }).catch(mal));
-    if (typeof OffscreenCanvas === 'undefined') return directo();
-    try {
-      const w = new Worker(new URL('./cobalto-worker.js', import.meta.url), { type: 'module' });
-      w.onmessage = ({ data }) => { ok(data); w.terminate(); }; w.onerror = () => { w.terminate(); directo(); };
-      w.postMessage({ res, que });
-    } catch { directo(); }
-  });
-}
-
-// Estudio: ventanas de luz suaves, para que el vidriado tenga qué reflejar
-function estudio(renderer) {
-  const s = new THREE.Scene(), luz = (w, h, x, y, z, c, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
-  s.add(new THREE.Mesh(new THREE.SphereGeometry(30, 24, 16), new THREE.MeshBasicMaterial({ color: '#a3abb5', side: THREE.BackSide })));
-  luz(5, 15, -12, 4, 9, '#fdf8ef', 7); luz(3.4, 13, 14, 2, 9, '#dbe8fb', 3.6); luz(12, 12, 0, 16, 2, '#fbf6ec', 2.6); luz(8, 14, 9, 3, -14, '#dfe9f7', 1.5);
-  const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, 0.012).texture; g.dispose(); s.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); return t;
+// Mapa de reflejos ya filtrado (PMREM), en medios flotantes por planos
+async function estudio() {
+  const p = new Uint8Array(await new Response((await trae('estudio.bin')).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), n = 768 * 1024, px = new Uint16Array(n * 4);
+  for (let i = 0; i < n; i++) { const j = i * 4; px[j] = p[i] << 8 | p[n + i]; px[j + 1] = p[2 * n + i] << 8 | p[3 * n + i]; px[j + 2] = p[4 * n + i] << 8 | p[5 * n + i]; px[j + 3] = 0x3c00; }
+  const t = new THREE.DataTexture(px, 768, 1024, THREE.RGBAFormat, THREE.HalfFloatType, THREE.CubeUVReflectionMapping); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 
 function torno(p, n = 200) {
@@ -56,18 +43,13 @@ function sombraDe() { // de contacto, dibujada: suave y sin mapa de sombras
   m.rotation.x = -Math.PI / 2; m.position.y = 0.01; m.renderOrder = -1; return m;
 }
 
-export function mount({ canvas, poses, res = devicePixelRatio > 1.25 ? 4096 : 3072, marca, titulo, onPintura, onReady }) {
+export function mount({ canvas, poses, marca, titulo, onReady }) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { canvas.remove(); return null; }
-  // Se pinta en CPU dentro de los Workers: en la GPU es más rápido, pero la ocupa y
-  // congela la página 2 s. Por eso los Workers salen antes que los reflejos.
-  // En Firefox el lienzo grande es mucho más lento: 23 s a 4096 contra 1.6 s a 2048.
-  const lado = Math.min('mozInnerScreenX' in window ? 2048 : res, renderer.capabilities.maxTextureSize);
-  const pide = () => [pintura(lado), pintura(innerWidth < 860 ? Math.min(lado, 3072) : lado, 'sala')]; let [pideJarron, pideSala] = pide();
+  const pide = () => [Promise.all([imagen('jarron'), imagen('fenix')]), Promise.all([imagen('biombo'), imagen('recortes')])]; let [pideJarron, pideSala] = pide();
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, 0.1, 100);
-  scene.environment = estudio(renderer);
   const sol = new THREE.DirectionalLight('#fff4e2', 1.1), relleno = new THREE.DirectionalLight('#dfe9f8', 0.55);
   sol.position.set(-6, 9, 8); relleno.position.set(8, 3, 7); scene.add(sol, relleno);
   const { U, material } = esmaltes(THREE, theme.dark);
@@ -151,9 +133,10 @@ export function mount({ canvas, poses, res = devicePixelRatio > 1.25 ? 4096 : 30
     renderer.render(scene, camera);
   };
   medir();
-  // Los shaders se compilan en paralelo mientras se pinta el dibujo: dibujar antes
-  // obligaría a compilarlos uno por uno en el hilo principal (más de 3 s).
-  const shaders = renderer.compileAsync(scene, camera).catch(() => {}).then(() => { compilado = true; loop.still(); });
+  // Los shaders se compilan en paralelo mientras llega el dibujo: dibujar antes
+  // obligaría a compilarlos uno por uno en el hilo principal (más de 3 s). Los
+  // reflejos van primero, porque cambian el programa que se compila.
+  const shaders = estudio().then(t => { scene.environment = t; return renderer.compileAsync(scene, camera); }).then(() => { compilado = true; loop.still(); });
   const loop = makeLoop(document.body, cuadro);
   addEventListener('resize', () => { medir(); loop.still(); if (cuarto.lista) rotulo(); });
   if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; }, { passive: true });
@@ -169,17 +152,16 @@ export function mount({ canvas, poses, res = devicePixelRatio > 1.25 ? 4096 : 30
   const suelta = () => { asido = null; canvas.classList.remove('is-asido'); }; canvas.addEventListener('pointerup', suelta); canvas.addEventListener('pointercancel', suelta);
 
   const textura = (img, opts) => { const t = new THREE.Texture(img); Object.assign(t, { flipY: false, colorSpace: THREE.NoColorSpace, anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()), ...opts }); t.needsUpdate = true; t.onUpdate = () => { img.close?.(); t.onUpdate = null; }; return t; };
-  // El jarrón no espera a la sala: cada uno aparece en cuanto se pinta.
-  const amueblar = () => Promise.all([pideSala, shaders]).then(async ([[biombo, recortes]]) => { await rotulo(); cuarto.pon(biombo, recortes, textura); document.body.classList.add('con-sala'); loop.still(); }, e => console.warn('empress · no se pudo pintar la sala', e));
-  const pintar = () => Promise.all([pideJarron, shaders]).then(([[dibujo, ave, cenefas]]) => {
-    onPintura?.(cenefas);
+  // El jarrón no espera a la sala: cada uno aparece en cuanto llega.
+  const amueblar = () => Promise.all([pideSala, shaders]).then(async ([[biombo, recortes]]) => { await rotulo(); cuarto.pon(biombo, recortes, textura); document.body.classList.add('con-sala'); loop.still(); }, e => console.warn('empress · no se pudo cargar la sala', e));
+  const pintar = () => Promise.all([pideJarron, shaders]).then(([[dibujo, ave]]) => {
     U.uAve.value = textura(ave); U.uInk.value = textura(dibujo, { format: THREE.RGFormat, wrapS: THREE.RepeatWrapping });
     loop.still(); onReady?.();
-  }, e => console.warn('empress · no se pudo pintar el jarrón', e));
+  }, e => console.warn('empress · no se pudo cargar el jarrón', e));
   pintar(); amueblar();
-  // Si el navegador suelta el contexto, Three lo recupera pero los reflejos y el
-  // dibujo (ya cerrado para liberar memoria) se vuelven a hacer.
-  canvas.addEventListener('webglcontextrestored', () => { U.uInk.value = U.uAve.value = null; U.uPinta.value = 0; scene.environment = estudio(renderer); if (sello) sello.needsUpdate = true; [pideJarron, pideSala] = pide(); pintar(); amueblar(); });
+  // Si el navegador suelta el contexto, Three lo recupera, pero el dibujo (ya
+  // cerrado para liberar memoria) se vuelve a pedir.
+  canvas.addEventListener('webglcontextrestored', () => { U.uInk.value = U.uAve.value = null; U.uPinta.value = 0; if (sello) sello.needsUpdate = true; [pideJarron, pideSala] = pide(); pintar(); amueblar(); });
 
   const entero = () => { rota = null; U.uGrieta.value = U.uCura.value = 0; };
   return {

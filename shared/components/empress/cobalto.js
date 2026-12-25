@@ -8,8 +8,9 @@
 //   ave({ res }) → el fénix solo, con su silueta en B: el esmalte lo pone
 //     encima de las peonías y lo mueve
 //   cenefas(lienzo) → { franja: blob } una vuelta de cada franja en chico, como
-//     máscara PNG para la orilla de las tarjetas (cenefa.js). Lee pixeles: en el
-//     hilo principal bloquea unos 3 s, por eso va en el Worker.
+//     máscara para la orilla de las tarjetas (cenefa.js)
+// Corre en el horno (assets/data/empress/hornear.mjs), no en la página: si algo
+// cambia aquí, hay que volver a hornear.
 // ══════════════════════════════════════════════════════
 import { ARCO, AVE, FRANJAS, catmull } from './perfil.js';
 import { pincel, azar, TAU } from './pincel.js';
@@ -138,8 +139,8 @@ export async function cenefas(cv) {
   for (const f of FRANJAS) {
     const h = Math.round(Math.min(150, 2100 * f.h / f.c)), w = Math.round(h * f.c / f.h), c = lienzo(w, h), x = c.getContext('2d', { willReadFrequently: true });
     x.drawImage(m, 0, (f.s0 + borde) * k, m.width, (f.h - borde * 1.4) * k, 0, 0, w, h);
-    const d = x.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) p[i + 3] = Math.max(p[i], p[i + 1] * 0.62); x.putImageData(d, 0, 0);
-    out[f.id] = await (c.convertToBlob ? c.convertToBlob() : new Promise(ok => c.toBlob(ok)));
+    const d = x.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) { p[i + 3] = Math.round(Math.max(p[i], p[i + 1] * 0.62) / 17) * 17; p[i] = p[i + 1] = p[i + 2] = 0; } x.putImageData(d, 0, 0); // 16 niveles, para que pese poco
+    out[f.id] = await c.convertToBlob({ type: 'image/webp', quality: 1 });
   }
   return out;
 }

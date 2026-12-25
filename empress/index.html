@@ -25,6 +25,7 @@ licencia. La API documentada es un ejemplo inventado (assets/data/empress/api.js
 <link rel="stylesheet" href="../shared/components/empress/audiencia.css">
 <link rel="stylesheet" href="../shared/components/empress/silueta.css">
 <script type="importmap">{ "imports": { "three": "../shared/vendor/three/three.module.min.js" } }</script>
+<script type="module" async src="../shared/components/empress/pintura.js"></script>
 <link rel="modulepreload" href="../shared/vendor/three/three.module.min.js">
 <link rel="modulepreload" href="../shared/components/empress/jarron-3d.js">
 </head>
@@ -173,7 +174,7 @@ const hexes = () => $$('.hex').forEach(e => { e.textContent = cssVar('--' + e.id
 initTheme({ altClass: 'dark', hexes, label: alt => (alt ? 'Hornear en cobalto' : 'Hornear en oro'), aria: alt => (alt ? 'Hornear en cobalto, el modo claro' : 'Hornear en oro, el modo oscuro') }).set(new URLSearchParams(location.search).has('noche'));
 
 let jarron = null; // llega después que el contenido, y puede no llegar
-const cenefas = cenefa({ tarjetas: $$('.franja > article').map(el => ({ el, franja: el.parentNode.dataset.franja || 'anillo' })) });
+cenefa({ tarjetas: $$('.franja > article').map(el => ({ el, franja: el.parentNode.dataset.franja || 'anillo' })) });
 silueta({ boton: '#secciones', secciones: $$('.franja').map(s => ({ id: s.id, nombre: s.dataset.nombre, franja: s.dataset.franja || null })) });
 mountCode({ el: '#ej-listar', peticion: () => ({ metodo: 'GET', url: `${API.base}/v1/piezas?limite=5` }) });
 mountCode({ el: '#ej-crear', peticion: () => ({ metodo: 'POST', url: `${API.base}/v1/piezas`, cuerpo: { nombre: 'Cuenco de lotos', esmalte: 'cobalto', alto_cm: 12 } }) });
@@ -199,7 +200,7 @@ function marca() {
 const t0 = performance.now(), num = (el, k) => +(el.dataset[k] || 0);
 import('../shared/components/empress/jarron-3d.js').then(({ mount }) => {
   jarron = mount({
-    canvas: $('.jarron'), marca: marca(), titulo: $('.titulo'), onPintura: cenefas.pinta,
+    canvas: $('.jarron'), marca: marca(), titulo: $('.titulo'),
     poses: $$('.franja').map(el => ({ el, ...Object.fromEntries(['y', 'd', 'a', 'lado', 'inclina', 'libre'].map(k => [k, num(el, k)])) })),
     onReady: () => { document.body.dataset.listo = Math.round(performance.now() - t0); }
   });

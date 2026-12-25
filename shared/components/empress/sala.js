@@ -7,8 +7,7 @@
 //   sala(THREE, { scene, U, material }) → { pon(biombo, recortes, textura),
 //     titulo(el, camara), mueve(now, camera, { quieto, scroll, gira }) }
 // ══════════════════════════════════════════════════════
-import { ANCHO, ALTURA } from './paisaje.js';
-import { ARCO, FRANJAS, catmull } from './perfil.js';
+import { ALTURA, ANCHO, ARCO, FRANJAS, catmull } from './perfil.js';
 import { clamp, smooth } from '../../core/core.js';
 
 const FONDO = -12, HOJA = 4; // dónde está el biombo y lo ancho de cada hoja
