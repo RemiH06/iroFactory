@@ -83,7 +83,7 @@ export function sala(THREE, { scene, U, material }) {
   for (let i = 0; i <= 15; i++) { const x = -30 + i * HOJA; for (const y of [0, ALTURA]) { pos.push(x, y, FONDO + (i % 2 ? 0.75 : 0)); uv.push((x + ANCHO / 2) / ANCHO, 1 - y / ALTURA); } if (i < 15) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   pon(g, mat(BIOMBO, tBiombo), -3);
-  const piso = pon(new THREE.PlaneGeometry(64, 26), mat(PISO, tBiombo), -2); piso.rotation.x = -Math.PI / 2; piso.position.set(0, 0, 1.05);
+  const piso = pon(new THREE.PlaneGeometry(64, 60), mat(PISO, tBiombo), -2); piso.rotation.x = -Math.PI / 2; piso.position.set(0, 0, 18.05);
 
   // tibores: otro perfil, con el mismo esmalte y una parte del dibujo del jarrón
   const de = id => FRANJAS.find(f => f.id === id), torno = (p, v0, v1) => { const geo = new THREE.LatheGeometry(catmull(p, 7).map(([r, y]) => new THREE.Vector2(Math.max(0, r), y)), 96), a = geo.attributes.uv; for (let i = 0; i < a.count; i++) a.setY(i, v1 + (v0 - v1) * a.getY(i)); return geo; };

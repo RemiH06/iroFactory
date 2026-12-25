@@ -73,6 +73,15 @@ export function mount({ canvas, poses, marca, titulo, onReady }) {
   // Dónde se para la cámara para una pose; la usan el cuadro y el título.
   const encuadre = (cam, p, y, d) => { const corre = cam.aspect < 0.8 ? 0 : p.lado * Math.tan(THREE.MathUtils.degToRad(12)) * d * cam.aspect; cam.position.set(-corre, y + d * 0.07, d); cam.lookAt(-corre, y, 0); return corre; };
   const lejania = d => d * (camera.aspect < 0.8 ? Math.max(1, 0.62 / camera.aspect) : 1);
+  // En vertical el jarrón taparía medio título: en la portada baja y se achica para
+  // quedar entre la línea base del título y el texto del pie, que le cubre solo la base.
+  const portada = { ...poses[0] };
+  const acomoda = () => {
+    const p = poses[0], pie = p.el.lastElementChild; p.y = portada.y; p.d = portada.d; if (!titulo || !pie || camera.aspect >= 0.8) return;
+    const r = document.createRange(); r.selectNodeContents(titulo); const b = r.getBoundingClientRect(), sube = getComputedStyle(titulo).position === 'absolute' ? scrollY : 0;
+    const boca = b.top + sube + b.height * 0.86, base = Math.max(boca + alto * 0.45, pie.getBoundingClientRect().top + scrollY + alto * 0.03), d = alto * 10.4 / (2 * Math.tan(THREE.MathUtils.degToRad(12)) * (base - boca));
+    p.d = d / lejania(1); p.y = 10.2 - (alto / 2 - boca) * 10.4 / (base - boca) + d * 0.002;
+  };
   const rotulo = () => { if (!titulo) return; const c = camera.clone(), p = { ...act, ...poses[0] }, d = lejania(p.d); encuadre(c, p, p.y - (camera.aspect < 0.8 ? d * 0.002 : 0), d); c.updateMatrixWorld(); return cuarto.titulo(titulo, c).then(() => loop.still()); };
   // La pose se queda quieta mientras se lee su sección y cambia solo cerca de la orilla.
   const meta = () => {
@@ -132,13 +141,13 @@ export function mount({ canvas, poses, marca, titulo, onReady }) {
     sombra.material.opacity = (theme.dark ? 0.5 : 0.85) * (1 - smooth(0, 0.3, act.inclina));
     renderer.render(scene, camera);
   };
-  medir();
+  medir(); acomoda();
   // Los shaders se compilan en paralelo mientras llega el dibujo: dibujar antes
   // obligaría a compilarlos uno por uno en el hilo principal (más de 3 s). Los
   // reflejos van primero, porque cambian el programa que se compila.
   const shaders = estudio().then(t => { scene.environment = t; return renderer.compileAsync(scene, camera); }).then(() => { compilado = true; loop.still(); });
   const loop = makeLoop(document.body, cuadro);
-  addEventListener('resize', () => { medir(); loop.still(); if (cuarto.lista) rotulo(); });
+  addEventListener('resize', () => { medir(); acomoda(); loop.still(); if (cuarto.lista) rotulo(); });
   if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; }, { passive: true });
   addEventListener('scroll', () => { if (reduceMotion.matches) loop.still(); }, { passive: true });
 
