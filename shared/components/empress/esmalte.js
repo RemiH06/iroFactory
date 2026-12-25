@@ -5,7 +5,7 @@
 //     el pigmento se junta;   noche · wujin, negro espejo, con oro encima.
 // También compone lo que se mueve sobre la pintura: los dos fénix, el frente
 // de fuego al hornear y las grietas que sanan en oro.
-//   esmaltes(THREE, oscuro) → { U, material(pintado, tintaPropia) }
+//   esmaltes(THREE, oscuro) → { U, material(pintado, tintaPropia, sinAves) }
 //   U son los uniforms compartidos; jarron-3d.js los anima.
 // ══════════════════════════════════════════════════════
 import { ALTO, ARCO, AVE, NIDOS } from './perfil.js';
@@ -83,16 +83,16 @@ export function esmaltes(THREE, oscuro) {
     uInk: { value: null }, uAve: { value: null }, uAves: { value: NIDOS.map(n => new THREE.Vector4(n.u, n.v, -0.04, 0.96)) }, uDonde: { value: new THREE.Vector2(0.5, 0.5) },
     uFrente: { value: 2 }, uDe: { value: 0 }, uA: { value: oscuro ? 1 : 0 }, uCalor: { value: 0 }, uPinta: { value: 0 }, uT: { value: 0 }, uVuelo: { value: 0 }, uGrieta: { value: 0 }, uCura: { value: 0 }
   };
-  const material = (pintado, tinta) => {
+  const material = (pintado, tinta, sinAves = false) => {
     const m = new THREE.MeshPhysicalMaterial({ roughness: 0.4, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.035 });
     // variantes con código distinto: sin esto Three reutilizaría el primer programa
-    m.customProgramCacheKey = () => `esmalte-${+pintado}-${+!!tinta}`;
+    m.customProgramCacheKey = () => `esmalte-${+pintado}-${+(!!tinta || sinAves)}`;
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, U, tinta ? { uInk: { value: tinta } } : {});
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vI; varying float vH, vR;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>\nvI = uv; vR = length(position.xz); vH = position.y / ${f(ALTO)};`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${FUNCIONES}`)
-        .replace('#include <color_fragment>', color(pintado, pintado && !tinta))
+        .replace('#include <color_fragment>', color(pintado, pintado && !tinta && !sinAves))
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(.42, mix(.16, .3, gOro), gNoche), .28, gVeta);')
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = max(gOro * gNoche, gVeta);')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += mix(vec3(1., .13, .015), vec3(1., .62, .22), clamp(gFuego, 0., 1.)) * gFuego * 2.2;')

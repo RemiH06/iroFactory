@@ -117,6 +117,7 @@ licencia. La API documentada es un ejemplo inventado (assets/data/empress/api.js
   <section id="esmaltes" class="franja" data-der data-nombre="Esmaltes" data-y="5" data-d="25" data-a="1.66" data-lado="-0.5" data-libre="1"><article class="doc">
     <h2>Esmaltes</h2>
     <p class="doc-lede">El sistema del tema, y cómo escribir con él la documentación de una API.</p>
+    <div class="proun" role="img" aria-label="Proun de Empress: un gallo blanco como fénix en un salón de puertas altas, con rosas, una mariposa, un jarrón de pétalos y el sello 后, emperatriz"><img src="../assets/img/empress/proun_light.webp" width="2400" height="1350" loading="lazy" decoding="async" alt=""><img src="../assets/img/empress/proun_dark.webp" width="2400" height="1350" loading="lazy" decoding="async" alt=""></div>
     <div class="azulejos">
       <div><i style="background:var(--bg)"></i>Fondo<code id="hex-bg" class="hex"></code></div>
       <div><i style="background:var(--bg2)"></i>Vidriado<code id="hex-bg2" class="hex"></code></div>
@@ -166,11 +167,13 @@ import { mount as docSpecimen } from '../shared/components/doc-specimen/doc-spec
 import { mount as llave } from '../shared/components/empress/llave.js';
 import { mount as audiencia } from '../shared/components/empress/audiencia.js';
 import { mount as silueta } from '../shared/components/empress/silueta.js';
+import { mount as cenefa } from '../shared/components/empress/cenefa.js';
 
 const hexes = () => $$('.hex').forEach(e => { e.textContent = cssVar('--' + e.id.slice(4)); });
 initTheme({ altClass: 'dark', hexes, label: alt => (alt ? 'Hornear en cobalto' : 'Hornear en oro'), aria: alt => (alt ? 'Hornear en cobalto, el modo claro' : 'Hornear en oro, el modo oscuro') }).set(new URLSearchParams(location.search).has('noche'));
 
 let jarron = null; // llega después que el contenido, y puede no llegar
+const cenefas = cenefa({ tarjetas: $$('.franja > article').map(el => ({ el, franja: el.parentNode.dataset.franja || 'anillo' })) });
 silueta({ boton: '#secciones', secciones: $$('.franja').map(s => ({ id: s.id, nombre: s.dataset.nombre, franja: s.dataset.franja || null })) });
 mountCode({ el: '#ej-listar', peticion: () => ({ metodo: 'GET', url: `${API.base}/v1/piezas?limite=5` }) });
 mountCode({ el: '#ej-crear', peticion: () => ({ metodo: 'POST', url: `${API.base}/v1/piezas`, cuerpo: { nombre: 'Cuenco de lotos', esmalte: 'cobalto', alto_cm: 12 } }) });
@@ -196,7 +199,7 @@ function marca() {
 const t0 = performance.now(), num = (el, k) => +(el.dataset[k] || 0);
 import('../shared/components/empress/jarron-3d.js').then(({ mount }) => {
   jarron = mount({
-    canvas: $('.jarron'), marca: marca(),
+    canvas: $('.jarron'), marca: marca(), titulo: $('.titulo'), onPintura: cenefas.pinta,
     poses: $$('.franja').map(el => ({ el, ...Object.fromEntries(['y', 'd', 'a', 'lado', 'inclina', 'libre'].map(k => [k, num(el, k)])) })),
     onReady: () => { document.body.dataset.listo = Math.round(performance.now() - t0); }
   });

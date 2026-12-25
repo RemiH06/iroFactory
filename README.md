@@ -16,7 +16,7 @@
 
 ### General Description
 
-A personal collection of 13 self-contained HTML design themes for project documentation. Each theme ships as a single file with its own animated background, color system, typography, and semantic tokens. Intended as documentation skins for personal projects spanning algorithms, data science, creative writing, travel, music, embedded systems, and more.
+A personal collection of 15 self-contained HTML design themes for project documentation. Each theme ships as a single file with its own animated background, color system, typography, and semantic tokens. Intended as documentation skins for personal projects spanning algorithms, data science, creative writing, travel, music, embedded systems, and more.
 
 ```diff
 - These themes are for personal documentation use, not installable UI libraries.
@@ -40,6 +40,8 @@ A personal collection of 13 self-contained HTML design themes for project docume
 | 〰 | **shui** | Recursive (CASL 1) | Water in two zones. Pelagic mode shows Caribbean turquoise with a single wide sunbeam and rising bubbles. Abyssal mode is nearly black with bioluminescent particles rising in violet, rose, cyan, and green. For database schemas and data pipeline documentation. |
 | ⚙ | **forge** | Azeret Mono | Industrial theme in two states: active foundry with lava descending from both sides and sparks rising from the floor; or cold workshop with electric arc flashes and three oscilloscope traces in green, crimson, and red. For firmware documentation and robotics project logs. |
 | ◐ | **mirai** | Michroma + Zen Kaku Gothic New | The future as Japan drew it in 1970, printed on a press sheet: paper, ink and four named flat inks (shu, gunjō, ukon, tsutsuji) that light up as a dot matrix in the dark mode. An imposition sheet is the navigation and a red thread unravels each section's instruction. Ships a campaign brief that exports to Markdown, one piece recomposed live in four formats and a brand guide. For campaigns and brand work. |
+| ✝ | **rem** | UnifrakturMaguntia + Alegreya | A gothic cathedral in a forest at night, in black and red, walked through with the scroll in Three.js. Each stained-glass window of the nave holds a piece in its own color. Ships an artwork sheet, a salon wall, commissions and a certificate of authenticity. For art portfolios. |
+| 后 | **empress** | Italiana + Spectral | An imperial porcelain vase in a palace room painted entirely with code: cobalt on white by day, mirror black and gold by night. Every painted band is a section, and a simulated API cracks the vase on a 500. Ships an endpoint reference, a permission matrix with quotas and an error catalog. For APIs and services. |
 
 ## Repository Structure
 
@@ -70,7 +72,13 @@ iroFactory/
 │   └── index.html
 ├── shui/
 │   └── index.html
-└── tarot/
+├── tarot/
+│   └── index.html
+├── mirai/
+│   └── index.html
+├── rem/
+│   └── index.html
+└── empress/
     └── index.html
 ```
 

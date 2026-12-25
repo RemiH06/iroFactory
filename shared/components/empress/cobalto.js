@@ -7,6 +7,9 @@
 //   paint({ res }) → lienzo con línea en R y aguada en G
 //   ave({ res }) → el fénix solo, con su silueta en B: el esmalte lo pone
 //     encima de las peonías y lo mueve
+//   cenefas(lienzo) → { franja: blob } una vuelta de cada franja en chico, como
+//     máscara PNG para la orilla de las tarjetas (cenefa.js). Lee pixeles: en el
+//     hilo principal bloquea unos 3 s, por eso va en el Worker.
 // ══════════════════════════════════════════════════════
 import { ARCO, AVE, FRANJAS, catmull } from './perfil.js';
 import { pincel, azar, TAU } from './pincel.js';
@@ -114,7 +117,7 @@ export function ave({ res = 2048 } = {}) {
 
 export function paint({ res = 4096 } = {}) {
   const cv = lienzo(res, res);
-  const ctx = cv.getContext('2d', { alpha: false }); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, res, res);
+  const ctx = cv.getContext('2d', { alpha: false, willReadFrequently: true }); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, res, res);
   ctx.lineJoin = ctx.lineCap = 'round';
   FRANJAS.forEach((f, i) => {
     ctx.save(); ctx.scale(res / f.c, res / ARCO); ctx.translate(0, f.s0);
@@ -126,4 +129,17 @@ export function paint({ res = 4096 } = {}) {
     ctx.restore();
   });
   return cv;
+}
+
+export async function cenefas(cv) {
+  const out = {}, borde = 0.05; // sin los filetes
+  // una sola copia de la GPU a memoria; de ahí salen todas
+  const m = lienzo(2048, 3072), k = m.height / ARCO; m.getContext('2d', { alpha: false, willReadFrequently: true }).drawImage(cv, 0, 0, m.width, m.height);
+  for (const f of FRANJAS) {
+    const h = Math.round(Math.min(150, 2100 * f.h / f.c)), w = Math.round(h * f.c / f.h), c = lienzo(w, h), x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(m, 0, (f.s0 + borde) * k, m.width, (f.h - borde * 1.4) * k, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) p[i + 3] = Math.max(p[i], p[i + 1] * 0.62); x.putImageData(d, 0, 0);
+    out[f.id] = await (c.convertToBlob ? c.convertToBlob() : new Promise(ok => c.toBlob(ok)));
+  }
+  return out;
 }

@@ -3,12 +3,14 @@
 // de cobalto.js y el material de esmalte.js. Aquí vive el movimiento: la
 // cámara por sección, el giro con la mano, el horneado (un frente de fuego
 // que sube y cambia el esmalte), el vuelo del fénix y las grietas.
-//   mount({ canvas, poses, res, marca, onReady })
+//   mount({ canvas, poses, res, marca, titulo, onPintura, onReady })
 //     → { hornear(oscuro), volar(), quebrar(), still() } o null sin WebGL
 //   poses: [{ el, y, d, a, lado, inclina, libre }] una por sección: altura
 //     que mira, distancia, giro (vueltas), desplazamiento lateral,
 //     inclinación en radianes y si gira solo (0 o 1).
 //   marca: canvas con la marca de reinado (línea en R) para la base.
+//   titulo: el elemento del título; la sala lo lleva a la escena, detrás del jarrón.
+//   onPintura(cenefas): las franjas en chico, en cuanto se pintan.
 //   volar(): el fénix da una vuelta al jarrón; la promesa se cumple a la
 //     mitad, cuando llega al cuello (o enseguida con reduced motion).
 //   quebrar(): el esmalte se agrieta y sana en oro.
@@ -17,17 +19,18 @@ import * as THREE from 'three';
 import { makeLoop, reduceMotion, clamp, lerp, smooth, theme } from '../../core/core.js';
 import { ALTO, NIDOS, puntos } from './perfil.js';
 import { esmaltes } from './esmalte.js';
+import { sala } from './sala.js';
 
 const VUELTA = Math.PI * 2, CLAVES = ['y', 'd', 'a', 'lado', 'inclina', 'libre'];
 
-function pintura(res) {
+function pintura(res, que) {
   return new Promise((ok, mal) => {
-    const directo = () => import('./cobalto.js').then(m => ok([m.paint({ res }), m.ave()]), mal);
+    const directo = () => (que === 'sala' ? import('./paisaje.js').then(m => ok([m.biombo({ res }), m.recortes({ res: res / 2 })]), mal) : import('./cobalto.js').then(async m => { const cv = m.paint({ res }); ok([cv, m.ave(), await m.cenefas(cv)]); }).catch(mal));
     if (typeof OffscreenCanvas === 'undefined') return directo();
     try {
       const w = new Worker(new URL('./cobalto-worker.js', import.meta.url), { type: 'module' });
       w.onmessage = ({ data }) => { ok(data); w.terminate(); }; w.onerror = () => { w.terminate(); directo(); };
-      w.postMessage({ res });
+      w.postMessage({ res, que });
     } catch { directo(); }
   });
 }
@@ -50,12 +53,17 @@ function sombraDe() { // de contacto, dibujada: suave y sin mapa de sombras
   const c = Object.assign(document.createElement('canvas'), { width: 256, height: 256 }), x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 30, 128, 128, 126);
   g.addColorStop(0, 'rgba(12,18,38,.62)'); g.addColorStop(0.45, 'rgba(12,18,38,.24)'); g.addColorStop(1, 'rgba(12,18,38,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 7.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false }));
-  m.rotation.x = -Math.PI / 2; m.position.y = -0.01; return m;
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.01; m.renderOrder = -1; return m;
 }
 
-export function mount({ canvas, poses, res = 4096, marca, onReady }) {
+export function mount({ canvas, poses, res = devicePixelRatio > 1.25 ? 4096 : 3072, marca, titulo, onPintura, onReady }) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { canvas.remove(); return null; }
+  // Se pinta en CPU dentro de los Workers: en la GPU es más rápido, pero la ocupa y
+  // congela la página 2 s. Por eso los Workers salen antes que los reflejos.
+  // En Firefox el lienzo grande es mucho más lento: 23 s a 4096 contra 1.6 s a 2048.
+  const lado = Math.min('mozInnerScreenX' in window ? 2048 : res, renderer.capabilities.maxTextureSize);
+  const pide = () => [pintura(lado), pintura(innerWidth < 860 ? Math.min(lado, 3072) : lado, 'sala')]; let [pideJarron, pideSala] = pide();
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, 0.1, 100);
@@ -73,10 +81,17 @@ export function mount({ canvas, poses, res = 4096, marca, onReady }) {
   const asiento = new THREE.Mesh(new THREE.CircleGeometry(1.29, 96), material(!!sello, sello)); asiento.rotation.x = Math.PI / 2; asiento.position.y = 0.1;
   eje.add(new THREE.Mesh(torno([[1.42, 0], [1.33, 0], [1.29, 0.1]]), lados(material(false), THREE.DoubleSide)), asiento);
 
+  // La sala, y el reflejo: el mismo jarrón y los tibores de cabeza bajo el piso
+  const cuarto = sala(THREE, { scene, U, material }), espejo = new THREE.Group(), gemelo = jarron.clone(); espejo.add(gemelo, cuarto.tibores.clone()); espejo.scale.y = -1; scene.add(espejo);
+
   // ── cámara
-  let ancho = 1, alto = 1, gira = 0, vel = 0, asido = null, ultimo = 0, horno = null, vuelo = null, rota = null, listo = false, compilado = false;
+  let ancho = 1, alto = 1, gira = 0, vel = 0, asido = null, ultimo = 0, horno = null, vuelo = null, rota = null, listo = false, compilado = false, mx = 0, px = 0;
   const act = Object.fromEntries(CLAVES.map(q => [q, 0]));
   const medir = () => { ancho = canvas.clientWidth || innerWidth; alto = canvas.clientHeight || innerHeight; renderer.setSize(ancho, alto, false); camera.aspect = ancho / alto; camera.updateProjectionMatrix(); };
+  // Dónde se para la cámara para una pose; la usan el cuadro y el título.
+  const encuadre = (cam, p, y, d) => { const corre = cam.aspect < 0.8 ? 0 : p.lado * Math.tan(THREE.MathUtils.degToRad(12)) * d * cam.aspect; cam.position.set(-corre, y + d * 0.07, d); cam.lookAt(-corre, y, 0); return corre; };
+  const lejania = d => d * (camera.aspect < 0.8 ? Math.max(1, 0.62 / camera.aspect) : 1);
+  const rotulo = () => { if (!titulo) return; const c = camera.clone(), p = { ...act, ...poses[0] }, d = lejania(p.d); encuadre(c, p, p.y - (camera.aspect < 0.8 ? d * 0.002 : 0), d); c.updateMatrixWorld(); return cuarto.titulo(titulo, c).then(() => loop.still()); };
   // La pose se queda quieta mientras se lee su sección y cambia solo cerca de la orilla.
   const meta = () => {
     const c = innerHeight / 2, orilla = poses.map(p => p.el.getBoundingClientRect().top); let i = 0;
@@ -123,11 +138,13 @@ export function mount({ canvas, poses, res = 4096, marca, onReady }) {
     girar(dt, quieto); hornea(now); sana(now); const [va, alza] = volando(now);
     U.uT.value = quieto ? 0 : now / 1000;
     if (U.uInk.value && U.uPinta.value < 1.2) U.uPinta.value = quieto ? 1.2 : Math.min(1.2, U.uPinta.value + dt * 0.62);
-    jarron.rotation.y = (act.a - va) * VUELTA + gira; eje.rotation.x = -act.inclina;
+    jarron.rotation.y = gemelo.rotation.y = (act.a - va) * VUELTA + gira; eje.rotation.x = -act.inclina; const eleva = eje.position.y = act.inclina * 1.35; /* al inclinarse se levanta del piso */ espejo.visible = act.inclina < 0.02;
 
-    const vertical = camera.aspect < 0.8, d = lerp(act.d, Math.max(act.d, 22), alza) * (vertical ? Math.max(1, 0.62 / camera.aspect) : 1);
-    const y = lerp(act.y, 5.4, alza) - (vertical ? d * 0.002 : 0), corre = vertical ? 0 : act.lado * Math.tan(THREE.MathUtils.degToRad(12)) * d * camera.aspect;
-    camera.position.set(-corre, y + d * 0.07, d); camera.lookAt(-corre, y, 0);
+    const vertical = camera.aspect < 0.8, d = lejania(lerp(act.d, Math.max(act.d, 22), alza));
+    const y = lerp(act.y, 5.4, alza) + eleva - (vertical ? d * 0.002 : 0), corre = encuadre(camera, act, y, d);
+    // El cursor mueve un poco el punto de vista: la sala se abre en planos.
+    px = quieto ? 0 : lerp(px, mx, 1 - Math.exp(-dt * 2.4)); if (px) { camera.position.x += px * d * 0.045; camera.lookAt(-corre, y, 0); }
+    cuarto.mueve(now, camera, { quieto, scroll: scrollY / innerHeight });
     // De noche el estudio baja: el negro espejo pide pocas luces y muy definidas.
     const n = horno ? lerp(U.uDe.value, U.uA.value, clamp(U.uFrente.value, 0, 1)) : U.uA.value; scene.environmentIntensity = lerp(1, 0.72, n); relleno.intensity = lerp(0.55, 0.2, n);
     sombra.material.opacity = (theme.dark ? 0.5 : 0.85) * (1 - smooth(0, 0.3, act.inclina));
@@ -138,7 +155,8 @@ export function mount({ canvas, poses, res = 4096, marca, onReady }) {
   // obligaría a compilarlos uno por uno en el hilo principal (más de 3 s).
   const shaders = renderer.compileAsync(scene, camera).catch(() => {}).then(() => { compilado = true; loop.still(); });
   const loop = makeLoop(document.body, cuadro);
-  addEventListener('resize', () => { medir(); loop.still(); });
+  addEventListener('resize', () => { medir(); loop.still(); if (cuarto.lista) rotulo(); });
+  if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; }, { passive: true });
   addEventListener('scroll', () => { if (reduceMotion.matches) loop.still(); }, { passive: true });
 
   // ── girar con la mano
@@ -151,16 +169,17 @@ export function mount({ canvas, poses, res = 4096, marca, onReady }) {
   const suelta = () => { asido = null; canvas.classList.remove('is-asido'); }; canvas.addEventListener('pointerup', suelta); canvas.addEventListener('pointercancel', suelta);
 
   const textura = (img, opts) => { const t = new THREE.Texture(img); Object.assign(t, { flipY: false, colorSpace: THREE.NoColorSpace, anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()), ...opts }); t.needsUpdate = true; t.onUpdate = () => { img.close?.(); t.onUpdate = null; }; return t; };
-  // Firefox pinta canvas grandes por software: 23 s a 4096 contra 1.6 s a 2048.
-  const lado = Math.min('mozInnerScreenX' in window ? 2048 : res, renderer.capabilities.maxTextureSize);
-  const pintar = () => Promise.all([pintura(lado), shaders]).then(([[dibujo, ave]]) => {
+  // El jarrón no espera a la sala: cada uno aparece en cuanto se pinta.
+  const amueblar = () => Promise.all([pideSala, shaders]).then(async ([[biombo, recortes]]) => { await rotulo(); cuarto.pon(biombo, recortes, textura); document.body.classList.add('con-sala'); loop.still(); }, e => console.warn('empress · no se pudo pintar la sala', e));
+  const pintar = () => Promise.all([pideJarron, shaders]).then(([[dibujo, ave, cenefas]]) => {
+    onPintura?.(cenefas);
     U.uAve.value = textura(ave); U.uInk.value = textura(dibujo, { format: THREE.RGFormat, wrapS: THREE.RepeatWrapping });
     loop.still(); onReady?.();
   }, e => console.warn('empress · no se pudo pintar el jarrón', e));
-  pintar();
+  pintar(); amueblar();
   // Si el navegador suelta el contexto, Three lo recupera pero los reflejos y el
   // dibujo (ya cerrado para liberar memoria) se vuelven a hacer.
-  canvas.addEventListener('webglcontextrestored', () => { U.uInk.value = U.uAve.value = null; U.uPinta.value = 0; scene.environment = estudio(renderer); if (sello) sello.needsUpdate = true; pintar(); });
+  canvas.addEventListener('webglcontextrestored', () => { U.uInk.value = U.uAve.value = null; U.uPinta.value = 0; scene.environment = estudio(renderer); if (sello) sello.needsUpdate = true; [pideJarron, pideSala] = pide(); pintar(); amueblar(); });
 
   const entero = () => { rota = null; U.uGrieta.value = U.uCura.value = 0; };
   return {
