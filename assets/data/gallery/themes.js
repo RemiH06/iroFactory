@@ -54,9 +54,9 @@ export const THEMES = [
   {
     id: 'balam', color: '#D98A2F', born: '2026-12-25',
     purpose: 'Fiestas y eventos',
-    pitch: 'El jaguar del Códice de Dresde sentado en una selva pintada en Three.js. La página es la cuenta regresiva de la fiesta: cada sección es un momento antes de ella, con su distancia en puntos y barras mayas.',
+    pitch: 'El jaguar del Códice de Dresde sentado en una selva pintada en Three.js. La página es la cuenta regresiva de la fiesta, con murales de orilla a orilla donde rudos y técnicos desfilan, luchan y tienen a tus invitados en las gradas.',
     nav: 'El claro: la selva se cierra sobre la página y al abrirse hay una figura del códice por sección, escondida entre hojas que se apartan con la mano. De hilo, una serpiente que se arrastra de la cabeza y lleva escritos los días que faltan.',
-    toy: 'La rueda de 13 y la de 20 como caja de ritmos: cada golpe es un día y solo vuelven a empezar juntas cada 260.',
+    toy: 'Una función a dos de tres caídas que sí se lucha: de día la ganan los técnicos y de noche los rudos, o la armas tú. Además, la rueda de 13 y la de 20 como caja de ritmos.',
     template: 'Boleto con folio verificable y programa por foros que avisa si dos actos chocan; además, cartel en cuatro formatos, cálculo de comida y reparto de gastos.',
     mode: 'día · alterno noche', fonts: 'Gandhi Serif',
     title: { family: 'Gandhi Serif', src: 'assets/fonts/GandhiSerif-Bold.otf', weight: 700 },

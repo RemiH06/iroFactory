@@ -24,6 +24,7 @@ Dresde (SLUB Dresden, dominio público); el color, la máscara, el penacho y la 
 <link rel="stylesheet" href="../shared/components/balam/serpiente.css">
 <link rel="stylesheet" href="../shared/components/balam/claro.css">
 <link rel="stylesheet" href="../shared/components/balam/secciones.css">
+<link rel="stylesheet" href="../shared/components/balam/murales.css">
 <link rel="preload" as="image" href="../assets/img/balam/signos.webp" crossorigin>
 <link rel="preload" as="image" href="../assets/img/balam/numeros.webp" crossorigin>
 <script type="importmap">{ "imports": { "three": "../shared/vendor/three/three.module.min.js" } }</script>
@@ -123,12 +124,15 @@ Dresde (SLUB Dresden, dominio público); el color, la máscara, el penacho y la 
 <section class="hoja" id="invitados" data-antes="30">
   <div class="dentro">
     <figure class="fig cuelga" data-figura="perro" data-recorte role="img" aria-label="Un perro cae de cabeza desde una banda de cielo, con antorchas en las patas. Lámina 40 del Códice de Dresde"></figure>
-    <header class="tope"><div class="dist" aria-hidden="true"></div><div><h2>Los invitados</h2><p class="cuando"></p><p class="entrada">Cada persona que confirma deja una huella en el camino y recibe un boleto con folio.</p></div></header>
+    <header class="tope"><div class="dist" aria-hidden="true"></div><div><h2>Los invitados</h2><p class="cuando"></p><p class="entrada">Cada persona que confirma escoge bando, toma su lugar en las gradas y recibe un boleto con folio. Los «quizá» se quedan en boceto.</p></div></header>
     <div class="aforo">
       <p class="c-si"></p><p class="c-quiza"></p>
       <label>Caben <input type="number" name="aforo" min="1" max="5000" value="60" inputmode="numeric"></label>
       <p class="aforo-dice" role="status"></p>
     </div>
+  </div>
+  <div class="mural gradas"><div class="muro"><canvas aria-hidden="true"></canvas><canvas class="vivo" role="img" aria-label="Las gradas"></canvas><p class="g-lado"><b></b> con los técnicos <span aria-hidden="true"><i class="mascara" style="--m:0"></i><i class="mascara" style="--m:1"></i><i class="mascara" style="--m:2"></i></span></p><p class="g-lado"><b></b> con los rudos <span aria-hidden="true"><i class="mascara" style="--m:3"></i><i class="mascara" style="--m:4"></i><i class="mascara" style="--m:5"></i></span></p><p class="g-quien" hidden></p></div></div>
+  <div class="dentro">
     <div class="dos">
       <div>
         <ul class="gente" aria-label="Lista de invitados"></ul>
@@ -161,9 +165,9 @@ Dresde (SLUB Dresden, dominio público); el color, la máscara, el penacho y la 
   <div class="dentro">
     <header class="tope"><div class="dist" aria-hidden="true"></div><div><h2>El programa</h2><p class="cuando"></p><p class="entrada">Escribe cuánto dura cada acto, en tinta. La hora en que llega el siguiente sale en rojo, como en los almanaques del códice.</p></div></header>
   </div>
-  <div class="procesion" role="img" aria-label="Tres cargadores con máscara y bastón caminan con una figura a la espalda, en las ceremonias de año nuevo. Láminas 25, 26 y 27 del Códice de Dresde"><div class="fila-p">
-    <div data-figura="carga25" data-tarda="2300"></div><div data-figura="carga26" data-tarda="2700"></div><div data-figura="carga27" data-tarda="3100"></div>
-  </div></div>
+  <section class="mural entrada-l" aria-label="La entrada de los luchadores"><div class="muro" tabindex="0" role="group" aria-label="Friso de la entrada. Con las flechas se recorre."><canvas aria-hidden="true"></canvas><canvas class="vivo" role="img" aria-label="Procesión pintada sobre un muro azul: una trompeta larga, un caparazón y unas sonajas abren paso al conejo réferi y a seis luchadores con máscara y capa"></canvas>
+    <ul class="e-nombres"><li><b>Balam</b> <span>el jaguar, técnico</span></li><li><b>Mo’</b> <span>la guacamaya, técnico</span></li><li><b>Áak</b> <span>la tortuga, técnico</span></li><li><b>Soots’</b> <span>el murciélago, rudo</span></li><li><b>Kaan</b> <span>la serpiente, rudo</span></li><li><b>Kimi</b> <span>la muerte, rudo</span></li></ul>
+  </div></section>
   <div class="dentro"><div class="acto"></div></div>
 </section>
 
@@ -171,7 +175,20 @@ Dresde (SLUB Dresden, dominio público); el color, la máscara, el penacho y la 
   <img class="mata nace m-izq voltea" src="../assets/img/balam/mata-pie.webp" width="1000" height="800" alt="" loading="lazy" decoding="async">
   <div class="dentro">
     <figure class="fig cuelga" data-figura="eclipse" role="img" aria-label="Una mitad negra, una ocre y una franja roja cuelgan de una banda de cielo, con el signo del sol al centro. Lámina 54 del Códice de Dresde"></figure>
-    <header class="tope"><div class="dist" aria-hidden="true"></div><div><h2>La noche</h2><p class="cuando"></p><p class="entrada">El calendario también se toca. Cada golpe es un día: la rueda de 13 y la de 20 corren al mismo pulso y solo vuelven a empezar juntas cada 260.</p></div></header>
+    <header class="tope"><div class="dist" aria-hidden="true"></div><div><h2>La noche</h2><p class="cuando"></p><p class="entrada">Lucharán a dos de tres caídas, sin límite de tiempo. A la izquierda los técnicos, que siguen las reglas; a la derecha los rudos, que las rompen. La página de día y la de noche no terminan igual. Arriba del muro corren los días que faltan; el último, en ocre, es el de la fiesta.</p></div></header>
+  </div>
+  <section class="mural lucha" id="funcion" aria-label="La función">
+    <div class="muro"><canvas aria-hidden="true"></canvas><canvas class="vivo" role="img" aria-label="Mural de una lucha a tres caídas sobre una plataforma, con luchadores enmascarados dibujados como figuras de códice, un conejo de réferi y el público en las gradas"></canvas><canvas aria-hidden="true"></canvas>
+      <div class="f-letrero"><p class="f-vez"></p><h3 class="f-llave">La función</h3></div><p class="f-duelo"></p>
+      <ol class="f-caidas"><li><button type="button"></button></li><li><button type="button"></button></li><li><button type="button"></button></li></ol><p class="f-cuenta" aria-hidden="true"><i></i><i></i><i></i></p>
+    </div>
+    <div class="dentro">
+      <div class="f-mando"><button type="button" class="boton f-juega" aria-pressed="false">Que empiece</button><button type="button" class="boton chico f-son" aria-pressed="false">Con sonido</button><p class="f-dice" role="status"></p></div>
+      <form class="f-arma"><h4>O arma tu lucha</h4><label><span class="sr-only">Quién gana</span><select name="gana"><option value="balam" selected>Balam</option><option value="mo">Mo’</option><option value="aak">Áak</option><option value="soots">Soots’</option><option value="kaan">Kaan</option><option value="kimi">Kimi</option></select></label> le aplica <label><span class="sr-only">Llave</span><select name="llave"><option value="2">la tapatía</option><option value="0">la de a caballo</option><option value="1">una plancha</option></select></label> a <label><span class="sr-only">Quién pierde</span><select name="pierde"><option value="balam">Balam</option><option value="mo">Mo’</option><option value="aak">Áak</option><option value="soots">Soots’</option><option value="kaan">Kaan</option><option value="kimi" selected>Kimi</option></select></label> <button type="submit" class="boton chico">Verla</button></form>
+    </div>
+  </section>
+  <div class="dentro">
+    <header class="tope"><div><h3 class="grande">La música</h3><p class="entrada">El calendario también se toca. Cada golpe es un día: la rueda de 13 y la de 20 corren al mismo pulso y solo vuelven a empezar juntas cada 260.</p></div></header>
     <div class="mando">
       <button type="button" class="boton tocar" aria-pressed="false">Tocar</button><button type="button" class="boton chico" data-hoy>Volver a hoy</button><button type="button" class="boton chico" data-otro>Otro ritmo</button><button type="button" class="boton chico" data-calla>Vaciar</button>
       <label>Pulso <input type="range" name="pulso" min="50" max="180" step="5" value="105"><output class="pulso-dice">105</output></label>
@@ -254,7 +271,7 @@ Dresde (SLUB Dresden, dominio público); el color, la máscara, el penacho y la 
 </main>
 <footer class="fuentes">
   <img class="mata" src="../assets/img/balam/mata-pie.webp" width="1000" height="800" alt="" loading="lazy" decoding="async"><img class="mata" src="../assets/img/balam/mata-flor.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="mata" src="../assets/img/balam/mata-guano.webp" width="1000" height="760" alt="" loading="lazy" decoding="async"><img class="mata voltea" src="../assets/img/balam/mata-pie.webp" width="1000" height="800" alt="" loading="lazy" decoding="async">
-  <p>Los signos, los números, las bandas, el papel y todas las figuras están calcados del <a href="https://digital.slub-dresden.de/id280742827">Códice de Dresde</a>, láminas 8, 13, 15, 20, 24 a 27, 34 a 36, 40, 45, 54 y 65 (SLUB Dresden, dominio público). El color, la máscara, el penacho y la selva son nuestros. Lectura del jaguar y de los signos: <a href="http://mayacodices.org/frameDetail.asp?almNum=310&amp;frameNum=14">Vail y Hernández, Maya Codices Database</a>, que da con duda su nombre (chak bolay o balam). Rumbos y colores: Diego de Landa, <i>Relación de las cosas de Yucatán</i>. Días de descanso: Ley Federal del Trabajo, artículo 74. Letra: Gandhi Serif. Las fiestas, las personas y los precios son inventados.</p>
+  <p>Los signos, los números, las bandas, el papel y todas las figuras están calcados del <a href="https://digital.slub-dresden.de/id280742827">Códice de Dresde</a>, láminas 8, 13, 15, 20, 24 a 27, 34 a 36, 40, 45, 50, 54, 60 y 65 (SLUB Dresden, dominio público). El color, la máscara, el penacho y la selva son nuestros. En los murales van calcados el animal y el glifo de la tarima, las ofrendas, el pie, el yelmo de Kaan y las cabezas de Balam, Mo’ y Kimi; lo demás (cuerpos, trajes, Áak, Soots’, el réferi, los músicos y el público) es nuestro, dibujado con la manera de las láminas 46 a 50 y 60. Lectura del jaguar y de los signos: <a href="http://mayacodices.org/frameDetail.asp?almNum=310&amp;frameNum=14">Vail y Hernández, Maya Codices Database</a>, que da con duda su nombre (chak bolay o balam). Rumbos y colores: Diego de Landa, <i>Relación de las cosas de Yucatán</i>. Días de descanso: Ley Federal del Trabajo, artículo 74. Letra: Gandhi Serif. Las fiestas, las personas y los precios son inventados.</p>
 </footer>
 <script type="module">
 import { initTheme, onTheme, theme, cssVar, hexRgb, reduceMotion } from '../shared/core/core.js';
@@ -331,8 +348,8 @@ const trae = n => import(`../shared/components/balam/${n}.js`);
 const listas = [
   trae('dia').then(m => { const D = m.mount({ raiz: $('#dia'), base, colores: tz, alAnotar: f => { const a = $('#alta').elements; a.fecha.value = f; a.nombre.focus(); $('.alta-dice').textContent = 'Fecha lista: falta el nombre.'; } }); onTheme(D.tema); }),
   trae('anuncio').then(m => m.mount({ el: $('.tablero'), salidas: $('.salidas'), base, copia: F.copia, tonos: { papel: [.937, .898, .80], tinta: [.141, .114, .106], azul: [.345, .69, .722], rojo: [.64, .173, .118], ocre: [.89, .604, .271] } })),
-  trae('invitados').then(m => {
-    m.mount({ raiz: $('#invitados'), camino: $('.camino'), ejemplo: [['Abril', 'si', 1], ['Bruno', 'si', 0], ['Citlali', 'si', 2], ['Darío', 'quiza', 1], ['Emi', 'si', 1], ['Fer', 'no', 0], ['Gala', 'si', 3], ['Hugo', 'quiza', 0]].map(([name, va, mas]) => ({ name, va, mas })) });
+  Promise.all([trae('invitados'), trae('gradas')]).then(([m, g]) => {
+    const I = m.mount({ raiz: $('#invitados'), camino: $('.camino'), gradas: g.mount({ el: $('.gradas'), alTocar: id => I.ve(id) }), ejemplo: [['Abril', 'si', 1], ['Bruno', 'si', 0], ['Citlali', 'si', 2], ['Darío', 'quiza', 1], ['Emi', 'si', 1], ['Fer', 'no', 0], ['Gala', 'si', 3], ['Hugo', 'quiza', 0]].map(([name, va, mas]) => ({ name, va, mas })) });
     return trae('mesa').then(q => q.mount({ raiz: $('#mesa'), cosas: [
       { id: 'tamales', nombre: 'Tamales', cel: 3, por: 2.5, paso: .5, unidad: 'piezas', una: 'pieza', cuesta: 22, entero: true },
       { id: 'guajolote', nombre: 'Guajolote', cel: 4, por: 180, paso: 10, chica: 'g', entre: 1000, unidad: 'kg', una: 'kilo', cuesta: 190 },
@@ -346,8 +363,8 @@ const listas = [
     const G = lee('programa', null), actos = G?.actos?.length ? G.actos : [['Recepción con copal', 'Emi', 0, 40], ['Son de la tierra', 'Trío Kawak', 0, 60], ['Baile', 'Trío Kawak y quien se anime', 0, 150], ['Mesa servida', 'Gala', 1, 75], ['Palabras de la casa', 'Abril', 1, 15], ['Lectura de sones', 'Trío Kawak', 1, 30]].map(([name, who, stage, min], i) => ({ id: 'a' + i, name, who, stage, min }));
     const P = m.mount({ el: $('.acto'), title: () => fiesta().nombre, date: () => fiesta().f, when: () => largo(fiesta().f), start: G?.abre || '20:00', stages: ['Patio', 'Salón'], acts: actos, minutes: n => `${cantidad(n)}<small>${n} min</small>`, onChange: (a, abre) => guarda('programa', { actos: a, abre }) }); return P;
   }),
-  trae('procesion').then(m => m.mount({ el: $('.procesion') })),
-  trae('toca').then(m => m.mount({ raiz: $('#noche'), eclipse: $('#noche .fig') })),
+  trae('entrada').then(m => m.mount({ el: $('.entrada-l') })),
+  trae('toca').then(m => { m.mount({ raiz: $('#noche'), eclipse: $('#noche .fig') }); return trae('funcion').then(f => f.mount({ el: $('#funcion'), voces: m.voces })); }),
   trae('cuentas').then(m => m.mount({ raiz: $('#cuentas'), ejemplo: { gente: ['Abril', 'Bruno', 'Citlali', 'Emi', 'Gala'], gastos: [{ que: 'Tamales', quien: 'Citlali', monto: 1375, entre: ['Abril', 'Bruno', 'Citlali', 'Emi', 'Gala'] }, { que: 'Trío', quien: 'Abril', monto: 6500, entre: ['Abril', 'Bruno', 'Citlali', 'Emi', 'Gala'] }, { que: 'Hielo y copal', quien: 'Emi', monto: 480, entre: ['Abril', 'Emi', 'Gala'] }] } })),
   import('../shared/components/doc-prose/doc-prose.js').then(m => m.mount()),
   import('../shared/components/doc-specimen/doc-specimen.js').then(m => m.mount({ type: { el: '#tipos', fonts: [{ name: 'Gandhi Serif Bold', family: "'Gandhi Serif'", weight: 700, size: 34, use: 'Títulos y nombres' }, { name: 'Gandhi Serif', family: "'Gandhi Serif'", size: 24, use: 'Texto, números y botones' }, { name: 'Gandhi Serif Italic', family: "'Gandhi Serif'", style: 'italic', size: 24, use: 'Pies, fechas y etiquetas' }] }, contrast: { el: '#contraste', pairs: [['--text', '--bg', 'Texto en papel'], ['--rojo', '--bg', 'Rojo en papel'], ['--c-rojo-t', '--c-rojo', 'Texto en rojo'], ['--c-ocre-t', '--c-ocre', 'Texto en ocre'], ['--c-azul-t', '--c-azul', 'Texto en azul'], ['--c-noche-t', '--c-noche', 'Texto en noche']] } })),

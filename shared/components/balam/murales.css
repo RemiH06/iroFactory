@@ -1,0 +1,46 @@
+/* balam · los murales: van de orilla a orilla, con cenefa arriba y su letrero pintado */
+.mural { position: relative; z-index: 1; margin: 0 calc(-1 * var(--orilla) - var(--lado)) 0 calc(-1 * var(--lado)); }
+.muro { position: relative; overflow: hidden; background: #96332a; color: #fbeed6; }
+.muro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mascara { display: inline-block; width: 1em; height: 1em; background: url('../../../assets/img/balam/murales/mascaras.webp') calc(var(--m) * 100% / 6) 0 / 700% 100% no-repeat; }
+
+/* la función */
+.lucha > .dentro { box-sizing: content-box; padding: 0 calc(var(--orilla) + var(--lado)) 0 var(--lado); }
+.lucha .muro { height: max(min(62vw, 88svh, 840px), min(390px, 100vw)); }
+.lucha .f-letrero { position: absolute; left: clamp(14px, 3vw, 46px); top: calc(var(--fr, 30px) + clamp(12px, 2.4vw, 34px)); max-width: min(38%, 480px); pointer-events: none; }
+.f-vez { font-size: clamp(1rem, 1.5vw, 1.35rem); font-style: italic; } #funcion .f-llave { font-size: clamp(1.7rem, 4.8vw, 4.4rem); line-height: .96; margin: 0; }
+.f-duelo { display: flex; align-items: center; gap: .35em; position: absolute; max-width: none; white-space: nowrap; right: calc(var(--orilla) + clamp(14px, 3vw, 46px)); top: calc(var(--fr, 30px) + clamp(12px, 2.4vw, 34px)); font-size: clamp(1rem, 1.7vw, 1.5rem); pointer-events: none; } .f-duelo .mascara { flex: none; font-size: 2.8em; } .f-duelo .mascara:last-child { transform: scaleX(-1); } .f-duelo span { font-style: italic; }
+.f-caidas { position: absolute; left: calc(50% - var(--orilla) / 2); top: calc(var(--fr, 30px) + clamp(8px, 1.4vw, 20px)); translate: -50% 0; display: flex; gap: clamp(6px, 1vw, 14px); list-style: none; }
+.f-caidas button { display: grid; place-items: center; width: clamp(44px, 5vw, 70px); height: clamp(44px, 5vw, 70px); min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.f-caidas .punto { display: block; width: clamp(20px, 2.3vw, 32px); height: clamp(20px, 2.3vw, 32px); border-radius: 52% 48% 50% 50% / 49% 52% 48% 51%; background: #241d1b; box-shadow: 0 0 0 3px #efe5cc; transition: scale .4s cubic-bezier(.34, 1.5, .5, 1); }
+.f-caidas [aria-current="true"] .punto { background: #e2ab58; scale: 1.3; } .f-caidas .mascara { font-size: clamp(40px, 4.8vw, 68px); }
+.f-caidas .rud .mascara { transform: scaleX(-1); }
+.f-cuenta { position: absolute; left: calc(50% - var(--orilla) / 2); top: calc(var(--piso, 60%) - 112 * var(--u, 3px)); translate: -50% 0; display: flex; gap: calc(4 * var(--u, 3px)); pointer-events: none; filter: drop-shadow(0 0 1px #241d1b) drop-shadow(0 calc(.8 * var(--u, 3px)) 0 #241d1b); }
+.f-cuenta i { width: calc(14 * var(--u, 3px)); aspect-ratio: 1; background: #e2ab58; -webkit-mask: url('../../../assets/img/balam/numeros.webp') calc(var(--j, 1) * 100% / 11) 0 / 1200% auto no-repeat; mask: url('../../../assets/img/balam/numeros.webp') calc(var(--j, 1) * 100% / 11) 0 / 1200% auto no-repeat; scale: 0; } .f-cuenta i:nth-child(2) { --j: 5; } .f-cuenta i:nth-child(3) { --j: 8; } .f-cuenta i.va { scale: 1; transition: scale .32s cubic-bezier(.34, 1.8, .5, 1); }
+.f-mando { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 22px; } .f-mando .f-juega { min-width: 132px; font-size: 1.2rem; } .f-dice { flex: 1 1 300px; font-size: 1.15rem; min-height: 1.5em; }
+.f-arma { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 18px; font-size: 1.15rem; } .f-arma h4 { flex: 1 0 100%; }
+@media (max-width: 860px) { .lucha .f-letrero { left: 12px; top: calc(var(--fr, 24px) + 9px); max-width: calc(100% - 172px); } .f-duelo { display: none; } .f-caidas { left: auto; right: 8px; translate: 0 0; } }
+
+/* la entrada */
+.entrada-l .muro { height: clamp(300px, 36vw, 540px); background: #468b9b; cursor: grab; touch-action: pan-y; user-select: none; } .entrada-l .muro.jala { cursor: grabbing; } .entrada-l .muro:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
+.e-nombres { position: absolute; left: 0; right: 0; bottom: 0; height: var(--piso, 50px); list-style: none; pointer-events: none; }
+.e-nombres li { position: absolute; left: 0; top: 50%; margin-top: -.75em; line-height: 1.5; white-space: nowrap; font-size: clamp(.92rem, 1.25vw, 1.15rem); font-style: italic; color: #fbeed6; } .e-nombres b { font-size: 1.2em; font-style: normal; } .corto .e-nombres li { margin-top: -1.35em; font-size: .86rem; line-height: 1.12; text-align: center; } .corto .e-nombres span { display: block; }
+#programa .dentro + .mural { margin-top: 0; } #programa .mural + .dentro { margin-top: 44px; }
+
+/* las gradas */
+.gradas { margin-top: 0; margin-bottom: clamp(36px, 5vw, 64px); } .gradas .muro { height: clamp(300px, 29vw, 430px); background: #2b6172; }
+.g-lado { position: absolute; top: calc(clamp(18px, 2.4vw, 34px) + 12px); left: clamp(14px, 3vw, 40px); font-size: clamp(1rem, 1.5vw, 1.3rem); font-style: italic; pointer-events: none; } .g-lado b { font-size: 2em; line-height: 1; font-style: normal; } .g-lado + .g-lado { left: auto; right: calc(var(--orilla) + clamp(14px, 3vw, 40px)); text-align: right; } .g-lado span { margin-left: .3em; } .g-lado .mascara { font-size: 1.9em; margin: 0 -.05em; vertical-align: -.28em; } .g-lado + .g-lado .mascara { transform: scaleX(-1); }
+.g-quien { position: absolute; left: 0; top: 0; padding: 3px 12px 5px; background: #241d1b; color: #fbeed6; font-size: 1rem; white-space: nowrap; pointer-events: none; }
+.vivo { opacity: 0; transition: opacity .5s; } .pintado .vivo { opacity: 1; }
+.gente li { grid-template-columns: minmax(0, 1fr) 6.4em 7.6em 7em 40px; }
+.g-bando { min-height: 40px; padding: 4px 10px 6px; border: 0; border-radius: 3px 6px 4px 7px / 5px 3px 6px 4px; background: #241d1b; color: #fbeed6; font: 400 1rem 'Gandhi Serif', serif; cursor: pointer; } .g-bando[data-b="tecnico"] { background: #1f6572; }
+body.dark .g-bando { box-shadow: inset 0 0 0 1px rgba(240, 228, 203, .35); } .b-grada { font-style: italic; }
+@media (max-width: 560px) { .gente li { grid-template-columns: minmax(0, 1fr) 7em 40px; } .gente .g-bando { grid-column: 2; grid-row: 2; } }
+@media (max-width: 700px) { .g-lado span { display: none; } }
+
+#noche .grande { font-size: clamp(2.2rem, 4.6vw, 4rem); line-height: 1; letter-spacing: -.015em; margin: 0 0 14px; }
+#noche .lucha + .dentro { margin-top: clamp(56px, 7vw, 110px); } #noche .lucha + .dentro .tope { display: block; }
+@media (max-width: 860px) and (max-height: 480px) { .lucha .f-letrero { top: calc(var(--fr, 24px) + 8px); max-width: 45%; } #funcion .f-llave { font-size: 1.5rem; } }
+
+/* sin JavaScript no hay quien pinte: queda el campo con sus nombres */
+@media (scripting: none) { .gradas, .f-mando, .f-arma, .f-caidas { display: none; } .mural .muro { height: auto; padding: clamp(24px, 4vw, 48px) clamp(18px, 4vw, 60px); } .lucha .f-letrero { position: static; } .e-nombres { position: static; height: auto; display: flex; flex-wrap: wrap; gap: 8px 34px; } .e-nombres li { position: static; margin: 0; } }

@@ -10,7 +10,7 @@ const VOZ = ['', 'tambor', 'sonaja', 'caracol'], LETRA = { '.': 0, t: 1, s: 2, c
 const RITMOS = [['t.s.t.s.t.sst', 't...s...t...s...t.c.'], ['t..t.s..t..s.', 's.s.t.s.s.s.t.s.s.sc'], ['t.tts.t.tts.s', 'c.........t.t.......'], ['s.s.s.s.s.s.s', 't..t..t.t..t..t.t..t']];
 const lee0 = r => r.map(s => [...s].map(c => LETRA[c]));
 
-function voces(ctx, sal) {
+export function voces(ctx, sal) {
   const ruido = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const gan = (t, v, dur, a = .003) => { const g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur); g.connect(sal); return g; }, soplo = (t, dur, f, q, tipo, v, a) => { const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(); s.buffer = ruido; b.type = tipo; b.frequency.value = f; b.Q.value = q; s.connect(b).connect(gan(t, v, dur, a)); s.start(t, Math.random() * .5); s.stop(t + dur); };
   return {

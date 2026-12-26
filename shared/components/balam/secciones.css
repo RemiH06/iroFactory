@@ -5,7 +5,6 @@
 .libro::before { content: ''; position: absolute; inset: 0; z-index: -2; background: url('../../../assets/img/balam/papel.webp'), var(--bg); background-blend-mode: multiply; transition: background-color .6s; -webkit-mask: url('../../../assets/img/balam/orilla.webp') 0 0 / 1100px 50px repeat-x, linear-gradient(#111, #111) 0 49px / 100% 100% no-repeat; mask: url('../../../assets/img/balam/orilla.webp') 0 0 / 1100px 50px repeat-x, linear-gradient(#111, #111) 0 49px / 100% 100% no-repeat; }
 .hoja { --lado: clamp(18px, 4vw, 60px); position: relative; padding: clamp(84px, 10vw, 150px) calc(var(--orilla) + var(--lado)) clamp(90px, 10vw, 150px) var(--lado); --borde: var(--guia); --hueco: var(--hundido); }
 .dentro { position: relative; z-index: 1; max-width: clamp(1200px, 73vw, 1500px); margin: 0 auto; }
-#programa .dentro + .procesion + .dentro { margin-top: 40px; }
 
 /* el campo pintado, con orilla de pincel arriba y abajo */
 .hoja[data-campo] { background: none; color: var(--t); --text: var(--t); --campo-texto: var(--t); --reserva: var(--fig-papel); --hueco: color-mix(in srgb, var(--t) 11%, transparent); --borde: color-mix(in srgb, var(--t) 38%, transparent); --accent: var(--t); }
@@ -155,9 +154,6 @@ body.dark .ruta::after { background: var(--fig-papel); opacity: .8; }
 .suma { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 34px; margin-top: 34px; padding-top: 24px; font-size: 1.25rem; border-top: 3px solid currentColor; } .suma b { font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1; } .suma .m-total { color: var(--rojo); }
 
 /* ── el programa ── */
-.procesion { position: relative; z-index: 1; overflow: hidden; margin: 0 calc(-1 * var(--orilla) - var(--lado)) 0 calc(-1 * var(--lado)); padding: 18px 0 46px; }
-.procesion::after { content: ''; position: absolute; left: 0; right: 0; bottom: 22px; height: 26px; background: var(--banda); -webkit-mask: url('../../../assets/img/balam/marco.webp') 0 0 / 1500px 100%; mask: url('../../../assets/img/balam/marco.webp') 0 0 / 1500px 100%; }
-.fila-p { display: flex; gap: clamp(10px, 3vw, 50px); width: max-content; will-change: transform; } .fila-p > div { height: clamp(230px, 32vw, 460px); aspect-ratio: 1070 / 820; transform-origin: 50% 100%; } .fila-p canvas { height: 100%; width: 100%; object-fit: contain; object-position: 50% 100%; }
 .doc-program { --dp-hora: var(--rojo); --dp-linea: var(--guia); --dp-bloque: #a32c1e; --dp-bloque-texto: #fbeed6; }
 .dp-carril:nth-child(3) { --dp-bloque: var(--azul); --dp-bloque-texto: var(--campo-texto); }
 .dp-carril b { border-radius: 2px 5px 3px 6px; } .dp-foro h4 { font-size: 1.5rem; margin-bottom: 6px; } .dp-dura { display: grid; justify-items: center; gap: 5px; font-size: 7.5px; } .dp-dura small { font-size: .95rem; } .dp-fin { font-size: 1.15rem; font-weight: 700; } .dp-nuevo label span { font-style: italic; }
