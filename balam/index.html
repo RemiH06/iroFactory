@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<!--
+balam_theme · iroFactory · https://github.com/RemiH06/iroFactory
+Copyright (c) 2026 RemLam (@RemiH06) · MIT License (ver LICENSE en el repo).
+Este tema solo compone: los componentes viven en shared/ y conservan su propia licencia.
+El trazo de las figuras, los signos y los números está calcado de las fotos del Códice de
+Dresde (SLUB Dresden, dominio público); el color, la máscara, el penacho y la selva son nuestros.
+-->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>balam_theme · fiestas y eventos</title>
+<link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+<meta name="description" content="balam: tema de documentación para fiestas y eventos. Un almanaque maya que cuenta los días que faltan y organiza anuncio, invitados, boletos, mesa, programa y cuentas.">
+<link rel="stylesheet" href="../shared/core/core.css">
+<link rel="stylesheet" href="../shared/components/format-board/format-board.css">
+<link rel="stylesheet" href="../shared/components/doc-ticket/doc-ticket.css">
+<link rel="stylesheet" href="../shared/components/doc-program/doc-program.css">
+<link rel="stylesheet" href="../shared/components/doc-prose/doc-prose.css">
+<link rel="stylesheet" href="../shared/components/doc-specimen/doc-specimen.css">
+<link rel="stylesheet" href="../shared/components/balam/glifos.css">
+<link rel="stylesheet" href="balam.css">
+<link rel="stylesheet" href="../shared/components/balam/serpiente.css">
+<link rel="stylesheet" href="../shared/components/balam/claro.css">
+<link rel="stylesheet" href="../shared/components/balam/secciones.css">
+<link rel="preload" as="image" href="../assets/img/balam/signos.webp" crossorigin>
+<link rel="preload" as="image" href="../assets/img/balam/numeros.webp" crossorigin>
+<script type="importmap">{ "imports": { "three": "../shared/vendor/three/three.module.min.js" } }</script>
+<noscript><style>body { --orilla: 0px !important; --barra: 0px !important; padding: 0 !important; } .serpiente { position: static !important; width: auto !important; height: auto !important; } .serpiente :is(canvas, button, .s-num) { display: none !important; } .serpiente ol { display: flex !important; flex-wrap: wrap; gap: 4px 24px; padding: 14px 24px; } .serpiente li, .s-nom { position: static !important; height: auto !important; min-height: 0 !important; translate: none !important; opacity: 1 !important; padding: 0 !important; }</style></noscript>
+<link rel="modulepreload" href="../shared/core/core.js">
+<link rel="modulepreload" href="../shared/components/balam/almanaque.js">
+</head>
+<body>
+<nav class="serpiente" aria-label="Secciones">
+  <canvas aria-hidden="true"></canvas>
+  <ol>
+    <li><a href="#portada"><span class="s-num"></span><span class="s-nom">Portada</span></a></li>
+    <li><a href="#dia"><span class="s-num"></span><span class="s-nom">El día</span></a></li>
+    <li><a href="#anuncio"><span class="s-num"></span><span class="s-nom">El anuncio</span></a></li>
+    <li><a href="#invitados"><span class="s-num"></span><span class="s-nom">Los invitados</span></a></li>
+    <li><a href="#mesa"><span class="s-num"></span><span class="s-nom">La mesa</span></a></li>
+    <li><a href="#programa"><span class="s-num"></span><span class="s-nom">El programa</span></a></li>
+    <li><a href="#noche"><span class="s-num"></span><span class="s-nom">La noche</span></a></li>
+    <li><a href="#cuentas"><span class="s-num"></span><span class="s-nom">Las cuentas</span></a></li>
+    <li><a href="#tinta"><span class="s-num"></span><span class="s-nom">La tinta</span></a></li>
+  </ol>
+  <button type="button" class="s-abre" aria-haspopup="dialog" aria-expanded="false" title="Abrir el claro"><span class="s-mata"><canvas class="s-jaguar" aria-hidden="true"></canvas></span><span class="s-aqui">Portada</span><span class="sr-only">, abrir el claro para ir a otra sección</span></button>
+  <span class="s-cabeza" aria-hidden="true"></span>
+  <button type="button" class="modo" data-theme-toggle></button>
+</nav>
+<main>
+<section class="claro" id="portada">
+  <div class="selva"><img src="../assets/img/balam/jaguar.webp" width="928" height="1337" fetchpriority="high" alt="Jaguar sentado de perfil, con una flor que le nace de la cabeza, calcado de la lámina 8 del Códice de Dresde"><h1>balam</h1></div>
+  <section class="lamina hoja-izq">
+    <span class="glifo g-nombre" role="img" aria-label="Glifos que nombran al jaguar en la lámina 8 del Códice de Dresde"></span>
+    <p class="lema">Almanaque de fiestas: qué día es, cuánto falta y quién preside.</p>
+    <div class="reg hoy campo azul">
+      <h2>Hoy</h2>
+      <div class="hoy-fila"><span id="hoy-dia"></span><p id="hoy-texto"></p></div>
+    </div>
+    <i class="pie" aria-hidden="true"></i>
+  </section>
+  <section class="lamina hoja-der" data-espejo>
+    <div class="lista"><h2>Fiestas</h2><ol id="fiestas"></ol><noscript>El almanaque cuenta los días con JavaScript. Actívalo para ver las fiestas.</noscript></div>
+    <i class="pie" aria-hidden="true"></i>
+  </section>
+  <section class="lamina tira">
+    <div class="rotulo"><h2 id="ev-nombre">Fiesta</h2><p id="ev-fecha"></p></div>
+    <div id="cuenta" class="cuenta" aria-live="polite"></div>
+  </section>
+</section>
+<div class="libro">
+<section class="hoja" id="dia">
+  <img class="mata nace m-izq" src="../assets/img/balam/mata-pie.webp" width="1000" height="800" alt="" loading="lazy" decoding="async"><img class="mata nace m-der" src="../assets/img/balam/mata-guano.webp" width="1000" height="760" alt="" loading="lazy" decoding="async">
+  <div class="dentro">
+    <header class="tope"><div class="dist" aria-hidden="true"></div><div><h2>El día</h2><p class="cuando"></p><p class="entrada">Un día maya tiene número y signo. Los trece números y los veinte signos corren juntos, y la misma pareja vuelve cada 260 días. Las huellas van de hoy a la fiesta.</p></div></header>
+    <div class="tabla-dias campo azul">
+      <div class="tz"></div>
+      <form class="busca-dia">
+        <p class="tz-dice" aria-live="polite"></p>
+        <fieldset class="par"><legend>¿Cuándo cae?</legend><select name="num" aria-label="Número"></select><select name="signo" aria-label="Signo"></select></fieldset>
+        <div class="filtros">
+          <h3>Busca una buena fecha</h3>
+          <label>Cae en <select name="semana"><option value="6">sábado</option><option value="5">viernes</option><option value="0">domingo</option><option value="4">jueves</option><option value="">cualquier día</option></select></label>
+          <label>Rumbo <select name="rumbo"><option value="">cualquiera</option><option value="rojo">oriente, rojo</option><option value="blanco">norte, blanco</option><option value="negro">poniente, negro</option><option value="amarillo">sur, amarillo</option></select></label>
+          <label class="palomea"><input type="checkbox" name="aviso" checked> Con 45 días para avisar</label>
+          <label class="palomea"><input type="checkbox" name="puente" checked> Fuera de puentes y descansos</label>
+          <label class="palomea"><input type="checkbox" name="wayeb" checked> Fuera de los cinco días sin nombre</label>
+        </div>
+      </form>
+    </div>
+    <div class="tres">
+      <div class="reg"><h3>Fechas que cumplen</h3><ol class="candidatos" aria-live="polite"></ol></div>
+      <form class="reg alta" id="alta">
+        <h3>Anota la tuya</h3>
+        <label>Nombre <input name="nombre" maxlength="42" required autocomplete="off"></label>
+        <label>Fecha <input name="fecha" type="date" required></label>
+        <button type="submit" class="boton">Pintar en el almanaque</button>
+        <p class="alta-dice" role="status"></p>
+      </form>
+      <div class="reg">
+        <h3>Cómo se lee</h3>
+        <ul class="clave" id="clave"></ul>
+        <p><b class="roja">En rojo</b>, el número del día, de 1 a 13. <b>En tinta</b>, los que faltan: abajo días, arriba veintenas y, si hay tercer piso, años de 360.</p>
+        <h3>Quién preside</h3>
+        <p id="preside"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hoja" id="anuncio" data-campo="rojo" data-antes="45">
+  <img class="mata nace m-izq" src="../assets/img/balam/mata-flor.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="mata cuelga-m m-der" src="../assets/img/balam/mata-cuelga.webp" width="1000" height="720" alt="" loading="lazy" decoding="async">
+  <div class="dentro">
+    <figure class="fig cuelga" data-figura="guacamaya" role="img" aria-label="Guacamaya con cuerpo de persona que lleva antorchas, bajo una banda de cielo. Lámina 40 del Códice de Dresde"></figure>
+    <header class="tope"><div class="dist" aria-hidden="true"></div><div><h2>El anuncio</h2><p class="cuando"></p><p class="entrada">Dos veintenas y cinco días bastan para que la gente aparte la fecha. Escribe el título: la misma lámina se acomoda en cuatro formatos y se descarga a su tamaño real.</p></div></header>
+    <div class="tablero"></div>
+    <div class="salidas"></div>
+  </div>
+</section>
+
+<section class="hoja" id="invitados" data-antes="30">
+  <div class="dentro">
+    <figure class="fig cuelga" data-figura="perro" data-recorte role="img" aria-label="Un perro cae de cabeza desde una banda de cielo, con antorchas en las patas. Lámina 40 del Códice de Dresde"></figure>
+    <header class="tope"><div class="dist" aria-hidden="true"></div><div><h2>Los invitados</h2><p class="cuando"></p><p class="entrada">Cada persona que confirma deja una huella en el camino y recibe un boleto con folio.</p></div></header>
+    <div class="aforo">
+      <p class="c-si"></p><p class="c-quiza"></p>
+      <label>Caben <input type="number" name="aforo" min="1" max="5000" value="60" inputmode="numeric"></label>
+      <p class="aforo-dice" role="status"></p>
+    </div>
+    <div class="dos">
+      <div>
+        <ul class="gente" aria-label="Lista de invitados"></ul>
+        <form class="invita"><label><span>Nombre</span><input name="nombre" maxlength="40" required autocomplete="off"></label><button type="submit" class="boton">Invitar</button><button type="button" class="boton chico" data-copia>Copiar lista</button><span class="lista-dice" role="status"></span></form>
+      </div>
+      <div class="puerta"><h3>El boleto</h3><div class="boleto"></div><p class="nota">El último carácter del folio es un verificador: si alguien lo dicta mal, la puerta lo nota. Cada folio entra una vez.</p></div>
+    </div>
+  </div>
+  <div class="ruta"><div class="camino" aria-hidden="true"></div><figure class="fig anda" data-figura="caminante" role="img" aria-label="Chaak camina con su bastón y un bulto a la espalda sobre un camino. Lámina 65 del Códice de Dresde"></figure></div>
+</section>
+
+<section class="hoja" id="mesa" data-campo="ocre" data-antes="7">
+  <img class="mata cuelga-m m-der voltea" src="../assets/img/balam/mata-cuelga.webp" width="1000" height="720" alt="" loading="lazy" decoding="async">
+  <div class="dentro">
+    <header class="tope"><div class="dist" aria-hidden="true"></div><div><h2>La mesa</h2><p class="cuando"></p><p class="entrada">El guajolote, el pescado y los tamales están dibujados como ofrendas en el códice. Ajusta cuánto toca por persona y la mesa hace la cuenta.</p></div></header>
+    <figure class="promesa"><span class="glifo g-comida" aria-hidden="true"></span><figcaption>«Comida en abundancia», según el texto que va sobre el jaguar en la lámina 8.</figcaption></figure>
+    <div class="cuantos">
+      <span class="m-gente" aria-hidden="true"></span>
+      <label>Personas <input type="number" name="gente" min="0" max="5000" inputmode="numeric"></label>
+      <label class="sobra">De sobra <input type="range" name="sobra" min="0" max="30" step="5" value="10"><output class="sobra-dice"></output></label>
+      <p><span class="gente-dice" role="status"></span> <button type="button" class="liga" data-lista hidden>Usar la lista de invitados</button></p>
+    </div>
+    <ul class="ofrendas"></ul>
+    <div class="suma"><p>Todo cuesta <b class="m-total"></b></p><p>Por persona, <b class="m-cada"></b></p><button type="button" class="boton" data-copia>Copiar lista de compras</button><span class="mesa-dice" role="status"></span></div>
+    <p class="nota">Las cantidades y los precios son de ejemplo, en pesos mexicanos. Cámbialos por los tuyos: se guardan en este navegador.</p>
+  </div>
+</section>
+
+<section class="hoja" id="programa" data-antes="3">
+  <div class="dentro">
+    <header class="tope"><div class="dist" aria-hidden="true"></div><div><h2>El programa</h2><p class="cuando"></p><p class="entrada">Escribe cuánto dura cada acto, en tinta. La hora en que llega el siguiente sale en rojo, como en los almanaques del códice.</p></div></header>
+  </div>
+  <div class="procesion" role="img" aria-label="Tres cargadores con máscara y bastón caminan con una figura a la espalda, en las ceremonias de año nuevo. Láminas 25, 26 y 27 del Códice de Dresde"><div class="fila-p">
+    <div data-figura="carga25" data-tarda="2300"></div><div data-figura="carga26" data-tarda="2700"></div><div data-figura="carga27" data-tarda="3100"></div>
+  </div></div>
+  <div class="dentro"><div class="acto"></div></div>
+</section>
+
+<section class="hoja" id="noche" data-campo="noche" data-antes="0">
+  <img class="mata nace m-izq voltea" src="../assets/img/balam/mata-pie.webp" width="1000" height="800" alt="" loading="lazy" decoding="async">
+  <div class="dentro">
+    <figure class="fig cuelga" data-figura="eclipse" role="img" aria-label="Una mitad negra, una ocre y una franja roja cuelgan de una banda de cielo, con el signo del sol al centro. Lámina 54 del Códice de Dresde"></figure>
+    <header class="tope"><div class="dist" aria-hidden="true"></div><div><h2>La noche</h2><p class="cuando"></p><p class="entrada">El calendario también se toca. Cada golpe es un día: la rueda de 13 y la de 20 corren al mismo pulso y solo vuelven a empezar juntas cada 260.</p></div></header>
+    <div class="mando">
+      <button type="button" class="boton tocar" aria-pressed="false">Tocar</button><button type="button" class="boton chico" data-hoy>Volver a hoy</button><button type="button" class="boton chico" data-otro>Otro ritmo</button><button type="button" class="boton chico" data-calla>Vaciar</button>
+      <label>Pulso <input type="range" name="pulso" min="50" max="180" step="5" value="105"><output class="pulso-dice">105</output></label>
+    </div>
+    <div class="ahora"><div class="toca-dia" aria-hidden="true"></div><p class="toca-dice"></p></div>
+    <h3>La de 13, en rojo</h3>
+    <ol class="rueda r13"></ol>
+    <h3>La de 20, en tinta</h3>
+    <ol class="rueda r20"></ol>
+    <ul class="voces"><li><i class="voz v-tambor"></i> tambor</li><li><i class="voz v-sonaja"></i> sonaja</li><li><i class="voz v-caracol"></i> trompeta de caracol</li></ul>
+    <p class="nota">Toca un día para cambiar lo que suena en él.</p>
+  </div>
+</section>
+
+<section class="hoja" id="cuentas" data-campo="azul" data-antes="-1">
+  <div class="dentro">
+    <figure class="fig cuelga" data-figura="vibora" role="img" aria-label="Víbora enroscada, con puntos y medias lunas en el lomo y las fauces abiertas. Lámina 36 del Códice de Dresde"></figure>
+    <header class="tope"><div class="dist" aria-hidden="true"></div><div><h2>Las cuentas</h2><p class="cuando"></p><p class="entrada">Al otro día se reparte lo que costó. Anota quién puso qué y sale el menor número de pagos para quedar a mano.</p></div></header>
+    <div class="dos parejo">
+      <div>
+        <h3>Quién puso</h3>
+        <ul class="gastos"></ul>
+        <form class="gasto">
+          <label>Qué fue <input name="que" maxlength="40" autocomplete="off"></label>
+          <label>Cuánto <span class="monto">$ <input name="monto" type="number" min="0" max="999999" step="0.01" inputmode="decimal"></span></label>
+          <label>Quién puso <select name="quien"></select></label>
+          <fieldset><legend>Entre quiénes</legend><div class="entre"></div></fieldset>
+          <button type="submit" class="boton">Anotar gasto</button><p class="gasto-dice" role="status"></p>
+        </form>
+      </div>
+      <div>
+        <h3>Cómo quedan a mano</h3>
+        <p class="p-cuantos"></p>
+        <ol class="pagos" aria-live="polite"></ol>
+        <p class="p-total"></p>
+        <p><button type="button" class="boton chico" data-copia>Copiar para mandarlo</button> <span class="cuentas-dice" role="status"></span></p>
+        <h3>Quiénes entran</h3>
+        <ul class="gente-c"></ul>
+        <form class="suma-gente"><label><span class="sr-only">Nombre</span><input name="nombre" maxlength="24" required autocomplete="off" placeholder="Nombre"></label><button type="submit" class="boton chico">Sumar</button></form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hoja" id="tinta">
+  <div class="dentro">
+    <figure class="fig cuelga" data-figura="pozo" role="img" aria-label="Un ser de nenúfar se asoma a un pozo de agua azul con el número 19 pintado adentro. Lámina 35 del Códice de Dresde"></figure>
+    <header class="tope"><div class="dist" aria-hidden="true"></div><div><h2>La tinta</h2><p class="entrada">El sistema del tema y cómo documentar con él un evento, de una kermés a un congreso.</p></div></header>
+    <figure class="proun"><div role="img" aria-label="Proun de balam: el jaguar del códice sentado frente a una zinnia enorme, con penacho de hojas, una raíz enroscada como serpiente y una mariposa negra"><img src="../assets/img/balam/proun_light.webp" width="2400" height="1350" loading="lazy" decoding="async" alt=""><img src="../assets/img/balam/proun_dark.webp" width="2400" height="1350" loading="lazy" decoding="async" alt=""></div><figcaption>El jaguar de la lámina 8 y su nombre, con fotos de RemLam: una zinnia, hojas de filodendro, una raíz enroscada y una mariposa negra.</figcaption></figure>
+    <div class="doc-layout"><article class="doc">
+      <h3 id="estructura">Estructura</h3>
+      <p>Cada página se escribe hacia atrás desde la fecha. Una sección es un momento antes del evento, y su distancia va en el atributo <code>data-antes</code>: el tema calcula el día, lo escribe en puntos y barras y avisa si ya se pasó.<sup><a href="#n1" id="ref1">1</a></sup></p>
+      <pre><code>&lt;section class="hoja" id="anuncio" data-campo="rojo" data-antes="45"&gt;</code></pre>
+      <dl>
+        <dt>data-antes</dt><dd>Días antes de la fiesta. Cero es la noche misma y un número negativo, después.</dd>
+        <dt>data-campo</dt><dd>El pigmento de la lámina: rojo, azul, ocre o noche. Sin él, papel.</dd>
+        <dt>data-figura</dt><dd>La figura calcada que se pinta al llegar a ella.</dd>
+      </dl>
+      <h3 id="plantillas">Plantillas</h3>
+      <table><thead><tr><th>Plantilla</th><th>Para qué</th><th>Qué entrega</th></tr></thead><tbody>
+        <tr><td><code>format-board</code></td><td>Una pieza en varios formatos</td><td>PNG y especificaciones</td></tr>
+        <tr><td><code>doc-ticket</code></td><td>Boletos y puerta</td><td>Folio con verificador</td></tr>
+        <tr><td><code>doc-program</code></td><td>Actos por foro</td><td>Calendario ICS y Markdown</td></tr>
+      </tbody></table>
+      <h3 id="escritura">Escritura</h3>
+      <p>Di qué, cuándo y quién, en ese orden. Los números importantes van dos veces, en maya y en arábigos, para que nadie tenga que saber leer puntos y barras.</p>
+      <ul><li>La fecha, con día de la semana.</li><li>La hora, en formato de 24.</li><li>El responsable de cada acto, con nombre.</li></ul>
+      <blockquote><p>Rojo, el día al que se llega. Tinta, los días que faltan.</p><footer>Cómo están escritos los almanaques del códice</footer></blockquote>
+      <p>Con <kbd>Tab</kbd> se recorre todo, y <kbd>Esc</kbd> cierra el claro.</p>
+      <h3 id="preguntas">Preguntas</h3>
+      <details><summary>¿De dónde salen los colores?</summary><p>Son nuestros: azul maya, ocre y rojo. El trazo sí es calco del códice, y cada figura dice su lámina.</p></details>
+      <details><summary>¿Qué guarda la página?</summary><p>Tus fiestas, la lista, las cuentas y el ritmo quedan en este navegador. Nada se manda a ningún lado.</p></details>
+      <details><summary>¿Y si la fiesta ya está muy cerca?</summary><p>La sección lo dice en rojo, con los días de retraso, y todo lo demás sigue funcionando.</p></details>
+      <div class="doc-spec"><div class="doc-spec-card"><h3 id="letra">Letra</h3><div id="tipos"></div></div><div class="doc-spec-card"><h3 id="contraste-t">Contraste</h3><ul class="spec-contrast" id="contraste"></ul></div></div>
+      <div class="doc-notes"><ol><li id="n1">La correlación usada es la 584283, que pone el inicio de la cuenta larga en el 11 de agosto de 3114 a. C. <a href="#ref1" aria-label="Volver al texto">↩</a></li></ol></div>
+    </article><nav class="doc-toc" aria-label="En esta página"></nav></div>
+  </div>
+</section>
+</div>
+</main>
+<footer class="fuentes">
+  <img class="mata" src="../assets/img/balam/mata-pie.webp" width="1000" height="800" alt="" loading="lazy" decoding="async"><img class="mata" src="../assets/img/balam/mata-flor.webp" width="900" height="900" alt="" loading="lazy" decoding="async"><img class="mata" src="../assets/img/balam/mata-guano.webp" width="1000" height="760" alt="" loading="lazy" decoding="async"><img class="mata voltea" src="../assets/img/balam/mata-pie.webp" width="1000" height="800" alt="" loading="lazy" decoding="async">
+  <p>Los signos, los números, las bandas, el papel y todas las figuras están calcados del <a href="https://digital.slub-dresden.de/id280742827">Códice de Dresde</a>, láminas 8, 13, 15, 20, 24 a 27, 34 a 36, 40, 45, 54 y 65 (SLUB Dresden, dominio público). El color, la máscara, el penacho y la selva son nuestros. Lectura del jaguar y de los signos: <a href="http://mayacodices.org/frameDetail.asp?almNum=310&amp;frameNum=14">Vail y Hernández, Maya Codices Database</a>, que da con duda su nombre (chak bolay o balam). Rumbos y colores: Diego de Landa, <i>Relación de las cosas de Yucatán</i>. Días de descanso: Ley Federal del Trabajo, artículo 74. Letra: Gandhi Serif. Las fiestas, las personas y los precios son inventados.</p>
+</footer>
+<script type="module">
+import { initTheme, onTheme, theme, cssVar, hexRgb, reduceMotion } from '../shared/core/core.js';
+import { mount as almanaque } from '../shared/components/balam/almanaque.js';
+import { aFecha, deFecha, maya } from '../shared/components/balam/calendario.js';
+import { signoDe, cantidad } from '../shared/components/balam/glifos.js';
+import { pon, alCambiar, enDias, largo, dias, lee, guarda, fiesta } from '../shared/components/balam/fiesta.js';
+import { figuras } from '../shared/components/balam/figura.js';
+import { mount as serpiente } from '../shared/components/balam/serpiente.js';
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], angosto = matchMedia('(max-width: 999px)'), base = '../assets/img/balam/';
+const uno = n => hexRgb(cssVar(n)).map(v => v / 255), par = n => [uno(`--${n}-dia`), uno(`--${n}-noche`)];
+
+// de día el botón trae Ak'bal, la noche; de noche, Ajaw, el signo del sol
+const modo = (alt, b) => { b.innerHTML = signoDe(alt ? 20 : 3); b.title = alt ? 'Modo claro' : 'Modo oscuro'; b.setAttribute('aria-label', `Cambiar a modo ${alt ? 'claro' : 'oscuro'}`); };
+initTheme({ render: modo }); $$('.modo').forEach(b => modo(theme.alt, b));
+
+// cada sección lleva su distancia a la fiesta; si ya se pasó, lo dice
+const nums = $$('.serpiente .s-num'), hojas = $$('.hoja');
+alCambiar(e => {
+  const pie = n => (n > 0 ? cantidad(n) : `<span class="${n ? 'roja' : ''}">${cantidad(-n)}</span>`);
+  hojas.forEach((h, i) => {
+    const s = h.querySelector('.dist'), c = h.querySelector('.cuando'), num = nums[i + 1];
+    if (h.id === 'dia') { s.innerHTML = cantidad(e.faltan); num.innerHTML = cantidad(e.faltan); c.innerHTML = e.faltan ? `Hoy ${e.faltan === 1 ? 'falta' : 'faltan'} <b>${dias(e.faltan)}</b> para ${e.nombre.replace(/[&<]/g, '')}.` : 'Es hoy.'; return; }
+    if (h.id === 'tinta') { s.innerHTML = num.innerHTML = signoDe(e.m.signo); return; }
+    const a = +h.dataset.antes, f = enDias(a), q = e.faltan - a, m = maya(f); s.innerHTML = num.innerHTML = pie(a);
+    c.innerHTML = `<b>${a > 0 ? `${dias(a)} antes` : a ? 'Un día después' : 'La noche misma'}</b>, ${largo(f)}, ${m.num} ${m.nombre}.${q < 0 && a > 0 ? ` <b class="roja">Debió salir hace ${dias(-q)}.</b>` : q === 0 ? ' <b class="roja">Es hoy.</b>' : ''}`;
+  });
+  nums[0].innerHTML = signoDe(e.m.signo);
+});
+
+let monte = null, S = null, tocada = false;
+almanaque({
+  ejemplos: [
+    { id: 'fin', nombre: 'Cena de fin de año', cada: [12, 31] },
+    { id: 'ix', nombre: 'Noche de Ix', principal: true, busca: (f, m) => m.signo === 14 && aFecha(f).getDay() === 6 },
+    { id: 'taller', nombre: 'Aniversario del taller', cada: [5, 9] },
+    { id: 'abuela', nombre: 'Cumpleaños de la abuela', cada: [4, 2] },
+    { id: 'kermes', nombre: 'Kermés de la escuela', cada: [6, 19] },
+  ],
+  alCambiar: e => {
+    document.body.dataset.rumbo = e.m.rumbo.id; pon(e); S?.viste();
+    // en el teléfono la lista queda abajo del jaguar: se sube a verlo cambiar de máscara
+    if (scrollY < innerHeight * 1.6 && angosto.matches && tocada) { $('.claro').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' }); setTimeout(() => monte?.fiesta(), 450); } else monte?.fiesta();
+  },
+});
+addEventListener('pointerdown', () => { tocada = true; }, { capture: true, passive: true });
+addEventListener('keydown', () => { tocada = false; }, { capture: true, passive: true });
+
+// el trazo es calco; los cuatro pigmentos salen de los tokens
+const pigmentos = () => Object.fromEntries(['papel', 'tinta', 'azul', 'rojo', 'ocre'].map(k => [k, uno(`--fig-${k}`)]));
+let pig = pigmentos(); const F = figuras({ base, colores: el => (el?.closest?.('.hoja:not([data-campo])') && !el.closest('[data-recorte]') && !theme.dark ? { ...pig, directo: true } : pig) }); F.monta();
+// el jaguar de la portada, plano: el gorro y la cara salen del color de la sección que se lee
+const deNav = n => hexRgb(getComputedStyle($('.serpiente')).getPropertyValue(n).trim()).map(v => v / 255), piel = (gorro, cara) => { const n = theme.dark ? 1 : 0; return { papel: par('cuero')[n], tinta: par('linea')[n], azul: gorro, rojo: cara, ocre: uno('--cordon') }; };
+S = serpiente({ nav: $('.serpiente'), F, colores: () => pig, mascara: () => piel(deNav('--m-gorro'), deNav('--m-cara')), alAbrir: i => abreClaro(i) });
+// el claro se trae cuando la página ya respondió, o al primer toque
+let C = null; const FIG = { portada: 'jaguar', dia: 'bestia', anuncio: 'guacamaya', invitados: 'perro', mesa: 'guajolote', programa: 'carga26', noche: 'eclipse', cuentas: 'vibora', tinta: 'pozo' };
+const claro = () => (C ??= import('../shared/components/balam/claro.js').then(m => m.mount({
+  base, F, colores: () => pig, piel: () => piel(uno('--mascara'), uno('--mascara-cara')),
+  secciones: $$('.serpiente ol a').map(a => { const s = $(a.getAttribute('href')); return { id: s.id, nombre: a.querySelector('.s-nom').textContent, campo: s.dataset.campo, figura: FIG[s.id], brota: s.id === 'noche' ? 'arriba' : 'abajo', num: () => a.querySelector('.s-num').innerHTML }; }),
+  // al cerrar, el foco va al título de la sección elegida; sin elegir, el navegador lo devuelve al jaguar
+  alAbrir: (v, ir) => { $('.s-abre').setAttribute('aria-expanded', String(v)); if (v || ir == null) return; const t = $($$('.serpiente ol a')[ir].getAttribute('href')).querySelector('h1, h2'); t.tabIndex = -1; t.focus({ preventScroll: true }); },
+  alIr: id => { history.pushState(null, '', '#' + id); scrollTo({ top: id === 'portada' ? 0 : $('#' + id).getBoundingClientRect().top + scrollY, behavior: 'instant' }); },
+})));
+const abreClaro = i => claro().then(c => c.abre(i));
+const tz = () => { const n = theme.dark; return { tinta: cssVar('--campo-texto'), tintaSigno: cssVar('--tinta'), reserva: n ? cssVar('--reserva') : '', roja: n ? '#ffb79c' : '#5e1209', texto: cssVar('--campo-texto') }; };
+
+// si se abre en una #ancla, se queda ahí mientras crecen las secciones de arriba, salvo que alguien ya se mueva
+const ancla = location.hash.length > 1 && document.getElementById(location.hash.slice(1)), fija = new ResizeObserver(() => ancla.scrollIntoView({ behavior: 'instant' }));
+if (ancla) { fija.observe(document.body); ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, () => fija.disconnect(), { once: true, passive: true })); }
+
+// el almanaque ya funciona; la selva y las herramientas llegan después
+const trae = n => import(`../shared/components/balam/${n}.js`);
+const listas = [
+  trae('dia').then(m => { const D = m.mount({ raiz: $('#dia'), base, colores: tz, alAnotar: f => { const a = $('#alta').elements; a.fecha.value = f; a.nombre.focus(); $('.alta-dice').textContent = 'Fecha lista: falta el nombre.'; } }); onTheme(D.tema); }),
+  trae('anuncio').then(m => m.mount({ el: $('.tablero'), salidas: $('.salidas'), base, copia: F.copia, tonos: { papel: [.937, .898, .80], tinta: [.141, .114, .106], azul: [.345, .69, .722], rojo: [.64, .173, .118], ocre: [.89, .604, .271] } })),
+  trae('invitados').then(m => {
+    m.mount({ raiz: $('#invitados'), camino: $('.camino'), ejemplo: [['Abril', 'si', 1], ['Bruno', 'si', 0], ['Citlali', 'si', 2], ['Darío', 'quiza', 1], ['Emi', 'si', 1], ['Fer', 'no', 0], ['Gala', 'si', 3], ['Hugo', 'quiza', 0]].map(([name, va, mas]) => ({ name, va, mas })) });
+    return trae('mesa').then(q => q.mount({ raiz: $('#mesa'), cosas: [
+      { id: 'tamales', nombre: 'Tamales', cel: 3, por: 2.5, paso: .5, unidad: 'piezas', una: 'pieza', cuesta: 22, entero: true },
+      { id: 'guajolote', nombre: 'Guajolote', cel: 4, por: 180, paso: 10, chica: 'g', entre: 1000, unidad: 'kg', una: 'kilo', cuesta: 190 },
+      { id: 'pescado', nombre: 'Pescado', cel: 6, por: 90, paso: 10, chica: 'g', entre: 1000, unidad: 'kg', una: 'kilo', cuesta: 185 },
+      { id: 'maiz', nombre: 'Tortillas', cel: 2, por: 120, paso: 10, chica: 'g', entre: 1000, unidad: 'kg', una: 'kilo', cuesta: 26 },
+      { id: 'chocolate', nombre: 'Chocolate', cel: 1, por: 350, paso: 50, chica: 'ml', entre: 1000, unidad: 'litros', una: 'litro', cuesta: 48 },
+      { id: 'musica', nombre: 'Música', cel: 0, por: 1, paso: 1, unidad: 'grupo', una: 'grupo', entero: true, cuesta: 6500, fijo: true },
+    ] }));
+  }),
+  import('../shared/components/doc-program/doc-program.js').then(m => {
+    const G = lee('programa', null), actos = G?.actos?.length ? G.actos : [['Recepción con copal', 'Emi', 0, 40], ['Son de la tierra', 'Trío Kawak', 0, 60], ['Baile', 'Trío Kawak y quien se anime', 0, 150], ['Mesa servida', 'Gala', 1, 75], ['Palabras de la casa', 'Abril', 1, 15], ['Lectura de sones', 'Trío Kawak', 1, 30]].map(([name, who, stage, min], i) => ({ id: 'a' + i, name, who, stage, min }));
+    const P = m.mount({ el: $('.acto'), title: () => fiesta().nombre, date: () => fiesta().f, when: () => largo(fiesta().f), start: G?.abre || '20:00', stages: ['Patio', 'Salón'], acts: actos, minutes: n => `${cantidad(n)}<small>${n} min</small>`, onChange: (a, abre) => guarda('programa', { actos: a, abre }) }); return P;
+  }),
+  trae('procesion').then(m => m.mount({ el: $('.procesion') })),
+  trae('toca').then(m => m.mount({ raiz: $('#noche'), eclipse: $('#noche .fig') })),
+  trae('cuentas').then(m => m.mount({ raiz: $('#cuentas'), ejemplo: { gente: ['Abril', 'Bruno', 'Citlali', 'Emi', 'Gala'], gastos: [{ que: 'Tamales', quien: 'Citlali', monto: 1375, entre: ['Abril', 'Bruno', 'Citlali', 'Emi', 'Gala'] }, { que: 'Trío', quien: 'Abril', monto: 6500, entre: ['Abril', 'Bruno', 'Citlali', 'Emi', 'Gala'] }, { que: 'Hielo y copal', quien: 'Emi', monto: 480, entre: ['Abril', 'Emi', 'Gala'] }] } })),
+  import('../shared/components/doc-prose/doc-prose.js').then(m => m.mount()),
+  import('../shared/components/doc-specimen/doc-specimen.js').then(m => m.mount({ type: { el: '#tipos', fonts: [{ name: 'Gandhi Serif Bold', family: "'Gandhi Serif'", weight: 700, size: 34, use: 'Títulos y nombres' }, { name: 'Gandhi Serif', family: "'Gandhi Serif'", size: 24, use: 'Texto, números y botones' }, { name: 'Gandhi Serif Italic', family: "'Gandhi Serif'", style: 'italic', size: 24, use: 'Pies, fechas y etiquetas' }] }, contrast: { el: '#contraste', pairs: [['--text', '--bg', 'Texto en papel'], ['--rojo', '--bg', 'Rojo en papel'], ['--c-rojo-t', '--c-rojo', 'Texto en rojo'], ['--c-ocre-t', '--c-ocre', 'Texto en ocre'], ['--c-azul-t', '--c-azul', 'Texto en azul'], ['--c-noche-t', '--c-noche', 'Texto en noche']] } })),
+];
+$('#alta').addEventListener('submit', () => { $('.alta-dice').textContent = fiesta() ? `Quedó anotada: ${fiesta().nombre}. Toda la página cuenta ya hacia ella.` : ''; });
+onTheme(() => { pig = pigmentos(); F.tema(); S.tema(); monte?.tema(); C?.then(c => c.tema()); });
+// cada par es [día, noche]; la máscara y el astro llevan el color del rumbo
+monte = await trae('selva').then(m => m.mount({ host: $('.selva'), pie: $('.tira'), laminas: [$('.hoja-izq'), $('.hoja-der')], colores: () => ({ astro: par('astro'), cuero: par('cuero'), linea: par('linea'), gorro: uno('--mascara'), cara: uno('--mascara-cara'), cordon: uno('--cordon'), frente: par('frente'), canto: par('canto'), mesa: par('mesa') }) })).catch(() => null);
+await Promise.allSettled(listas).then(r => r.forEach(x => { if (x.status === 'rejected') console.error(x.reason); }));
+document.body.dataset.listo = Math.round(performance.now()); setTimeout(() => fija.disconnect(), 800);
+const alista = () => claro().then(c => c.prepara()); $('.s-abre').addEventListener('pointerenter', alista, { once: true });
+if (window.requestIdleCallback) requestIdleCallback(alista, { timeout: 1500 }); else setTimeout(alista, 300);
+</script>
+</body>
+</html>

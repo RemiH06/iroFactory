@@ -58,6 +58,7 @@ The React Bits license allows using the components as part of an application, we
 | Fish radiographs · photos by Sandra Raredon, from the Smithsonian exhibition «X-Ray Vision: Fish Inside Out» | Credited to the photographer and the exhibition | elixir, shui |
 | The 色 glyph of [Shippori Mincho](https://github.com/fontdasu/ShipporiMincho) ExtraBold by FONTDASU, converted to outlines (no font is shipped) | SIL OFL 1.1 | the iroFactory logo (`shared/components/brand/brand.js`, `assets/logo/`) |
 | Eight glyphs (后窯一二〇製准駁) of [LXGW WenKai TC](https://github.com/lxgw/LxgwWenkaiTC), converted to outlines (no font is shipped) | SIL OFL 1.1 | empress (`assets/data/empress/trazos.js`) |
+| Dresden Codex (Codex Dresdensis, Mscr.Dresd.R.310) · photographs by [SLUB Dresden](https://digital.slub-dresden.de/id280742827), pages 8, 13, 15, 20, 24 to 27, 34 to 36, 40, 45, 54 and 65 and two blank ones · jaguar, day signs, numerals, glyph blocks, figures, offerings, the serpent used as navigation, red bands and paper traced or cut from them. The colors, the mask, the feather crest and the jungle are iroFactory's own | Public Domain Mark 1.0 | balam (`assets/img/balam/`) |
 
 ## Fonts from ffonts.net (unmodified; embedded in the older single-file themes, as files in `assets/fonts/` in the migrated ones)
 
@@ -74,6 +75,12 @@ The React Bits license allows using the components as part of an application, we
 | Grenadier NF | Nick Curtis (Nick's Fonts) | Nick's Fonts license: free for personal and paid projects, no modification (license text inside the font file) | tarot (subtitles, names, card titles) |
 | Busorama | A. Carr | Freeware (as stated in the font file) | tarot (labels, numbers, buttons) |
 | Cabaret Voltaire | Haimeluna ([morbofly.com](http://www.morbofly.com)) | Free with mandatory credit: "Cabaret Voltaire" Designed by Haimeluna | odysseus (boarding pass codes, map labels) |
+
+## Other fonts shipped as files (unmodified)
+
+| Font | Author | License | Used in |
+|---|---|---|---|
+| [Gandhi Serif](https://ctan.org/pkg/gandhi) (Regular, Italic, Bold) | Cristóbal Henestrosa, Raúl Plancarte, Gabriela Varela and David Kimura, for Librerías Gandhi | Own license: install, distribute and use in commercial or non-commercial work, and save in other formats; no modification in a font editor, no sale or rental | balam (all text) |
 
 ## Design references (no code copied)
 

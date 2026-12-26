@@ -1,0 +1,27 @@
+// balam · «Los invitados»: lista con respuestas y acompañantes, y su boleto con folio.
+import { mount as boletos } from '../doc-ticket/doc-ticket.js';
+import { cantidad, dia, signoDe } from './glifos.js';
+import { fiesta, alCambiar, lee, guarda, esc, medio, copia } from './fiesta.js';
+
+const oyen = [], EST = { si: 'Viene', quiza: 'Quizá', no: 'No viene' }; let G = [];
+export const alContar = fn => { oyen.push(fn); fn(cuenta()); };
+export const cuenta = () => G.reduce((c, g) => { const n = 1 + g.mas; if (g.va === 'si') { c.si += n; c.sobres++; } if (g.va === 'quiza') c.quiza += n; return c; }, { si: 0, quiza: 0, sobres: 0 });
+
+export function mount({ raiz, camino, ejemplo }) {
+  const $ = s => raiz.querySelector(s), lista = $('.gente'), forma = $('.invita'), aforo = $('[name=aforo]'), dice = $('.aforo-dice'); const D = lee('invitados', null); G = D?.G?.length ? D.G : ejemplo.map((g, i) => ({ id: 'g' + (i + 1), n: i + 1, ...g })); let sig = Math.max(0, ...G.map(g => g.n)) + 1; if (D?.aforo) aforo.value = D.aforo;
+  const guardaTodo = () => guarda('invitados', { G, aforo: aforo.value });
+  const fila = g => `<li data-id="${g.id}"><button type="button" class="g-nombre-b">${esc(g.name)}</button><select aria-label="Respuesta de ${esc(g.name)}">${Object.entries(EST).map(([k, v]) => `<option value="${k}"${g.va === k ? ' selected' : ''}>${v}</option>`).join('')}</select><span class="mas"><button type="button" data-k="-1" aria-label="Un acompañante menos">−</button><output>${g.mas ? `+${g.mas}` : '0'}</output><button type="button" data-k="1" aria-label="Un acompañante más">+</button></span><button type="button" class="borra" aria-label="Quitar a ${esc(g.name)}">×</button></li>`;
+  const B = boletos({ el: $('.boleto'), state: lee('entradas', {}), onChange: s => { guarda('entradas', s); marca(); }, prefix: () => { const e = fiesta(); return e ? `${e.m.num}${e.m.nombre.replace(/[^A-Za-z]/g, '')}`.slice(0, 4) : 'BAL'; }, tickets: () => G.filter(g => g.va === 'si').map(g => ({ id: g.id, n: g.n, name: g.name, passes: 1 + g.mas })),
+    front: t => { const e = fiesta(); return `<div class="b-dia">${dia(e.m)}</div><div class="b-datos"><p class="b-fiesta">${esc(e.nombre)}</p><p>${medio(e.f)}</p><p class="b-quien"><b>${esc(t.name)}</b>${t.passes > 1 ? ` y ${t.passes - 1} más` : ''}</p></div>`; }, stub: t => `<p class="b-pases">${cantidad(t.passes)}<span>${t.passes === 1 ? 'pase' : 'pases'}</span></p><p class="b-folio">${t.code}</p>` });
+  const marca = () => lista.querySelectorAll('li').forEach(li => li.classList.toggle('ve', li.dataset.id === B.current));
+  // cada confirmado deja una huella en el camino del caminante
+  const huellas = n => { const hay = camino.children.length, tope = Math.min(n, 60); for (let i = hay; i < tope; i++) { const h = document.createElement('i'); h.style.cssText = `--i:${i - hay};--k:${i % 2 ? 1 : -1};--g:${((i * 37) % 11) - 5}deg`; camino.append(h); } while (camino.children.length > tope) camino.lastElementChild.remove(); };
+  const suma = () => { const c = cuenta(), A = +aforo.value || 0; $('.c-si').innerHTML = `${cantidad(c.si)}<span><b>${c.si}</b> vienen</span>`; $('.c-quiza').innerHTML = `${cantidad(c.quiza)}<span><b>${c.quiza}</b> quizá</span>`; dice.textContent = !A ? '' : c.si > A ? `Ya no caben: sobran ${c.si - A}.` : c.si + c.quiza > A ? `Quedan ${A - c.si} lugares. Si vienen también los «quizá», faltan ${c.si + c.quiza - A}.` : `Quedan ${A - c.si} lugares y alcanzan para los «quizá».`; dice.classList.toggle('lleno', !!A && c.si > A); huellas(c.si); oyen.forEach(f => f(c)); };
+  const todo = () => { lista.innerHTML = G.map(fila).join(''); suma(); B.update(); marca(); guardaTodo(); };
+  lista.addEventListener('change', e => { const g = G.find(x => x.id === e.target.closest('li').dataset.id); g.va = e.target.value; suma(); if (g.va === 'si') B.show(g.id); else B.update(); marca(); guardaTodo(); });
+  lista.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const li = b.closest('li'), g = G.find(x => x.id === li.dataset.id); if (b.dataset.k) { g.mas = Math.min(9, Math.max(0, g.mas + +b.dataset.k)); li.querySelector('output').textContent = g.mas ? `+${g.mas}` : '0'; suma(); if (g.va === 'si') B.show(g.id); marca(); guardaTodo(); return; } if (b.classList.contains('borra')) { const v = li.nextElementSibling || li.previousElementSibling; G = G.filter(x => x !== g); li.remove(); suma(); B.update(); marca(); guardaTodo(); v?.querySelector('.borra').focus(); return; } if (g.va === 'si') { B.show(g.id); marca(); } else dice.textContent = `${g.name} todavía no confirma: el boleto sale cuando venga.`; });
+  aforo.addEventListener('input', () => { suma(); guardaTodo(); });
+  forma.addEventListener('submit', e => { e.preventDefault(); const f = forma.elements.nombre, n = f.value.trim(); if (!n) return; const g = { id: 'g' + sig, n: sig++, name: n, va: 'quiza', mas: 0 }; G.push(g); f.value = ''; todo(); lista.lastElementChild.scrollIntoView({ block: 'nearest' }); f.focus(); });
+  $('[data-copia]').addEventListener('click', () => copia(`${fiesta().nombre}, ${medio(fiesta().f)}\n` + Object.keys(EST).map(k => { const L = G.filter(g => g.va === k); return L.length ? `\n${EST[k]}:\n` + L.map(g => `- ${g.name}${g.mas ? ` +${g.mas}` : ''}`).join('\n') : ''; }).join('\n'), $('.lista-dice'), 'Lista copiada.'));
+  todo(); alCambiar(() => { B.update(); }); return { signoDe };
+}

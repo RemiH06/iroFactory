@@ -1,0 +1,17 @@
+/* doc-ticket: la forma y el corte; el tema pone papel, letra y color.
+   Variables: --dt-papel, --dt-tinta, --dt-corte (marcas del corte), --dt-talon (ancho). */
+.doc-ticket { --_t: var(--dt-talon, 27%); }
+.dt-pieza { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--_t); max-width: var(--dt-ancho, 640px); }
+.dt-pieza[hidden] { display: none; }
+.dt-frente, .dt-talon { position: relative; min-width: 0; background: var(--dt-papel, var(--bg)); color: var(--dt-tinta, var(--text)); padding: 1.2em 1.4em; }
+.dt-talon { transform-origin: 0 100%; transition: transform .6s cubic-bezier(.34, 1.3, .5, 1), opacity .4s; }
+.dt-talon::before { content: ''; position: absolute; left: -1.5px; top: 10px; bottom: 10px; width: 3px; background: radial-gradient(circle, var(--dt-corte, currentColor) 1.4px, transparent 1.7px) 50% 0 / 3px 9px repeat-y; }
+/* el talón se arranca de abajo hacia arriba y se queda a un lado */
+.dt-pieza.is-used .dt-talon { transform: translate(14px, 10px) rotate(5deg); }
+.dt-puerta { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 12px; margin-top: 26px; }
+.dt-puerta label { display: grid; gap: 4px; }
+.dt-puerta input { min-height: 44px; width: 13ch; max-width: 60vw; padding: 0 10px; font: inherit; font-size: 1.15rem; text-transform: uppercase; }
+.dt-puerta button { min-height: 44px; font: inherit; cursor: pointer; }
+.dt-dice { flex-basis: 100%; min-height: 1.5em; margin: 0; }
+@media (max-width: 480px) { .dt-frente, .dt-talon { padding: 1em; } .doc-ticket { --_t: var(--dt-talon-chico, 30%); } }
+@media (prefers-reduced-motion: reduce) { .dt-talon { transition: none; } }

@@ -1,0 +1,65 @@
+/* balam · la serpiente que lleva las cuentas y, encima, el jaguar chico que abre el claro.
+   Tira de papel a la derecha en pantallas anchas; en las demás, una barra abajo. */
+.serpiente { position: fixed; z-index: 40; right: 0; top: 0; bottom: 0; width: 100%; color: var(--text); font: 400 1rem/1.2 'Gandhi Serif', Georgia, serif; --m-gorro: var(--mascara); --m-cara: var(--mascara-cara); --m-campo: var(--bg); --m-texto: var(--text); }
+/* la máscara del rumbo que tiene el color de la sección: oriente, sur, poniente, norte y, en medio, el azul */
+.serpiente[data-mascara="rojo"] { --m-gorro: #cf2f20; --m-cara: #f0dfb8; --m-campo: var(--c-rojo); --m-texto: var(--c-rojo-t); }
+.serpiente[data-mascara="ocre"] { --m-gorro: #f6cf3a; --m-cara: #2f8f63; --m-campo: var(--c-ocre); --m-texto: var(--c-ocre-t); }
+.serpiente[data-mascara="noche"] { --m-gorro: #4a4350; --m-cara: #e4572e; --m-campo: var(--c-noche); --m-texto: var(--c-noche-t); }
+.serpiente[data-mascara="papel"] { --m-gorro: #efe4cb; --m-cara: #c23423; }
+.serpiente[data-mascara="azul"] { --m-gorro: #3f9aa4; --m-cara: #f6cf3a; --m-campo: var(--c-azul); --m-texto: var(--c-azul-t); }
+.serpiente::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('../../../assets/img/balam/papel.webp'), var(--bg); background-blend-mode: multiply; transition: background-color .6s; }
+.serpiente > canvas { position: absolute; z-index: 1; pointer-events: none; }
+.serpiente ol { list-style: none; }
+.serpiente a { display: flex; color: inherit; text-decoration: none; }
+.s-num { display: grid; place-items: center; font-size: 7.4px; }
+.s-num .signo { font-size: 7.6px; }
+.s-abre { position: absolute; z-index: 2; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+/* el jaguar se asoma detrás de su mata; al acercarse, las hojas se bajan */
+.s-mata { position: relative; display: block; overflow: hidden; }
+.s-mata canvas { position: absolute; left: 50%; bottom: 0; height: 100%; aspect-ratio: 416 / 600; translate: -50% 0; }
+.s-mata::after { content: ''; position: absolute; left: -12%; right: -12%; bottom: -4%; aspect-ratio: 1000 / 800; background: url('../../../assets/img/balam/mata-pie.webp') 50% 100% / 100% auto no-repeat; translate: 0 52%; transition: translate .45s cubic-bezier(.34, 1.4, .5, 1); }
+.s-abre:is(:hover, :focus-visible, [aria-expanded="true"]) .s-mata::after { translate: 0 82%; }
+.s-aqui { position: relative; z-index: 0; display: block; color: var(--m-texto); font-weight: 700; transition: color .5s; }
+.s-aqui::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--m-campo); transition: background-color .5s; -webkit-mask: url('../../../assets/img/balam/campo.webp') 0 0 / 100% 100%; mask: url('../../../assets/img/balam/campo.webp') 0 0 / 100% 100%; }
+.s-cabeza { position: absolute; z-index: 3; left: 0; top: 0; width: 56px; height: 56px; border-radius: 50%; cursor: grab; touch-action: none; }
+.jala .s-cabeza { cursor: grabbing; }
+
+@media (min-width: 1100px) {
+  body { --orilla: 92px; }
+  .serpiente { left: auto; width: 92px; --alza: clamp(58px, 11vh, 100px); }
+  /* el borde de la tira, cortado a mano */
+  .serpiente::before { left: -10px; -webkit-mask: url('../../../assets/img/balam/orilla-lado.webp') 0 0 / 22px 640px repeat-y, linear-gradient(#111, #111) 21px 0 / 100% 100% no-repeat; mask: url('../../../assets/img/balam/orilla-lado.webp') 0 0 / 22px 640px repeat-y, linear-gradient(#111, #111) 21px 0 / 100% 100% no-repeat; }
+  .s-abre { left: 0; right: 0; top: 0; padding: 8px 2px 0; }
+  .s-mata { height: var(--alza); margin: 0 auto; width: 84px; }
+  .s-aqui { display: grid; place-items: center; min-height: 44px; margin-top: 1px; padding: 5px 6px 7px; font-size: .98rem; line-height: 1.02; text-align: center; text-wrap: balance; }
+  .serpiente > canvas { left: -10px; width: 102px; top: calc(var(--alza) + 56px); height: calc(100% - var(--alza) - 112px); }
+  .serpiente li { position: absolute; left: 0; right: 0; top: var(--y, calc(70px + 9%)); height: calc((100% - var(--alza) - 190px) / 9.2); min-height: 28px; translate: 0 -50%; }
+  .serpiente:not(:has(li[style])) li { position: static; translate: none; }
+  .serpiente a { position: relative; height: 100%; align-items: center; justify-content: flex-end; padding: 0 7px; }
+  .serpiente [data-lado="i"] a { justify-content: flex-start; }
+  .serpiente .modo { position: absolute; left: 22px; bottom: 5px; }
+  /* los nombres salen a la izquierda de la tira, sobre su propio papel; al arrastrar, solo el de la sección */
+  .s-nom { position: absolute; right: calc(100% + 12px); padding: 7px 14px 8px; white-space: nowrap; background: var(--bg); font-size: 1.05rem; opacity: 0; translate: 10px 0; pointer-events: none; transition: opacity .2s, translate .3s cubic-bezier(.165, .84, .44, 1); }
+  .serpiente:has(ol:hover) .s-nom, .serpiente:has(a:focus-visible) .s-nom, .jala [aria-current] .s-nom { opacity: 1; translate: 0 0; }
+  .serpiente a:hover .s-nom, .serpiente a:focus-visible .s-nom, [aria-current] .s-nom { font-weight: 700; }
+  .serpiente a:hover .s-nom, .serpiente a:focus-visible .s-nom, .jala [aria-current] .s-nom { background: var(--boton); color: var(--boton-texto); }
+  .serpiente a .s-num { transition: transform .3s cubic-bezier(.165, .84, .44, 1); }
+  .serpiente a:hover .s-num { transform: scale(1.25); }
+}
+@media (min-width: 1100px) and (max-height: 640px) { .s-num { font-size: 5.4px; } .s-num .signo { font-size: 6px; } }
+
+@media (max-width: 1099px) {
+  body { --barra: 60px; padding-bottom: 60px; }
+  .serpiente { top: auto; height: 60px; }
+  .serpiente::before { top: -9px; -webkit-mask: url('../../../assets/img/balam/orilla.webp') 0 0 / 520px 22px repeat-x, linear-gradient(#111, #111) 0 21px / 100% 100% no-repeat; mask: url('../../../assets/img/balam/orilla.webp') 0 0 / 520px 22px repeat-x, linear-gradient(#111, #111) 0 21px / 100% 100% no-repeat; }
+  .serpiente ol { display: none; }
+  .s-abre { left: 0; top: 0; bottom: 0; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 6px; outline-offset: -5px !important; }
+  .s-mata { width: 48px; height: 66px; margin-top: -12px; }
+  .s-aqui { padding: 7px 12px 9px; font-size: 1.02rem; white-space: nowrap; }
+  .serpiente > canvas { left: 188px; width: calc(100% - 188px - 62px); top: 0; height: 100%; }
+  .s-cabeza { width: 52px; }
+  .serpiente .modo { position: absolute; right: 8px; top: 6px; z-index: 2; }
+}
+@media (max-width: 1099px) and (max-height: 480px) { body { --barra: 48px; padding-bottom: 48px; } .serpiente { height: 48px; } .serpiente .modo { top: 0; } .s-mata { height: 54px; width: 42px; } }
+@media (prefers-reduced-motion: reduce) { .s-nom, .s-num, .s-mata::after, .s-aqui, .s-aqui::before { transition: none !important; } }
+@media print { .serpiente { display: none; } }

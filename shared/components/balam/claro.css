@@ -1,0 +1,30 @@
+/* balam · el claro: la selva se cierra sobre la página y se abre con una figura por sección */
+.abra { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--text); font: 400 1rem/1.2 'Gandhi Serif', Georgia, serif; touch-action: none; }
+.abra::backdrop { background: none; }
+.abra > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.a-figs { position: absolute; inset: 0; pointer-events: none; }
+.a-figs canvas { position: absolute; will-change: transform; opacity: 0; transition: opacity .35s; }
+.a-figs canvas.lista { opacity: 1; }
+body.dark .a-figs { filter: brightness(.86); }
+.abra :is(.a-fondo, .a-figs, ol, .a-cierra) { visibility: hidden; }
+.abra.visto :is(.a-fondo, .a-figs, ol, .a-cierra) { visibility: visible; }
+.abra ol { position: absolute; inset: 0; list-style: none; }
+.abra a { position: absolute; display: flex; align-items: flex-end; justify-content: center; color: inherit; text-decoration: none; outline: 0; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: no-preference) { .abra.viva.visto :is(ol, .a-cierra) { animation: a-llega .5s .22s both cubic-bezier(.165, .84, .44, 1); } }
+@keyframes a-llega { from { opacity: 0; } }
+/* el nombre va sobre una mancha del color de su sección, siempre encima de las hojas */
+.a-nom { position: relative; z-index: 0; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 7px 18px 9px; color: var(--t, var(--text)); --tinta: var(--t, var(--text)); --reserva: transparent; font-weight: 700; font-size: clamp(1.02rem, 1.3vw, 1.3rem); white-space: nowrap; transition: transform .35s cubic-bezier(.165, .84, .44, 1); }
+.a-nom::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--c, var(--bg)); -webkit-mask: url('../../../assets/img/balam/campo.webp') 0 0 / 100% 100%; mask: url('../../../assets/img/balam/campo.webp') 0 0 / 100% 100%; }
+.a-nom .s-num { font-size: 4.6px; } .a-nom .s-num .signo { font-size: 5.4px; }
+.abra a:is(:hover, :focus-visible) .a-nom { transform: scale(1.1); }
+.abra a:focus-visible .a-nom { outline: 3px solid var(--text); outline-offset: 3px; }
+.abra a[aria-current] .a-nom span:last-child { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.a-cierra { position: absolute; right: 16px; top: 14px; min-height: 44px; padding: 8px 18px 10px; border: 0; border-radius: 3px 6px 4px 7px / 5px 3px 6px 4px; background: var(--boton); color: var(--boton-texto); font: 700 1rem 'Gandhi Serif', serif; cursor: pointer; }
+/* sin WebGL no hay hojas que apartar: el claro pintado y las figuras a la vista */
+.abra:not(.viva).visto { background: radial-gradient(ellipse 60% 70% at 50% 45%, #efe3b4, #b7cfa8 60%, #6fa39a 90%); }
+body.dark .abra:not(.viva).visto { background: radial-gradient(ellipse 60% 70% at 50% 45%, #2d5a60, #123139 60%, #08191d 95%); }
+@media (max-aspect-ratio: 28/25) { .a-cierra { top: auto; right: auto; left: 50%; bottom: 10px; translate: -50% 0; } .a-nom { gap: 6px; padding: 5px 10px 7px; font-size: clamp(.94rem, 3.9vw, 1.5rem); min-height: 34px; } }
+@media (max-aspect-ratio: 28/25) and (max-width: 520px) { .a-nom .s-num { display: none; } }
+.abra.chica .a-nom { min-height: 26px; padding: 3px 11px 5px; font-size: .95rem; } .abra.chica .a-nom .s-num { display: none; }
+@media (prefers-reduced-motion: reduce) { .a-nom { transition: none; } }
+@media print { .abra { display: none; } }
