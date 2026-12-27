@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- La tarjeta que sale al compartir un enlace (1200 × 630). La fotografía tarjetas.mjs. Para verla: tarjetas.html#balam, #galeria o #travesia -->
+<html lang="es"><head><meta charset="UTF-8"><title>tarjetas para compartir</title><meta name="robots" content="noindex">
+<link href="https://fonts.bunny.net/css?family=shippori-mincho:500,700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../../shared/components/sensu-fan/sensu-fan.css">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; font-family: 'Shippori Mincho', serif; background: var(--bg); color: var(--text); --lacquer: #2B1D1A; --paper: #F6F3EC; --ink: #1B1A24; --accent: #B0361C; }
+  /* el corte lleva la inclinación de un gajo */
+  .foto, .filo { position: absolute; inset: 0 0 26px 0; clip-path: polygon(calc(47% + var(--d)) 0, 100% 0, 100% 100%, calc(37.5% + var(--d)) 100%); }
+  .filo { --d: 0px; background: var(--c); } .foto { --d: 16px; object-fit: cover; width: 100%; height: calc(100% - 26px); object-position: 100% 50%; }
+  .marca { position: absolute; left: 56px; top: 46px; display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; } .marca svg { width: 58px; height: auto; display: block; }
+  .texto { position: absolute; left: 56px; width: 400px; bottom: 92px; }
+  h1 { font-weight: 400; font-size: 132px; line-height: 1; white-space: nowrap; width: max-content; transform-origin: 0 100%; }
+  p { font-weight: 500; font-size: 33px; line-height: 1.24; margin-top: 26px; text-wrap: balance; }
+  .tira { position: absolute; inset: auto 0 0 0; height: 26px; display: flex; } .tira i { flex: 1; } .tira i.es { margin-top: -22px; }
+  .abanico { position: absolute; } .solo .texto { left: 548px; width: 600px; bottom: 104px; } .solo h1 { font-weight: 700; } .solo p { font-size: 38px; }
+</style></head><body><script type="module">
+import { THEMES } from './themes.js'; import { sensu } from '../../../shared/components/brand/brand.js'; import { mount, tones } from '../../../shared/components/sensu-fan/sensu-fan.js'; import { loadTitleFonts } from '../../../shared/components/gallery/stage.js';
+const id = location.hash.slice(1) || 'galeria', R = '../../../', t = THEMES.find(x => x.id === id), B = document.body, el = (q, c, h = '') => { const e = document.createElement(q); e.className = c; e.innerHTML = h; B.append(e); return e; };
+const espera = [document.fonts.load('700 40px "Shippori Mincho"'), document.fonts.load('500 40px "Shippori Mincho"')];
+const pon = (bg, text) => { B.style.setProperty('--bg', bg); B.style.setProperty('--text', text); };
+if (t) {
+  pon(t.env.bg, t.env.text); B.style.setProperty('--c', t.color); const oscuro = [1, 3, 5].reduce((s, k) => s + parseInt(t.env.bg.slice(k, k + 2), 16), 0) < 380, f = new Image(); el('div', 'filo');
+  // con `tint`, el proun es una foto en gris que se pasa a duotono, como en el abanico
+  if (t.proun.tint) { const h = el('div', ''); h.hidden = true; mount({ host: h, themes: [t], root: R }); f.style.filter = `url(#sf-tint-${t.id})`; h.hidden = false; h.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; }
+  f.className = 'foto'; f.src = R + t.proun[oscuro ? 'dark' : 'light']; B.append(f); espera.push(f.decode(), loadTitleFonts([t], R));
+  el('div', 'texto', `<h1>${t.id}</h1><p>${t.purpose}</p>`); const h1 = document.querySelector('h1'); h1.style.fontFamily = `'${t.title.family}', serif`; h1.style.fontWeight = t.title.weight || 400;
+  Promise.all(espera).then(() => { const k = 392 / h1.offsetWidth; h1.style.fontSize = Math.min(168, 132 * k) + 'px'; B.dataset.lista = 1; });
+} else {
+  pon('#F1EEE7', '#1B1A24'); B.classList.add('solo'); const h = el('div', 'abanico'); h.style.cssText = 'left:34px;top:-48px;width:620px;height:700px'; const lista = id === 'travesia' ? THEMES.filter(x => x.born < '2026-06') : THEMES;
+  espera.push(loadTitleFonts(THEMES, R)); const F = mount({ host: h, themes: lista, root: R });
+  el('div', 'texto', id === 'travesia' ? '<h1>la travesía</h1><p>Cómo se hicieron doce temas nacidos en cinco días de mayo</p>' : '<h1>iroFactory</h1><p>Dieciséis temas de documentación hechos a mano, cada uno con su mundo</p>'); document.querySelector('h1').style.fontSize = '118px';
+  Promise.all(espera).then(() => { F.refit(); setTimeout(() => { B.dataset.lista = 1; }, 1800); });
+}
+el('div', 'marca', sensu({ mono: true, ink: 'currentColor', title: '' }) + (t || id === 'travesia' ? '<span>iroFactory</span>' : '')); if (!t) document.querySelector('.marca').style.left = '548px';
+const T = tones(THEMES); el('div', 'tira', THEMES.map((x, i) => `<i${x === t ? ' class="es"' : ''} style="background:${x === t ? x.color : T[i]}"></i>`).join(''));
+</script></body></html>

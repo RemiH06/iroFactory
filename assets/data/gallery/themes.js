@@ -1,7 +1,8 @@
 // Los temas de iroFactory para la galería y la travesía. El abanico tiene
 // tantos gajos como entradas haya aquí: un tema nuevo es una entrada más
 // (su lugar en la lista es su lugar en el abanico, ordenado por tono como
-// en la marca). Rutas relativas a la raíz del repo.
+// en la marca). Rutas relativas a la raíz del repo. Después se corren
+// abanico.py (sus miniaturas) y tarjetas.mjs (la imagen para compartir).
 //
 // color   · el del gajo en la marca (shared/components/brand/brand.js)
 // title   · la letra de títulos del tema: archivo de assets/fonts o familia de Bunny
@@ -132,7 +133,7 @@ export const THEMES = [
   {
     id: 'apolo', color: '#6FA0D8', born: '2026-05-13',
     purpose: 'Artes y humanidades',
-    pitch: 'Un paño de mármol pulido con ornamento griego embutido en oro; por el óculo de Helios se ve el cielo, y el día entero pasa con el scroll.',
+    pitch: 'Un cuarto encalado de Santorini con mosaico, frescos de Akrotiri y talavera pintada a mano; por el óculo de Helios se ve el cielo, y el día entero pasa con el scroll.',
     nav: 'El día como recorrido: el sol cruza el óculo y un reloj de sol da la hora y su nombre griego.',
     toy: 'Gliptoteca: diez esculturas en una vitrina 3D con ficha y línea de tiempo.',
     template: 'Edición comentada del Himno homérico a Apolo y bibliografía en APA, MLA o Chicago.',

@@ -5,6 +5,11 @@
 // tira con el nombre en la letra del tema. El remache lleva el sello 色 y
 // pliega o abre el abanico.
 //
+// En reposo el abanico es un solo degradado: el color de cada gajo se suaviza
+// con los de sus vecinos y sus orillas llegan al color de junto, con el proun
+// impreso en tinta. El gajo que se señala o se elige recupera el color de su
+// tema y su proun completo. Las miniaturas salen de assets/data/gallery/abanico.py.
+//
 // Todo se dibuja en coordenadas locales (el gajo apunta a +x) y cada gajo
 // solo gira: abrir o plegar es mover un número, `open` de 0 a 1.
 // Dos orientaciones: 'side' (remache a la izquierda, abre hacia la derecha)
@@ -29,6 +34,28 @@ const el = (tag, attrs = {}, parent) => {
 };
 const ease = t => 1 - Math.pow(1 - t, 3);
 
+// hexadecimal a OKLCH, donde claridad, croma y tono se pueden suavizar por separado
+function lch(hex) {
+  const [r, g, b] = [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16) / 255).map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, y = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(a, y), (Math.atan2(y, a) * 180 / Math.PI + 360) % 360];
+}
+// el color de reposo de cada gajo: la claridad y el croma se promedian mucho con los vecinos (son los
+// que saltaban) y el tono poco, para que cada tema siga en su color. Los amarillos van más claros: con la
+// claridad de los demás el oro se lee oliva. La lista ya viene en orden de tono
+function ring(themes) {
+  const n = themes.length, c = themes.map(t => lch(t.color));
+  for (let i = 1; i < n; i++) while (c[i][2] < c[i - 1][2] - 180) c[i][2] += 360;
+  const soft = (k, times, turn = 0) => { let v = c.map(x => x[k]); while (times--) v = v.map((x, i) => ((i ? v[i - 1] : v[n - 1] - turn) + 2 * x + (i < n - 1 ? v[i + 1] : v[0] + turn)) / 4); return v; };
+  const L = soft(0, 7), C = soft(1, 5), H = soft(2, 2, 360);
+  return L.map((l, i) => { const gold = Math.max(0, Math.cos(rad(H[i] - 92))) ** 2; return [l + 0.1 * gold, C[i] + 0.02 * gold, H[i]]; });
+}
+const css = ([l, c, h]) => `oklch(${l.toFixed(3)} ${c.toFixed(3)} ${(h % 360).toFixed(1)})`;
+/** Los colores de reposo del abanico, para quien quiera la misma franja en otro lado. */
+export const tones = themes => ring(themes).map(css);
+const half = (a, b) => a.map((v, k) => (v + b[k]) / 2);
+
 export function mount({ host, themes, root = '', orient = 'side', selected = null, onPeek = () => {}, onSelect = () => {} }) {
   const n = themes.length, W = 180 / n, hw = W / 2;
   const ox = R * Math.cos(rad(hw)), oy = R * Math.sin(rad(hw));
@@ -46,7 +73,8 @@ export function mount({ host, themes, root = '', orient = 'side', selected = nul
   el('stop', { offset: 1, class: 'sf-crest' }, g);
   el('clipPath', { id: 'sf-leaf' }, defs).appendChild(el('path', { d: leafD }));
 
-  const leaves = [];
+  const thumb = (t, mode = '') => `${root}assets/img/abanico/${t.id}${mode}.webp`;
+  const leaves = [], rest = ring(themes);
   const fan = el('g', { class: 'sf-fan' }, svg);
   themes.forEach((t, i) => {
     if (t.proun?.tint) {
@@ -59,14 +87,18 @@ export function mount({ host, themes, root = '', orient = 'side', selected = nul
     }
     const leaf = el('g', { class: 'sf-leaf', role: 'radio', tabindex: -1, 'aria-checked': 'false', 'aria-label': `${t.id} · ${t.purpose}`, 'data-id': t.id }, fan);
     leaf.style.setProperty('--c', t.color);
+    const tone = el('linearGradient', { id: `sf-tone-${t.id}`, gradientUnits: 'userSpaceOnUse', x1: 0, y1: -oy, x2: 0, y2: oy }, defs);
+    [half(rest[Math.max(0, i - 1)], rest[i]), rest[i], half(rest[i], rest[Math.min(n - 1, i + 1)])].forEach((c, k) => { el('stop', { offset: k / 2 }, tone).style.stopColor = css(c); });
     const body = el('g', { class: 'sf-body' }, leaf);
     el('rect', { class: 'sf-stick', x: 3, y: -1.3, width: RI + 6, height: 2.6, rx: 1.3 }, body);
     const paper = el('g', { 'clip-path': 'url(#sf-leaf)' }, body);
-    el('path', { d: leafD, class: 'sf-paper' }, paper);
-    const img = el('image', { class: 'sf-img', preserveAspectRatio: 'xMidYMid slice', width: 124, height: 70, x: 5, y: -35 }, paper);
-    if (t.proun?.tint) img.setAttribute('filter', `url(#sf-tint-${t.id})`);
+    el('path', { d: leafD, fill: `url(#sf-tone-${t.id})` }, paper);
+    const frame = { preserveAspectRatio: 'xMidYMid slice', width: 124, height: 70, x: 5, y: -35 };
+    const print = el('image', { class: 'sf-print', ...frame }, paper), img = el('image', { class: 'sf-img', ...frame }, paper);
+    print.setAttribute('href', thumb(t));
     el('path', { d: leafD, fill: 'url(#sf-pleat)' }, paper);
     el('path', { d: halfD, class: 'sf-shade' }, paper);
+    el('path', { d: bandD, fill: `url(#sf-tone-${t.id})` }, body);
     el('path', { d: bandD, class: 'sf-band' }, body);
     el('path', { d: leafD, class: 'sf-edge' }, body);
     const tag = el('g', { class: 'sf-tag' }, body);
@@ -74,7 +106,7 @@ export function mount({ host, themes, root = '', orient = 'side', selected = nul
     const label = el('text', { class: 'sf-label', 'dominant-baseline': 'central', 'font-family': `'${t.title.family}', serif` }, tag);
     if (t.title.weight) label.setAttribute('font-weight', t.title.weight);
     label.textContent = t.id;
-    leaves.push({ t, i, leaf, body, img, tag, slip, label, center: 0 });
+    leaves.push({ t, i, leaf, body, img, print, tag, slip, label, center: 0 });
 
     leaf.addEventListener('click', () => select(t.id, true));
     leaf.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') peek(t); });
@@ -110,7 +142,7 @@ export function mount({ host, themes, root = '', orient = 'side', selected = nul
       L.center = mid + (L.i - (n - 1) / 2) * W * open;
       L.leaf.setAttribute('transform', `rotate(${L.center.toFixed(3)})`);
       // el collage queda derecho aunque el gajo gire
-      L.img.setAttribute('transform', `rotate(${(-L.center).toFixed(3)} 67 0)`);
+for (const x of [L.print, L.img]) x.setAttribute('transform', `rotate(${(-L.center).toFixed(3)} 67 0)`);
     });
   }
 
@@ -130,16 +162,17 @@ export function mount({ host, themes, root = '', orient = 'side', selected = nul
     });
   }
 
+  // el proun a color se pide cuando se va a ver; los demás, cuando la página ya descansa
+  let ready = false;
   function paintImages() {
-    const dark = theme.dark;
-    leaves.forEach(L => {
-      const p = L.t.proun;
-      if (p) L.img.setAttribute('href', root + (dark ? p.dark : p.light));
-    });
+    leaves.forEach(L => { if (ready || L.t === cur || L.leaf.classList.contains('is-peek')) L.img.setAttribute('href', thumb(L.t, theme.dark ? '-dark' : '-light')); });
   }
+  const settle = () => (window.requestIdleCallback || setTimeout)(() => { ready = true; paintImages(); });
+  if (document.readyState === 'complete') settle(); else addEventListener('load', settle, { once: true });
 
   function peek(t) {
     leaves.forEach(L => L.leaf.classList.toggle('is-peek', !!t && L.t === t));
+    if (t && !ready) paintImages();
     onPeek(t || cur);
   }
 
@@ -153,6 +186,7 @@ export function mount({ host, themes, root = '', orient = 'side', selected = nul
       x.leaf.setAttribute('aria-checked', on);
       x.leaf.setAttribute('tabindex', on ? 0 : -1);
     });
+    if (!ready) paintImages();
     if (open < 0.5) unfold();
     onSelect(L.t, user);
   }
@@ -176,7 +210,6 @@ export function mount({ host, themes, root = '', orient = 'side', selected = nul
   function setOrient(o) { if (o === orient) return; orient = o; svg.dataset.orient = o; layout(); placeTags(); }
 
   svg.dataset.orient = orient;
-  paintImages();
   onTheme(paintImages);
   if (selected) select(selected);
   else leaves[0].leaf.setAttribute('tabindex', 0);
