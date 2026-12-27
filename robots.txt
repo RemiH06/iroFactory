@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://irofactory.remlam.dev/sitemap.xml
