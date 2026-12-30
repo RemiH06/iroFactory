@@ -16,9 +16,9 @@ export function mount({ host, deidades, libros }) {
 <article class="ex-parada" id="gemas" data-pose="gemas" data-lado="1" data-voz>
   <div class="panel">
     <h2 id="h-deidades" tabindex="-1">Deidades</h2>
-    <p>Doce, más Issho. Cuando Seshat repartió los meses, cada quien les dio algo a sus hermanos: Eon, las figuras; Nuskustra, los colores; Nuna, las gemas.</p>
-    <p>Aquí está cada gema, tallada en la figura y del color de su deidad. Toca una para abrir su ficha.</p>
-    <p class="de-pie">Cada deidad tiene su Genio, porque el pecado es la virtud llevada a un extremo.</p>
+    <p>Son doce deidades, además de Issho, que las creó. Cuando Seshat repartió los meses, cada quien les regaló algo a sus hermanos. Eon les dio las figuras, por ejemplo, y Nuna les dio las gemas.</p>
+    <p>Cada gema tiene la figura y el color de su deidad. Toca una para abrir su ficha.</p>
+    <p class="de-pie">Cada deidad tiene también un Genio, que nace cuando su virtud llega al extremo y se vuelve pecado.</p>
   </div>
 </article>
 <article class="ex-parada de-ficha" id="deidad" data-pose="ficha" data-lado="1" data-voz><div class="panel" id="de-hoja"></div></article>

@@ -14,8 +14,8 @@ export function mount({ host, escenarios, epocas, duda = '' }) {
 <article class="ex-parada" id="los-seis" data-pose="frascos" data-lado="1" data-voz>
   <div class="panel">
     <h2 id="h-escenarios" tabindex="-1">Escenarios</h2>
-    <p>Seis lugares de Oliviria, cada uno en sus cuatro estaciones. Cuelgan de la planta en frascos; al bajar, el año les pasa a los seis a la vez.</p>
-    <p>Toca uno para entrar.</p>
+    <p>Estos son seis lugares de Oliviria. Cada uno está dentro de un frasco que cuelga de la planta, y conforme bajas la página pasa por las cuatro estaciones.</p>
+    <p>Toca un frasco para ver el lugar de cerca.</p>
     ${duda ? `<p class="ex-duda"><b>Por confirmar.</b> ${esc(duda)}</p>` : ''}
   </div>
 </article>

@@ -48,6 +48,10 @@ body.gl.dark::before { mix-blend-mode: screen; opacity: .35; filter: invert(1); 
 .gl-mode:hover { border-color: var(--text2); }
 .gl-mode:active { transform: translateY(1px); }
 
+/* Zen Kaku no trae ↗ ni ▶, y el CSS de Bunny no da unicode-range a sus rebanadas numeradas: con un signo que falte, el
+   navegador baja las ~120 de ese peso buscándolo. Los íconos van en la letra del sistema. */
+:is(.gl-nav, .st-btn) [aria-hidden] { font-family: sans-serif; }
+
 /* ── Abanico ── */
 .gl-main { position: relative; z-index: 1; padding-top: var(--top); }
 .gl-fan { position: fixed; z-index: 10; left: 0; top: var(--top); bottom: 0; width: var(--fan-side); padding: 12px 0 12px 22px; }

@@ -37,6 +37,8 @@
 }
 .st-btn:hover { border-color: var(--text2); }
 .st-btn:active { transform: translateY(1px); }
+.st-btn [aria-hidden] { position: relative; top: 1px; }   /* la letra del sistema (gallery.css) asienta 1 px más arriba */
+.st-stop { width: 13px; height: 13px; margin: 0 1px; background: currentColor; }
 .st-btn-solid { background: var(--text); color: var(--bg); border-color: var(--text); }
 .st-btn-solid:hover { background: color-mix(in oklab, var(--text) 86%, var(--t)); }
 .st-btn[aria-pressed="true"] { border-color: var(--t); }

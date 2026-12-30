@@ -31,7 +31,7 @@ export function mount({ host, id, before, after, beforeLabel = 'antes', afterLab
   play?.addEventListener('click', () => {
     const on = !iframe;
     play.setAttribute('aria-pressed', on);
-    play.innerHTML = on ? '<span aria-hidden="true">■</span> Detener' : '<span aria-hidden="true">▶</span> Ver en vivo';
+    play.innerHTML = on ? '<span class="st-stop" aria-hidden="true"></span> Detener' : '<span aria-hidden="true">▶</span> Ver en vivo';
     frame.classList.toggle('is-live', on);
     if (!on) { iframe.remove(); iframe = null; return; }
     iframe = document.createElement('iframe');

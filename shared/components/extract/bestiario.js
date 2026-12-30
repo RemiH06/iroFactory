@@ -16,7 +16,7 @@ export function mount({ host, estratos, bichos, fichas, otras, plantas, organos 
 <article class="ex-parada be-indice" id="estratos" data-pose="bichos" data-lado="1" data-voz>
   <div class="panel">
     <h2 id="h-bestiario" tabindex="-1">Bestiario</h2>
-    <p>Las criaturas del mundo se ordenan en diez estratos, de las proteínas a las bestias que cazan bestias.</p>
+    <p>Las criaturas del mundo se clasifican en diez estratos. El más bajo es el de las proteínas y el más alto es el de las bestias que cazan a otras bestias.</p>
     <ol class="be-piramide" reversed>${estratos.toReversed().map(e => `<li><button type="button" data-n="${e.n}" aria-pressed="${e.n === 6}"><i style="--w:${(1 - e.n * .092).toFixed(3)}" aria-hidden="true"></i><b>${e.n}</b><span>${esc(e.nombre)}${e.caza ? `<small>${esc(e.caza)}</small>` : ''}</span></button></li>`).join('')}</ol>
     <p class="be-quien" aria-live="polite"></p>
     ${sinEstrato.length ? `<p class="be-sin">Sin estrato todavía: ${sinEstrato.map(b => `<a href="#${b.id}"><i>${esc(b.nombre)}</i></a>`).join(', ').replace(/,([^,]*)$/, ' y$1')}.</p>` : ''}
@@ -43,7 +43,7 @@ ${bichos.map((b, k) => `<article class="ex-parada be-bicho" id="${b.id}" data-po
 <article class="ex-parada be-corona" id="herbario" data-pose="corona" data-lado="1" data-voz aria-labelledby="h-herbario">
   <div class="panel">
     <h3 id="h-herbario" tabindex="-1">Herbario</h3>
-    <p>Las veintiuna plantas de la corona, de la más antigua a la más compleja. Ocho dan nombre a un libro.</p>
+    <p>La corona tiene veintiuna plantas, ordenadas de la más antigua a la más compleja. Ocho de ellas le dan nombre a un libro.</p>
     <ol class="be-plantas">${plantas.map((p, i) => `<li><button type="button" data-i="${i}" aria-pressed="${!i}"${p[3] ? ` data-parte="${p[3]}"` : ''}>${esc(p[0])}</button></li>`).join('')}</ol>
     <p class="be-planta" aria-live="polite"></p>
   </div>

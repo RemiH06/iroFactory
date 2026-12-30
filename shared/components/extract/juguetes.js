@@ -16,11 +16,11 @@ export function mount({ host, savia, zonas, fechas, razas, mezclas, dudaRazas = 
 <article class="ex-parada ju-portada" id="los-juguetes" data-pose="juegos" data-lado="1" data-voz>
   <div class="panel">
     <h2 id="h-juguetes" tabindex="-1">Juguetes</h2>
-    <p>${{ 2: 'Dos', 3: 'Tres', 4: 'Cuatro' }[PARADAS.length - 1]} cosas de la saga que se usan con las manos. Toca una para abrirla.</p>
+    <p>${{ 2: 'Dos', 3: 'Tres', 4: 'Cuatro' }[PARADAS.length - 1]} juguetes interactivos hechos con datos de la saga. Toca uno para abrirlo.</p>
     <dl class="ex-datos">
-      ${savia ? '<div><dt><a href="#savia">Savia</a></dt><dd>Qué cambia en los libros siguientes cuando cambia un hecho.</dd></div>' : ''}
-      <div><dt><a href="#anillos">Anillos</a></dt><dd>Un tronco que se lee como calendario, de ${año(zonas[0][0])} a ${ultima}.</dd></div>
-      <div><dt><a href="#tus-ojos">Tus ojos</a></dt><dd>Uno o dos colores dicen raza, magia y mandamiento.</dd></div>
+      ${savia ? '<div><dt><a href="#savia">Savia</a></dt><dd>Muestra qué cambia en los libros siguientes cuando cambia un hecho.</dd></div>' : ''}
+      <div><dt><a href="#anillos">Anillos</a></dt><dd>La línea de tiempo de la saga, marcada en los anillos de un tronco. Va de ${año(zonas[0][0])} a ${ultima}.</dd></div>
+      <div><dt><a href="#tus-ojos">Tus ojos</a></dt><dd>Elige el color de cada ojo para ver qué raza, magia y mandamiento le tocan.</dd></div>
       ${eslabones ? '<div><dt><a href="#segadora">Segadora</a></dt><dd>Seis herramientas que se encadenan en una guadaña.</dd></div>' : ''}
     </dl>
   </div>
@@ -28,7 +28,7 @@ export function mount({ host, savia, zonas, fechas, razas, mezclas, dudaRazas = 
 ${savia ? `<article class="ex-parada ju-parada" id="savia" data-pose="savia" data-lado="1" data-voz aria-labelledby="h-savia">
   <div class="panel">
     <h3 id="h-savia" tabindex="-1">Savia</h3>
-    <p class="ju-entra">Elige un hecho: la savia sale de su libro y sube a los que cambian con él. Punteada, lo que está por confirmar.</p>
+    <p class="ju-entra">Elige un hecho para ver qué libros cambian con él. La savia sale de su libro y sube hasta ellos, y se ve punteada si algo está por confirmar.</p>
     <div class="ju-libros" role="group" aria-label="Libro"></div>
     <div class="ju-hechos"></div>
     <details class="ju-apunta"><summary>Apuntar un hecho</summary><form>
@@ -82,7 +82,7 @@ ${savia ? `<div class="es-frascos ju-organos" data-voz aria-hidden="true">${libr
   const cerca = (x, d) => { let m = d, k = null; R.forEach((q, i) => { if (Math.abs(q - x) < m) { m = Math.abs(q - x); k = i; } }); return k; };   // la fecha más próxima, si está a menos de `d`
   function lee(x, i = null, desdeRiel = false, sinGiro = false) { // `x`: radio que se lee; `i`: la fecha exacta, si se llegó con los botones
     r = Math.min(1, Math.max(0, x)); en = i ?? Math.max(0, R.findLastIndex(q => q <= r + .003)); exacto = i !== null; const f = fechas[en], z = zonas[zona(r)], a = anio(r), l = f.l && de[f.l], sigue = fechas[en + 1];
-    escala.textContent = r < zonas[0][3] ? 'La médula no cuenta años.' : `Aquí cada anillo son ${cifra(z[2])} años.`; const cual = a === null ? 'Sin fecha' : a > ultima + .9 ? `Después de ${ultima}` : mayus(año(Math.round(a / (z[2] / 20)) * (z[2] / 20) || 0));
+    escala.textContent = r < zonas[0][3] ? 'En la médula todavía no se cuentan los años.' : `En esta zona, cada anillo equivale a ${cifra(z[2])} años.`; const cual = a === null ? 'Sin fecha' : a > ultima + .9 ? `Después de ${ultima}` : mayus(año(Math.round(a / (z[2] / 20)) * (z[2] / 20) || 0));
     fecha.innerHTML = exacto ? `<p class="ju-cuando">${esc(f.f)}</p><h4>${esc(f.t)}</h4>${l ? `<p><a href="#${l.parte}" data-tinte="${l.id}">100% ${l.sabor} Extract</a></p>` : ''}${f.n ? `<p>${esc(f.n)}</p>` : ''}${f.duda ? `<p class="ex-duda"><b>Por confirmar.</b> ${esc(f.duda)}</p>` : ''}${f.por ? '<p class="ex-falta">Sin escribir.</p>' : ''}`
       : `<p class="ju-cuando">${cual}</p><h4>${sigue ? 'Anillos sin fecha' : 'Corteza'}</h4><p>${sigue ? `Queda entre «${esc(f.t)}» y «${esc(sigue.t)}».` : `La saga termina en ${ultima}.`}</p>`;
     if (!desdeRiel) riel.value = Math.round(r * 1000); riel.parentElement.style.setProperty('--x', r.toFixed(3)); riel.setAttribute('aria-valuetext', exacto ? `${f.f}: ${f.t}` : cual); antes.disabled = en === 0 && exacto; sig.disabled = en === fechas.length - 1; cuenta.textContent = `${en + 1} de ${fechas.length}`; placa.textContent = exacto ? f.f : cual; placa.dataset.i = exacto ? en : -1; H?.util.anillo(r, exacto ? en : -1, sinGiro); pide(); }
@@ -96,7 +96,7 @@ ${savia ? `<div class="es-frascos ju-organos" data-voz aria-hidden="true">${libr
   // ── Segadora ──
   let muestra = () => {}, alUnir = () => {}, sel = -1, modo = 'sueltos', ponE = () => {}; if (eslabones) {
   const elG = $('#segadora'), modos = [...elG.querySelectorAll('[name=ju-seg]')], piezas = [...elG.querySelectorAll('[data-k]')], uniones = [...elG.querySelectorAll('.ju-une')], ficha = elG.querySelector('.ju-eslabon'), pista = elG.querySelector('.ju-pista');
-  const PISTA = { sueltos: 'Arrastra cada pieza hasta su vecina: solo se enganchan en su orden.', encadenada: 'Los seis eslabones, unidos por cadena. Jala uno.', apretada: 'La cadena se recoge y las seis piezas hacen una sola guadaña. Arrastra para girarla.' };
+  const PISTA = { sueltos: 'Arrastra cada pieza hasta la que sigue. Solo se enganchan en su orden.', encadenada: 'Los seis eslabones están unidos por una cadena. Puedes jalar cualquiera.', apretada: 'La cadena se recoge y las seis piezas forman una sola guadaña. Arrastra el dibujo para girarla.' };
   function pintaS() { const U = H?.util.hay.guadana ? H.util.unidas : modo === 'sueltos' ? [0, 0, 0, 0, 0] : [1, 1, 1, 1, 1], n = U.filter(Boolean).length; uniones.forEach((b, j) => b.setAttribute('aria-pressed', !!U[j])); for (const m of modos) m.checked = m.value === modo; pista.textContent = PISTA[modo] + (modo === 'sueltos' && n ? ` Van ${n} de 5.` : ''); }
   function pon(m) { modo = m; H?.util.segadora(m); pintaS(); pide(); }
   ponE = (k, limpia) => { sel = limpia && sel === k ? -1 : k; piezas.forEach((b, i) => b.setAttribute('aria-pressed', i === sel)); const e = eslabones[sel]; ficha.innerHTML = e ? `<p><b>${esc(e.d)}</b> ${esc(e.lema)}</p>${e.quien ? `<p>${esc(e.quien)}</p>` : ''}` : '<p>Elige una pieza para ver qué es.</p>'; H?.util.eligeEslabon(sel); pide(); };
