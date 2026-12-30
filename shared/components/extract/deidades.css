@@ -1,0 +1,82 @@
+/* Las deidades: la lámina de gemas y la ficha con sus tres vistas. */
+.dioses { position: relative; }
+.dioses .de-pie { color: var(--text2); }
+.de-ficha .panel { padding-block: 88px 104px; }
+.de-cara { display: flex; flex-direction: column; gap: 14px; }
+.de-cara h3 { font-size: clamp(2.8rem, 5vw, 4.4rem); letter-spacing: -.015em; }
+.de-cara h3:focus { outline: none; }
+.de-cara .co-fuerza { flex-wrap: wrap; } .de-cara .co-fuerza a { margin-left: auto; font-size: .95rem; padding-block: 4px; }
+
+/* Vistas de una ficha (también las usan los libros) */
+.ex-vistas { display: flex; gap: 22px; border-bottom: 1px solid var(--border); }
+.ex-vistas button { font: 500 1.28rem/1 var(--titulo); min-height: 44px; padding: 0 2px; background: none; border: 0; color: var(--text2); cursor: pointer; position: relative; transition: color .2s; }
+.ex-vistas button::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--accent); scale: 0 1; transform-origin: 0 50%; transition: scale .45s var(--salida); }
+.ex-vistas [aria-selected=true] { color: var(--text); } .ex-vistas [aria-selected=true]::after { scale: 1 1; }
+@media (hover: hover) { .ex-vistas button:hover { color: var(--text); } }
+.ex-vista { display: flex; flex-direction: column; gap: 12px; } .ex-vista[hidden] { display: none; }
+
+/* Soneto */
+.de-genero { color: var(--text2); font-style: italic; font-size: .97rem; }
+.de-soneto { display: grid; gap: .62em; font-size: 1.04rem; line-height: 1.44; }
+.verso { display: block; position: relative; padding-left: 1.1em; text-indent: -1.1em; }
+.verso[data-n]::before { content: attr(data-n); position: absolute; right: 100%; margin-right: .3em; text-indent: 0; font-size: .74em; line-height: 1.95; color: var(--text2); }
+.nace .verso { animation: verso .55s var(--salida) backwards; animation-delay: calc(var(--i) * 26ms + 60ms); }
+@keyframes verso { from { opacity: 0; translate: 10px 0; } }
+
+/* Dones: el signo dice qué hermano lo dio */
+.de-dones { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+.de-dones > div { padding: 6px 0 7px; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); min-width: 0; }
+.de-dones dt { display: flex; align-items: center; color: var(--text2); font-size: .88rem; line-height: 1.2; }
+.de-dones dd { font: 500 1.16rem/1.15 var(--titulo); padding-left: 26px; overflow-wrap: anywhere; }
+.de-quien { display: grid; place-items: center; width: 26px; height: 26px; margin: -3px 0 -3px -4px; color: var(--text2); flex: none; } .de-quien svg { width: 15px; overflow: visible; }
+.de-dones dt a.de-quien { position: relative; } .de-dones dt a.de-quien::after { content: ''; position: absolute; inset: -6px -9px -12px; }
+@media (hover: hover) { a.de-quien:hover { color: var(--accent); } a.de-quien:hover svg { scale: 1.3; } }
+.de-color { display: inline-block; width: .72em; height: .72em; margin-right: .38em; background: var(--k); border: 1px solid var(--text2); border-radius: 50%; }
+.de-porque, .de-nota { font-size: .97rem; line-height: 1.45; } .de-porque b, .de-linea b { font-weight: 600; } .de-linea { font-size: .97rem; line-height: 1.45; color: var(--text2); } .de-linea b { color: var(--text); }
+
+/* Genio: de la virtud al extremo */
+.de-genio { font: 500 2.2rem/1 var(--titulo); color: var(--accent); } .de-genio small { font: 400 .95rem/1 var(--cuerpo); color: var(--text2); white-space: nowrap; }
+.de-extremo { display: grid; grid-template-columns: 1fr 1fr; align-items: baseline; font: 500 1.28rem/1 var(--titulo); }
+.de-pecado { text-align: right; } .de-virtud { opacity: calc(1 - .30 * var(--x)); } .de-pecado { opacity: calc(.70 + .30 * var(--x)); color: color-mix(in srgb, var(--accent) calc(var(--x) * 100%), var(--text)); }
+.de-extremo input { grid-column: 1 / -1; appearance: none; width: 100%; height: 44px; margin: -4px 0 -6px; background: linear-gradient(var(--text), var(--text)) 0 50% / 100% 1px no-repeat, linear-gradient(var(--accent), var(--accent)) 0 50% / calc(var(--x) * 100%) 5px no-repeat; cursor: ew-resize; touch-action: pan-y; }
+.de-extremo input::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); box-shadow: 0 0 0 3px var(--bg), inset 0 0 0 4px var(--bg), inset 0 0 0 12px var(--accent); }
+.de-extremo input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); border: 4px solid var(--bg); outline: 2px solid var(--accent); }
+
+/* La lámina: cada nombre es el botón de su gema, y el botón la cubre */
+.de-gemas a { position: fixed; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--text); white-space: nowrap; }
+.de-gemas b { font: 500 1.28rem/1.1 var(--titulo); text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color .2s; } .de-gemas i { font-size: .86rem; line-height: 1.3; color: var(--text2); }
+@media (hover: hover) { .de-gemas a:hover b { text-decoration-color: currentColor; } }
+.de-rotulos span::before { content: ''; position: absolute; inset: -1px -5px; z-index: -1; background: var(--bg); border-radius: 6px; box-shadow: 0 0 9px 5px var(--bg); opacity: .95; }
+.de-rotulos span { position: fixed; left: 0; top: 0; font: 500 1.28rem/1.1 var(--titulo); color: var(--text); white-space: nowrap; pointer-events: none; } .de-rotulos i { display: block; font: italic 400 .86rem/1.3 var(--cuerpo); color: var(--text2); }
+body:not(.con-lienzo, .sin-lienzo) :is(.de-gemas, .de-rotulos, .es-frascos) { visibility: hidden; }   /* mientras carga no hay dibujo donde colgar los nombres */
+.con-lienzo :is(.de-gemas, .de-rotulos) { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; } .con-lienzo :is(.de-gemas, .de-rotulos).ve { opacity: 1; visibility: visible; transition: opacity .5s; } .de-gemas.ve a { pointer-events: auto; }
+
+#guias [data-voz] { stroke: var(--text); stroke-width: 1.3; } #guias circle[data-voz] { fill: var(--text); stroke: var(--bg); stroke-width: 1.5; } #guias [data-voz].ve { opacity: 1; filter: drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 2px var(--bg)); }
+/* La tira de signos, con la de Issho al final */
+.de-signos ol { background: var(--bg); }
+.de-signos ol { grid-template-columns: repeat(13, 1fr); } .de-signos a polygon, .de-signos a circle { fill: none; stroke: currentColor; stroke-width: .17; transition: fill .4s; } :is(.de-signos, .de-quien, .co-fuerza) circle { fill: none; stroke: currentColor; stroke-width: .17; } :is(.de-signos, .de-quien, .co-fuerza) .lleno { fill: currentColor; stroke: none; } .de-quien polygon { fill: none; stroke: currentColor; stroke-width: .2; }
+.de-signos [aria-current] polygon { fill: var(--k); }
+[data-k="13"] { --k: #7A4FB0; }
+.con-lienzo.en-cosmos:not(.indice-abierto) .co-signos.de-signos { opacity: 0; visibility: hidden; } .con-lienzo.en-ficha:not(.indice-abierto) .co-signos.de-signos { opacity: 1; visibility: visible; transition: opacity .5s; }
+.en-ficha .ex-marca::before, .en-gemas .ex-marca::before { opacity: .94; }
+
+@media (max-height: 820px) and (min-width: 621px) { .de-ficha .panel { padding-block: 72px 100px; } .de-cara { gap: 10px; } .de-cara h3 { font-size: clamp(2.4rem, 4vw, 3.2rem); } .de-soneto { font-size: 1rem; line-height: 1.38; gap: .5em; } .de-dones > div { padding: 4px 0 5px; } }
+@media (max-width: 620px), (max-aspect-ratio: 1/1) {
+  .de-ficha .panel, .de-ficha[data-lado="1"] .panel { padding-bottom: 74px; } .de-cara { gap: 7px; }
+  .de-cara h3 { font-size: clamp(2.1rem, 9.5vw, 3.4rem); } .ex-vistas button { font-size: 1.18rem; }
+  .de-soneto { font-size: .95rem; line-height: 1.36; gap: .42em; } .de-genero { font-size: .9rem; } .ex-vista { gap: 8px; }
+  .de-dones { gap: 0 14px; } .de-dones > div { padding: 3px 0 4px; } .de-dones dd { font-size: 1.05rem; } .de-dones dt { font-size: .84rem; } .de-porque, .de-linea, .de-nota { font-size: .9rem; line-height: 1.38; }
+  #gemas .panel { padding-top: 66svh; gap: 8px; } #gemas h2 { font-size: 2.1rem; } #gemas p { font-size: .95rem; line-height: 1.4; } #gemas .de-pie { display: none; }
+  .de-gemas b { font-size: 1.06rem; } .de-gemas i { display: none; } .de-genio { font-size: 1.8rem; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .de-signos { display: none; } .de-ficha .panel { padding-block: 66px 24px; } .de-gemas b { font-size: .95rem; } .de-gemas i { display: none; } }
+@media (prefers-reduced-motion: reduce) { .nace .verso { animation: none; } }
+/* Sin lienzo: los nombres quedan como una lista */
+.sin-lienzo .de-gemas { display: flex; flex-wrap: wrap; gap: 4px 20px; max-width: 640px; margin: 0 auto; padding: 0 24px; pointer-events: auto; } .sin-lienzo .de-gemas a { position: static; padding: 6px 0; align-items: flex-start; } .sin-lienzo .de-rotulos, .sin-cosmos :is(.de-gemas, .de-rotulos) { display: none; }
+.de-rotulos span:empty { display: none; }
+/* Lo que corre por debajo de la tira se desvanece antes de llegar a ella */
+.de-signos ol { position: relative; } .de-signos ol::before { content: ''; position: absolute; inset: -30px 0 calc(100% + 1px); background: linear-gradient(transparent, var(--bg)); pointer-events: none; opacity: 0; transition: opacity .3s; } .de-signos::after { content: ''; position: absolute; inset: 62px 8px 6px; background: var(--bg); box-shadow: 0 0 12px 10px var(--bg); opacity: 0; transition: opacity .3s; } .corre .de-signos ol::before, .corre .de-signos::after { opacity: 1; }
+@media (min-width: 621px) and (min-aspect-ratio: 1/1) { .en-ficha .ex-top::before { inset: 0 0 26px; } }
+@media (max-height: 900px) and (min-width: 621px) { .de-linea br { display: none; } .de-dones > div { padding: 4px 0 5px; } .ex-vista { gap: 10px; } }
+@media (max-height: 820px) and (min-width: 621px) { .de-dones > div { padding: 3px 0; } .de-porque, .de-linea, .de-cara .ex-duda { font-size: .92rem; line-height: 1.4; } .ex-vista { gap: 9px; } .de-ficha .panel { padding-block: 70px 96px; } }
+@media (max-width: 620px), (max-aspect-ratio: 1/1) { .de-signos::after { inset: 50px 0 0; box-shadow: none; } }   /* la tira mide 60 px aquí: el parche cubre lo que asoma debajo */

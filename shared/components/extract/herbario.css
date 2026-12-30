@@ -1,0 +1,72 @@
+/* El herbario: la planta va fija detrás y la página corre encima. El lienzo recibe la mano donde no hay texto. */
+#planta-lienzo { position: fixed; inset: 0; width: 100%; height: 100lvh; display: block; touch-action: pan-y; opacity: 0; transition: opacity 1.1s; z-index: 0; user-select: none; -webkit-user-select: none; }
+.con-lienzo #planta-lienzo { opacity: 1; }
+#guias { position: fixed; inset: 0; width: 100%; height: 100lvh; pointer-events: none; z-index: 2; }
+#guias path { fill: none; stroke: var(--text2); stroke-width: .8; }
+#guias :is(path, circle) { opacity: 0; transition: opacity .5s; }
+#guias .ve { opacity: .8; }
+#guias circle { fill: var(--c); }
+[data-parte=raiz] { --c: var(--raiz); } [data-parte=tallo] { --c: var(--tallo); } [data-parte=flor] { --c: var(--flor); } [data-parte=baya] { --c: var(--baya); }
+[data-parte=corteza] { --c: var(--corteza); } [data-parte=cactacea] { --c: var(--cactacea); } [data-parte=fruto] { --c: var(--fruto); } [data-parte=hoja] { --c: var(--hoja); }
+#aviso { position: fixed; left: 50%; bottom: 8vh; translate: -50% 0; z-index: 3; color: var(--text2); }
+#aviso:empty { display: none; }
+
+/* Encabezado: el título del libro que se lee */
+.ex-top { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: clamp(18px, 3.6vh, 34px) clamp(20px, 3.4vw, 52px); pointer-events: none; }
+.ex-top > * { pointer-events: auto; color: var(--text); }
+.ex-top::before { content: ''; position: absolute; inset: 0 0 -14px; z-index: -1; background: linear-gradient(var(--bg) 62%, transparent); opacity: 0; transition: opacity .4s; }
+.corre .ex-top::before { opacity: .96; }   /* el texto pasa por debajo */
+@media (max-width: 1359px) { .en-hoja .ex-top::before { opacity: .96; } }
+.ex-marca { font: 500 1.5rem/1 var(--titulo); text-decoration: none; display: flex; align-items: center; white-space: pre; min-height: 44px; }
+.ex-marca-sabor { display: inline-block; position: relative; width: 0; height: 1em; transition: width .6s var(--salida); }
+.ex-marca-sabor span { position: absolute; left: 0; top: 0; color: var(--accent); opacity: 0; translate: 0 .5em; transition: opacity .45s, translate .6s var(--salida); }
+.ex-marca-sabor span.va { opacity: 1; translate: 0 0; }
+.ex-mandos { display: flex; gap: 8px; }
+.ex-mandos button { font: 500 1.15rem/1 var(--titulo); min-height: 44px; padding: 0 16px; color: var(--text); background: color-mix(in srgb, var(--bg) 78%, transparent); border: 1px solid var(--border); border-radius: 2px; cursor: pointer; transition: border-color .2s, color .3s, background-color .3s; }
+@media (hover: hover) { .ex-mandos button:hover { border-color: var(--text); } }
+.ex-mandos button[hidden] { display: none; }
+
+/* Índice: los nombres alrededor de la planta */
+.ex-indice a { position: fixed; left: 0; top: 0; z-index: 4; padding: 4px 6px; min-height: 44px; text-decoration: none; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; will-change: transform; }
+.ex-indice a.ve { opacity: 1; visibility: visible; transition: opacity .5s; }
+.ex-indice a.izq { text-align: right; }
+.ex-indice b { display: block; font: 500 1.65rem/1 var(--titulo); color: var(--c); text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color .2s, color .3s; }
+.ex-indice i { display: block; font-size: .92rem; line-height: 1.35; color: var(--text2); transition: color .3s; }
+.ex-indice a:is(:hover, .sobre) b { text-decoration-color: currentColor; }
+.ex-capitulos { position: fixed; z-index: 4; left: 50%; bottom: clamp(16px, 3.4vh, 30px); translate: -50% 0; display: flex; gap: 4px 6px; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+.indice-abierto .ex-capitulos { opacity: 1; visibility: visible; transition: opacity .5s .25s; }
+.ex-capitulos a { font: 500 1.15rem/1 var(--titulo); color: var(--text); text-decoration: none; padding: 14px 10px; }
+.ex-capitulos a:hover, .ex-capitulos a[aria-current] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+
+/* La página */
+main { position: relative; z-index: 1; pointer-events: none; }
+.panel { pointer-events: auto; opacity: var(--v, 1); }
+.ex-portada { height: 100svh; }
+.ex-portada .panel { padding-top: clamp(84px, 13svh, 150px); text-align: center; color: var(--text); pointer-events: none; }
+.ex-portada h1 { font-size: clamp(3.6rem, 15.5vw, 15.5rem); letter-spacing: -.025em; line-height: .86; }
+.ex-portada p { text-wrap: balance; margin-top: clamp(14px, 2.4svh, 28px); font-size: clamp(1.05rem, 1.7vw, 1.45rem); color: var(--text2); padding-inline: 24px; }
+.ex-germina { height: 230svh; }
+.ex-entera { height: 170svh; }
+.ex-parada { height: calc(var(--alto, 100svh) + var(--quieta, 75svh)); }
+.ex-parada .panel { position: sticky; top: min(0px, calc(100svh - var(--alto, 100svh))); min-height: 100svh; width: min(440px, 40vw); margin-inline: clamp(24px, 7vw, 128px) auto; padding-block: 92px 56px; display: flex; flex-direction: column; justify-content: center; gap: 18px; color: var(--text); }
+.ex-parada[data-lado="1"] .panel { margin-inline: auto clamp(24px, 7vw, 128px); }
+.ex-parada h2 { font-size: clamp(2.8rem, 5vw, 4.6rem); letter-spacing: -.015em; }
+
+@media (max-width: 620px), (max-aspect-ratio: 1/1) {
+  #guias { display: none; }
+  .ex-top { padding: 12px 16px; }
+  .ex-marca { font-size: min(1.3rem, 4.5vw); } .ex-mandos button { font-size: 1.05rem; padding: 0 11px; white-space: nowrap; }
+  .ex-indice { position: fixed; inset: auto 0 0; z-index: 4; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 4px; padding: 0 14px max(14px, env(safe-area-inset-bottom)); pointer-events: none; }
+  .ex-indice a, .ex-indice a.izq { position: static; padding: 4px 2px; text-align: left; } .ex-indice a.ve { pointer-events: auto; }
+  .ex-indice b { font-size: 1.2rem; } .ex-indice i { font-size: .8rem; }
+  .ex-capitulos { bottom: auto; top: 70px; left: 0; right: 0; translate: 0 0; flex-wrap: wrap; justify-content: center; gap: 0; padding-inline: 12px; } .ex-capitulos a { padding: 12px 9px; font-size: 1.1rem; }
+  .ex-portada h1 { font-size: clamp(3.4rem, 23vw, 9rem); }
+  .ex-parada .panel, .ex-parada[data-lado="1"] .panel { width: auto; margin-inline: 22px; justify-content: flex-end; padding-block: 41svh 22px; gap: 11px; }
+  .ex-parada h2 { font-size: clamp(2.4rem, 11vw, 4rem); }
+}
+/* Sin WebGL: la página se lee igual, cada libro sobre su papel. */
+.sin-lienzo .ex-germina, .sin-lienzo .ex-entera { display: none; }
+.sin-lienzo .ex-parada { height: auto; background: var(--bg); } .sin-lienzo .ex-parada .panel { position: static; min-height: 0; width: auto; max-width: 640px; margin-inline: auto; padding-inline: 24px; }
+.sin-lienzo .ex-indice { display: none; }
+/* Teléfono acostado */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .ex-portada .panel { padding-top: 58px; } .ex-portada h1 { font-size: 26svh; } .ex-portada p { margin-top: 8px; font-size: 1rem; } .ex-top { padding-block: 10px; } .ex-indice b { font-size: 1.25rem; } .ex-indice i { display: none; } .ex-parada .panel { width: 46vw; margin-inline: 24px auto; padding-block: 64px 28px; } .ex-parada[data-lado="1"] .panel { margin-inline: auto 24px; } .ex-parada h2 { font-size: 2.2rem; } }

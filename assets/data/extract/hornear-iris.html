@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>hornear iris</title><body style="margin:0;background:#EFE6D2">
+<script type="module">
+import { pinta, entinta } from '../../../shared/components/extract/iris-pintor.js';
+import { ORDEN, REJA } from '../../../shared/components/extract/iris-tipos.js';
+import { RAZAS } from './juguetes.js';
+const G = 1024, S = 512, B = 176, cv = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), de = id => RAZAS.find(r => r.id === id);
+const chico = (im, n) => { let c = cv(im.width, im.height); c.getContext('2d').putImageData(im, 0, 0); while (c.width > n * 2) { const d = cv(c.width / 2, c.height / 2); d.getContext('2d').drawImage(c, 0, 0, d.width, d.height); c = d; } const d = cv(n, n), g = d.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, n, n); return d; };
+const hecho = {}; window.uno = id => { const im = pinta(id, G), raya = id === 'roja-oscura', pupila = { negra: .50, amarilla: .32 }[id] || .37; hecho[id] = { im, tinto: entinta(im, id, de(id).color, { raya, pupila }) }; return id; };
+window.junta = () => { const A = cv(S * REJA, S * REJA), a = A.getContext('2d'), T = cv(B * ORDEN.length, B), t = T.getContext('2d'); a.fillStyle = '#000'; a.fillRect(0, 0, A.width, A.height); ORDEN.forEach((id, i) => { a.drawImage(chico(hecho[id].im, S), i % REJA * S, (i / REJA | 0) * S); t.drawImage(chico(hecho[id].tinto, B), i * B, 0); }); return { 'iris.webp': A.toDataURL('image/webp', .90), 'iris-botones.webp': T.toDataURL('image/webp', .92) }; };
+window.muestra = (ids, n) => { document.body.innerHTML = ''; for (const id of ids) { const c = chico(hecho[id].tinto, n); document.body.append(c); } };
+document.body.dataset.ready = ORDEN.join();
+</script>

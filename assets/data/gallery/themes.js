@@ -4,7 +4,9 @@
 // en la marca). Rutas relativas a la raíz del repo. Después se corren
 // abanico.py (sus miniaturas) y tarjetas.mjs (la imagen para compartir).
 //
-// color   · el del gajo en la marca (shared/components/brand/brand.js)
+// color   · el del gajo en la marca (shared/components/brand/brand.js). Uno sin tono, como el blanco de extract, no
+//           tiñe a sus vecinos y va al final de la lista
+// mark    · el de los detalles sobre papel (viñetas, orilla del gajo elegido), si `color` ahí no se ve
 // title   · la letra de títulos del tema: archivo de assets/fonts o familia de Bunny
 // proun   · collage del tema por modo; `tint` lo pasa a duotono (forge no tiene proun)
 //           (mirai tampoco: lleva una lámina de su compositor de formas, _dev/mirai-lamina.html;
@@ -220,5 +222,18 @@ export const THEMES = [
     proun: { light: 'assets/img/rem/proun_light.webp', dark: 'assets/img/rem/proun_dark.webp' },
     palette: ['#0B0708', '#8E0F1E', '#EA3E53', '#EFE5E2', '#170C0E', '#B29A98'],
     env: { bg: '#0B0708', text: '#EFE5E2' },
+  },
+  {
+    id: 'extract', color: '#FBF9F4', mark: '#8E1B4A', born: '2026-12-29',
+    purpose: 'Sagas y mundos de ficción',
+    pitch: 'Una planta quimérica grabada en Three.js: raíz de taro, tallo de ruibarbo, corteza de canela y cinco especies más en sus ramas. Cada órgano es un libro de la saga «100% Extract» y la página entera se tiñe con su infusión.',
+    nav: 'La planta misma: se aleja entera, se elige un órgano y la cámara cae sobre él. Cada sección trae además su tira de signos.',
+    toy: 'Un tronco que se lee como calendario, de 112,000 a.c. a 2057, y dos ojos que cambian de color, de piel y de magia, cada uno por su lado.',
+    template: 'La biblia de un mundo: cosmogonía por instantes, fichas de deidades, escenarios en sus cuatro estaciones, bestiario por estratos y herbario.',
+    mode: 'día · alterno noche', fonts: 'Grenze · Literata',
+    title: { family: 'Grenze', bunny: 'grenze:500', weight: 500 },
+    proun: { light: 'assets/img/extract/proun_light.webp', dark: 'assets/img/extract/proun_dark.webp' },
+    palette: ['#EFE6D3', '#35242F', '#8E1B4A', '#69448C', '#6C4D09', '#1B5F53'],
+    env: { bg: '#EFE6D3', text: '#35242F' },
   },
 ];

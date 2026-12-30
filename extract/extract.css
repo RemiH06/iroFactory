@@ -1,0 +1,35 @@
+/* extract · la piel: papel de lámina de día, tinta nocturna de noche. Cada infusión trae la suya en tintes.css. */
+body, .dia {
+  --bg: #EFE6D3; --bg2: #E4D9C2; --text: #35242F; --text2: #5D4952; --accent: #8E1B4A; --border: #B8A896;
+  --ok: #1F6650; --warn: #6B4B08; --danger: #A3122E;
+  --raiz: #69448C; --tallo: #A71B40; --flor: #6C4D09; --baya: #353B90; --corteza: #81451B; --cactacea: #900D55; --fruto: #6C0E1D; --hoja: #1B5F53;
+}
+body.dark, .noche {
+  --bg: #17111F; --bg2: #251C31; --text: #EFE4EC; --text2: #B9A6BC; --accent: #FF8FC0; --border: #56465F;
+  --ok: #79DCC2; --warn: #F2D27A; --danger: #FF7F88;
+  --raiz: #C6A4F2; --tallo: #FF7896; --flor: #F2D27A; --baya: #9AA2FF; --corteza: #F0A060; --cactacea: #FF6DB8; --fruto: #FF7A78; --hoja: #79DCC2;
+}
+body {
+  --papel-dia: #EFE6D3; --papel-noche: #17111F;   /* los dos papeles a la vez: el lienzo pinta los dos durante el cambio de modo */
+  --titulo: Grenze, 'Iowan Old Style', serif; --cuerpo: Literata, Georgia, serif; --salida: cubic-bezier(.16, 1, .3, 1);
+  background: var(--bg); color: var(--text); font: 400 1.0625rem/1.6 var(--cuerpo); overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+html { scroll-behavior: auto; background: #EFE6D3; }
+:is(h1, h2, h3) { font-family: var(--titulo); font-weight: 500; line-height: 1; text-wrap: balance; }
+:is(h1, h2):focus { outline: none; }
+p { text-wrap: pretty; }
+a { color: var(--accent); text-underline-offset: 3px; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 2px; }
+.noche, .dia { transition: color .3s, border-color .3s; }
+
+/* Estados del texto de la saga */
+.ex-nada { color: var(--text2); font-style: italic; }
+.ex-duda, .ex-nota { font-size: .95rem; line-height: 1.5; color: var(--text); padding: .1em 0 .1em 1em; border-left: 3px double var(--warn); }
+.ex-duda b { color: var(--warn); font-weight: 600; }
+.ex-nota { border-left: 1px solid var(--border); }
+.ex-nota.roto { border-left: 3px dashed var(--danger); } .ex-nota.roto b { color: var(--danger); }
+.ex-nota.listo { border-left: 3px solid var(--ok); } .ex-nota.listo b { color: var(--ok); }
+.ex-falta { color: var(--text2); font-style: italic; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }

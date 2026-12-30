@@ -14,11 +14,12 @@
 .sf-crest { stop-color: var(--paper); stop-opacity: .16; }
 .sf-shade { fill: var(--ink); opacity: .08; }
 .sf-band { fill: var(--c); }
+.sf-leaf.is-pale:not(.is-peek, .is-sel) :is(.sf-print, .sf-shade) { opacity: .4; }   /* en un gajo blanco la tinta completa lo dejaba gris */
 .sf-edge { fill: none; stroke: var(--paper); stroke-width: .7; stroke-linejoin: round; }
 .sf-slip { fill: var(--ink); opacity: .6; transition: opacity .3s; }
 .sf-leaf:is(.is-peek, .is-sel) .sf-slip { opacity: .74; }
 .sf-label { fill: var(--paper); letter-spacing: .02em; pointer-events: none; }
-.sf-leaf.is-sel .sf-edge { stroke: var(--c); stroke-width: 1.4; }
+.sf-leaf.is-sel .sf-edge { stroke: var(--m, var(--c)); stroke-width: 1.4; }
 .sf-leaf:focus-visible .sf-edge { stroke: var(--accent); stroke-width: 2.2; }
 /* plegado, las tiras sobrarían: se ven todas encimadas */
 .sf.is-folded .sf-tag { opacity: 0; }

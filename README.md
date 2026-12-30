@@ -16,7 +16,7 @@
 
 ### General Description
 
-A personal collection of 16 self-contained HTML design themes for project documentation. Each theme ships as a single file with its own animated background, color system, typography, and semantic tokens. Intended as documentation skins for personal projects spanning algorithms, data science, creative writing, travel, music, embedded systems, and more.
+A personal collection of 17 self-contained HTML design themes for project documentation. Each theme ships as a single file with its own animated background, color system, typography, and semantic tokens. Intended as documentation skins for personal projects spanning algorithms, data science, creative writing, travel, music, embedded systems, and more.
 
 ```diff
 - These themes are for personal documentation use, not installable UI libraries.
@@ -43,6 +43,7 @@ A personal collection of 16 self-contained HTML design themes for project docume
 | ✝ | **rem** | UnifrakturMaguntia + Alegreya | A gothic cathedral in a forest at night, in black and red, walked through with the scroll in Three.js. Each stained-glass window of the nave holds a piece in its own color. Ships an artwork sheet, a salon wall, commissions and a certificate of authenticity. For art portfolios. |
 | 后 | **empress** | Italiana + Spectral | An imperial porcelain vase in a palace room painted entirely with code: cobalt on white by day, mirror black and gold by night. Every painted band is a section, and a simulated API cracks the vase on a 500. Ships an endpoint reference, a permission matrix with quotas and an error catalog. For APIs and services. |
 | ⁘ | **balam** | Gandhi Serif | The seated jaguar of the Dresden Codex in a painted Three.js jungle. Around it, painted murals: a parade of masked wrestlers, a two-out-of-three-falls match that actually plays, and stands that fill up with your guests. The page counts down to a party: every section is a moment before it, with its distance written in Maya bars and dots. Ships tickets with verifiable codes, a program that flags clashes, a poster in four formats and expense splitting. For parties and events. |
+| ❦ | **extract** | Grenze + Literata | A chimeric plant engraved in Three.js: taro root, rhubarb stalk, cinnamon bark and, on its branches, vanilla, blueberry, cherry, dragonfruit and mint. Every organ is a book of the *100% Extract* saga, and the whole page is infused with its color. Ships a cosmogony told in twelve instants, deity sheets, places through four seasons, a bestiary, a tree trunk that reads as a calendar and a pair of eyes that change race. For sagas and fictional worlds. |
 
 ## Repository Structure
 
@@ -81,7 +82,9 @@ iroFactory/
 │   └── index.html
 ├── empress/
 │   └── index.html
-└── balam/
+├── balam/
+│   └── index.html
+└── extract/
     └── index.html
 ```
 
@@ -92,5 +95,7 @@ Live preview at **[irofactory.remlam.dev](https://irofactory.remlam.dev)**
 ## License
 
 Distributed under the MIT License. See `LICENSE`.
+
+The exception is the *100% Extract* saga in the extract theme: its code is MIT, but its texts, names, characters and drawings are **all rights reserved** and can't be reused without permission.
 
 Some themes include third-party code, data and images (React Bits, WebGL-Fluid-Simulation, Motion, OpenStreetMap, Natural Earth, Smithsonian radiographs) that keep their own licenses. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

@@ -30,7 +30,7 @@ if (t) {
 } else {
   pon('#F1EEE7', '#1B1A24'); B.classList.add('solo'); const h = el('div', 'abanico'); h.style.cssText = 'left:34px;top:-48px;width:620px;height:700px'; const lista = id === 'travesia' ? THEMES.filter(x => x.born < '2026-06') : THEMES;
   espera.push(loadTitleFonts(THEMES, R)); const F = mount({ host: h, themes: lista, root: R });
-  el('div', 'texto', id === 'travesia' ? '<h1>la travesía</h1><p>Cómo se hicieron doce temas nacidos en cinco días de mayo</p>' : '<h1>iroFactory</h1><p>Dieciséis temas de documentación hechos a mano, cada uno con su mundo</p>'); document.querySelector('h1').style.fontSize = '118px';
+  el('div', 'texto', id === 'travesia' ? '<h1>la travesía</h1><p>Cómo se hicieron doce temas nacidos en cinco días de mayo</p>' : '<h1>iroFactory</h1><p>Diecisiete temas de documentación hechos a mano, cada uno con su mundo</p>'); document.querySelector('h1').style.fontSize = '118px';
   Promise.all(espera).then(() => { F.refit(); setTimeout(() => { B.dataset.lista = 1; }, 1800); });
 }
 el('div', 'marca', sensu({ mono: true, ink: 'currentColor', title: '' }) + (t || id === 'travesia' ? '<span>iroFactory</span>' : '')); if (!t) document.querySelector('.marca').style.left = '548px';

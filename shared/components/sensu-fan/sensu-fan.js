@@ -43,9 +43,15 @@ function lch(hex) {
 }
 // el color de reposo de cada gajo: la claridad y el croma se promedian mucho con los vecinos (son los
 // que saltaban) y el tono poco, para que cada tema siga en su color. Los amarillos van más claros: con la
-// claridad de los demás el oro se lee oliva. La lista ya viene en orden de tono
+// claridad de los demás el oro se lee oliva. La lista ya viene en orden de tono. Los que no tienen tono (un gajo
+// blanco) quedan fuera de la rueda: no aclaran a nadie, conservan su color y toman el tono del vecino para fundirse
 function ring(themes) {
-  const n = themes.length, c = themes.map(t => lch(t.color));
+  const all = themes.map(t => lch(t.color)), hued = all.filter(x => x[1] >= 0.03);
+  if (hued.length < all.length && hued.length) { let k = 0; const tones = wheel(hued); return all.map(x => (x[1] >= 0.03 ? tones[k++] : [x[0], x[1], tones[Math.max(0, k - 1)][2]])); }
+  return wheel(all);
+}
+function wheel(c) {
+  const n = c.length;
   for (let i = 1; i < n; i++) while (c[i][2] < c[i - 1][2] - 180) c[i][2] += 360;
   const soft = (k, times, turn = 0) => { let v = c.map(x => x[k]); while (times--) v = v.map((x, i) => ((i ? v[i - 1] : v[n - 1] - turn) + 2 * x + (i < n - 1 ? v[i + 1] : v[0] + turn)) / 4); return v; };
   const L = soft(0, 7), C = soft(1, 5), H = soft(2, 2, 360);
@@ -87,6 +93,7 @@ export function mount({ host, themes, root = '', orient = 'side', selected = nul
     }
     const leaf = el('g', { class: 'sf-leaf', role: 'radio', tabindex: -1, 'aria-checked': 'false', 'aria-label': `${t.id} · ${t.purpose}`, 'data-id': t.id }, fan);
     leaf.style.setProperty('--c', t.color);
+    if (t.mark) { leaf.style.setProperty('--m', t.mark); leaf.classList.add('is-pale'); }
     const tone = el('linearGradient', { id: `sf-tone-${t.id}`, gradientUnits: 'userSpaceOnUse', x1: 0, y1: -oy, x2: 0, y2: oy }, defs);
     [half(rest[Math.max(0, i - 1)], rest[i]), rest[i], half(rest[i], rest[Math.min(n - 1, i + 1)])].forEach((c, k) => { el('stop', { offset: k / 2 }, tone).style.stopColor = css(c); });
     const body = el('g', { class: 'sf-body' }, leaf);

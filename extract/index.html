@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<!--
+extract_theme · iroFactory · https://github.com/RemiH06/iroFactory
+Copyright (c) 2026 RemLam (@RemiH06). El código es MIT. Los textos, nombres, personajes y dibujos
+de la saga «100% Extract» no: todos los derechos reservados (ver LICENSE en el repo).
+-->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>extract_theme · sagas y mundos de ficción</title>
+<link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+<meta name="description" content="extract: tema de documentación para sagas y mundos de ficción. Una planta quimérica donde cada órgano es un libro, con su cosmogonía, sus deidades, escenarios y bestiario.">
+<link rel="canonical" href="https://irofactory.remlam.dev/extract/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="iroFactory">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="extract · sagas y mundos de ficción">
+<meta property="og:description" content="extract: tema de documentación para sagas y mundos de ficción. Una planta quimérica donde cada órgano es un libro, con su cosmogonía, sus deidades, escenarios y bestiario.">
+<meta property="og:url" content="https://irofactory.remlam.dev/extract/">
+<meta property="og:image" content="https://irofactory.remlam.dev/assets/img/tarjetas/extract.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tarjeta de extract: su nombre en la letra del tema junto a su proun.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=grenze:400,500,600|literata:400,400i,600&display=swap">
+<link rel="stylesheet" href="../shared/core/core.css">
+<link rel="stylesheet" href="../shared/components/doc-prose/doc-prose.css">
+<link rel="stylesheet" href="../shared/components/doc-specimen/doc-specimen.css">
+<link rel="stylesheet" href="extract.css">
+<link rel="stylesheet" href="../shared/components/extract/tintes.css">
+<link rel="stylesheet" href="../shared/components/extract/herbario.css">
+<link rel="stylesheet" href="../shared/components/extract/extractos.css">
+<link rel="stylesheet" href="../shared/components/extract/cosmos.css">
+<link rel="stylesheet" href="../shared/components/extract/deidades.css">
+<link rel="stylesheet" href="../shared/components/extract/mundo.css">
+<link rel="stylesheet" href="../shared/components/extract/juguetes.css">
+<link rel="stylesheet" href="../shared/components/extract/cuaderno.css">
+<script type="importmap">{ "imports": { "three": "../shared/vendor/three/three.module.min.js" } }</script>
+<link rel="modulepreload" href="../shared/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="../shared/components/extract/herbario.js">
+<link rel="modulepreload" href="../shared/components/extract/lienzo.js">
+<script type="module" async src="../shared/components/extract/arranque.js"></script>
+</head>
+<body>
+<canvas id="planta-lienzo" role="img" aria-label="Lámina de una planta quimérica: raíz de taro, tallo de ruibarbo, corteza de canela y, en sus ramas, flor de vainilla, moras azules, cerezas, pitahaya y hojas de menta."></canvas>
+<svg id="guias" aria-hidden="true"></svg>
+<p id="aviso" role="status"></p>
+
+<header class="ex-top">
+  <a class="ex-marca" href="#semilla" data-voz aria-label="100% Extract, al inicio">100% <span class="ex-marca-sabor" id="marca-sabor" aria-hidden="true"></span>Extract</a>
+  <div class="ex-mandos" data-voz>
+    <button type="button" id="abre-indice" aria-expanded="false" aria-controls="indice" hidden>La planta</button>
+    <button type="button" data-theme-toggle>Noche</button>
+  </div>
+</header>
+
+<nav class="ex-capitulos" id="capitulos" aria-label="Secciones" data-voz>
+  <a href="#semilla">Semilla</a><a href="#cosmogonia">Cosmogonía</a><a href="#deidades">Deidades</a><a href="#extractos">Extractos</a><a href="#escenarios">Escenarios</a><a href="#bestiario">Bestiario</a><a href="#juguetes">Juguetes</a><a href="#cuaderno">Cuaderno</a>
+</nav>
+<nav class="ex-indice" id="indice" aria-label="Partes de la planta"></nav>
+
+<main id="main">
+
+<section class="ex-portada" id="semilla" data-pose="semilla" aria-labelledby="h-semilla">
+  <div class="panel" data-voz>
+    <h1 id="h-semilla" tabindex="-1">100% Extract</h1>
+    <p>El herbario de Oliviria. Ocho libros, una sola planta.</p>
+    <noscript><p>La planta y las fichas se arman con JavaScript. Sin él solo se lee el Cuaderno, más abajo.</p></noscript>
+  </div>
+</section>
+<div class="ex-germina" aria-hidden="true"></div>
+
+<section class="ex-entera" id="planta" data-pose="planta" aria-label="La planta entera"></section>
+
+<section class="cosmos" id="cosmogonia" aria-labelledby="h-cosmogonia"></section>
+
+<section class="dioses" id="deidades" aria-labelledby="h-deidades"></section>
+
+<section class="ex-parada" id="extractos" data-pose="color" data-lado="1" data-voz aria-labelledby="h-extractos">
+  <div class="panel">
+    <h2 id="h-extractos" tabindex="-1">Los ocho extractos</h2>
+    <p>Cada libro es un sabor y una parte de la planta. La raíz es lo primero que ocurre y la hoja lo último: lo que hace un libro sube como savia a los siguientes.</p>
+    <p>La mora azul crece abajo porque es la parte temprana de la historia; la cereza, arriba, es la tardía.</p>
+  </div>
+</section>
+
+<div id="libros"></div>
+
+<section class="mundo" id="escenarios" aria-labelledby="h-escenarios"></section>
+
+<section class="mundo" id="bestiario" aria-labelledby="h-bestiario"></section>
+
+<section class="mundo" id="juguetes" aria-labelledby="h-juguetes"></section>
+
+<section class="ex-cuaderno" id="cuaderno" data-pose="fondo" data-voz aria-labelledby="h-cuaderno">
+  <div class="panel ex-hoja">
+    <h2 id="h-cuaderno" tabindex="-1">Cuaderno</h2>
+    <p class="ex-entrada">La base para documentar una saga: tinta, letra, piezas y texto corrido.</p>
+
+    <h3 id="paleta">Paleta</h3>
+    <div class="ex-muestras">
+      <div><span class="swatch-box" style="background:var(--bg)"><span class="swatch-hex" id="hex-bg"></span></span>papel</div>
+      <div><span class="swatch-box" style="background:var(--bg2)"><span class="swatch-hex" id="hex-bg2"></span></span>papel doblado</div>
+      <div><span class="swatch-box" style="background:var(--text)"><span class="swatch-hex" id="hex-text"></span></span>tinta</div>
+      <div><span class="swatch-box" style="background:var(--text2)"><span class="swatch-hex" id="hex-text2"></span></span>lápiz</div>
+      <div><span class="swatch-box" style="background:var(--accent)"><span class="swatch-hex" id="hex-accent"></span></span>acento</div>
+    </div>
+    <p>Las ocho infusiones. Toca una y esta hoja se tiñe con ella.</p>
+    <div class="ex-frascos" id="frascos" role="group" aria-label="Infundir la hoja"></div>
+    <figure class="ex-proun">
+      <div role="img" aria-label="Proun de extract: la planta quimérica armada con fotos recortadas, frente a una luna que de noche está rota en doce pedazos"><img src="../assets/img/extract/proun_light.webp" width="2400" height="1350" loading="lazy" decoding="async" alt=""><img src="../assets/img/extract/proun_dark.webp" width="2400" height="1350" loading="lazy" decoding="async" alt=""></div>
+      <figcaption>La planta en ocho papeles prestados: un vaso es la raíz; un ducto, el tallo; papel enrollado, la corteza; una chinche de agua, la flor; dos fantasmas de tela, las cerezas; unos hongos, las moras; un pez erizo, la pitahaya, y un brote, la menta. La luna es un plato, entero de día y roto en doce de noche.</figcaption>
+    </figure>
+
+    <div class="ex-dos">
+      <div><h3 id="letra">Letra</h3><div id="ex-letra"></div></div>
+      <div><h3 id="contraste">Contraste</h3><ul class="spec-contrast" id="ex-contraste"></ul></div>
+    </div>
+
+    <h3 id="piezas">Piezas</h3>
+    <div class="ex-dos">
+      <div>
+        <p class="ex-nota"><b>Nota.</b> Cada órgano de la planta viene de una sola especie.</p>
+        <p class="ex-duda"><b>Aviso.</b> La planta tarda unos segundos en brotar. El texto ya se puede leer.</p>
+        <p class="ex-nota roto"><b>Error.</b> Sin WebGL no hay dibujos, solo las fichas.</p>
+        <p class="ex-nota listo"><b>Listo.</b> Las veintiuna plantas del herbario tienen su lámina.</p>
+      </div>
+      <div>
+        <p class="ex-fila"><span class="ex-sello listo">listo</span><span class="ex-sello">nota</span><span class="ex-sello duda">aviso</span><span class="ex-sello roto">error</span></p>
+        <p class="ex-fila"><button class="ex-boton" type="button">Guardar</button><button class="ex-boton plano" type="button">Descartar</button><button class="ex-boton" type="button" disabled>No disponible</button></p>
+        <p class="ex-fila"><label class="ex-campo">Buscar en el herbario<input type="search" placeholder="Pitahaya"></label></p>
+      </div>
+    </div>
+    <div class="ex-tabla" tabindex="0" role="region" aria-label="De qué está hecha la planta">
+      <table><thead><tr><th scope="col">Libro</th><th scope="col">Órgano</th><th scope="col">Especie</th></tr></thead><tbody>
+        <tr><th scope="row">Taro</th><td>Raíz</td><td><i>Colocasia esculenta</i></td></tr>
+        <tr><th scope="row">Rhubarb</th><td>Tallo</td><td><i>Rheum rhabarbarum</i></td></tr>
+        <tr><th scope="row">Vanilla</th><td>Flor</td><td><i>Vanilla planifolia</i></td></tr>
+        <tr><th scope="row">Blueberry</th><td>Baya</td><td><i>Vaccinium corymbosum</i></td></tr>
+        <tr><th scope="row">Cinnamon</th><td>Corteza</td><td><i>Cinnamomum verum</i></td></tr>
+        <tr><th scope="row">Dragonfruit</th><td>Cactácea</td><td><i>Hylocereus undatus</i></td></tr>
+        <tr><th scope="row">Cherry</th><td>Fruto</td><td><i>Prunus avium</i></td></tr>
+        <tr><th scope="row">Mint</th><td>Hoja</td><td><i>Mentha</i></td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="doc-layout ex-prosa">
+      <article class="doc">
+        <h2 id="premisa">La premisa del mundo</h2>
+        <p class="doc-lede">Oliviria es el equivalente a la Tierra, y el universo que conocemos sería una versión lejanísima de esta historia.</p>
+        <p>Issho, unión de Demitar y Antitor, crea doce deidades de fuerzas naturales. Ellas se corrompen, se rebelan y quedan selladas, y Oliviria nace del sello.<sup id="ref1"><a href="#nota1" aria-label="Nota 1">1</a></sup> Cada libro ocurre más tarde, cuando los pueblos van resucitando a sus dioses y unos humanos excepcionales los enfrentan.</p>
+        <blockquote><p>No modificar el pasado. No escribir el futuro. Vivir el presente.</p><footer>Los tres cánones de Seshat</footer></blockquote>
+        <h3 id="temas">De qué trata</h3>
+        <ul>
+          <li><b>Creación y destrucción.</b> La dualidad de Demitar y Antitor se repite en cada dios y su Genio.</li>
+          <li><b>Finitud.</b> Solo se aprecia la vida finita.</li>
+          <li><b>Soledad y olvido.</b> Son los temas de Kali.</li>
+        </ul>
+        <h3 id="terminos">Términos</h3>
+        <dl><dt>Extracto</dt><dd>Cada libro: un sabor, una parte de la planta y un protagonista despertado.</dd><dt>Genio</dt><dd>El reverso de una deidad. El pecado es la virtud en un extremo.</dd></dl>
+        <details><summary>¿Por qué casi no hay espacio exterior?</summary><p>Porque los humanos forman una conciencia colectiva llamada evolución y deben apoyarse en este planeta.</p></details>
+        <section class="doc-notes" aria-label="Notas"><ol><li id="nota1">Está contado en la <a href="#cosmogonia">Cosmogonía</a>: doce instantes, uno por deidad. <a href="#ref1" aria-label="Volver al texto">↩</a></li></ol></section>
+      </article>
+      <nav class="doc-toc" aria-label="En esta página"></nav>
+    </div>
+
+    <footer class="ex-pie">
+      <p>© 2026 RemLam. Los textos, nombres, personajes y dibujos de la saga «100% Extract»: todos los derechos reservados. El código es MIT.</p>
+      <p>Tierra firme del orbe: Natural Earth, dominio público. Radiografía del pez erizo en el proun: Sandra Raredon, Smithsonian. Letras: Grenze y Literata, por Bunny Fonts.</p>
+      <p>extract · <a href="../">iroFactory</a> · <a href="https://github.com/RemiH06/iroFactory/blob/main/THIRD_PARTY_NOTICES.md" rel="noopener">avisos de terceros</a></p>
+    </footer>
+  </div>
+</section>
+
+</main>
+
+<script type="module">
+import { initTheme } from '../shared/core/core.js';
+import { LIBROS } from '../assets/data/extract/libros.js';
+import { PARADAS } from '../assets/data/extract/cosmogonia.js';
+import { DEIDADES } from '../assets/data/extract/deidades.js';
+import { mount as cosmos } from '../shared/components/extract/cosmos.js';
+import { mount as deidades } from '../shared/components/extract/deidades.js';
+import { ESCENARIOS, EPOCAS, ESTRATOS, BICHOS, FICHAS, OTRAS, PLANTAS } from '../assets/data/extract/mundo.js';
+import { mount as escenarios } from '../shared/components/extract/escenarios.js';
+import { mount as bestiario } from '../shared/components/extract/bestiario.js';
+import { ZONAS, FECHAS, RAZAS, MEZCLAS } from '../assets/data/extract/juguetes.js';
+import { mount as juguetes } from '../shared/components/extract/juguetes.js';
+import { mount as extractos } from '../shared/components/extract/extractos.js';
+import { mount as cuaderno } from '../shared/components/extract/cuaderno.js';
+import { mount as indice } from '../shared/components/extract/indice.js';
+import { mount as prosa } from '../shared/components/doc-prose/doc-prose.js';
+
+const $ = s => document.querySelector(s);
+const libros = extractos({ host: $('#libros'), libros: LIBROS });
+const instantes = cosmos({ host: $('#cosmogonia'), paradas: PARADAS, fichas: Object.fromEntries(DEIDADES.map(d => [d.k, d.id])) });
+const dioses = deidades({ host: $('#deidades'), deidades: DEIDADES, libros: LIBROS });
+const lugares = escenarios({ host: $('#escenarios'), escenarios: ESCENARIOS, epocas: EPOCAS });
+const fauna = bestiario({ host: $('#bestiario'), estratos: ESTRATOS, bichos: BICHOS, fichas: FICHAS, otras: OTRAS, plantas: PLANTAS, organos: Object.fromEntries(LIBROS.map(l => [l.parte, l])) });
+// Android pinta su barra de abajo, y lo que se asoma al esconderse la del navegador, con el fondo de la raíz: va del mismo papel que la cabecera, según el modo y el libro.
+const cabecera = $('.ex-top'), orilla = () => { document.documentElement.style.backgroundColor = getComputedStyle(cabecera).getPropertyValue('--bg'); }, mira = new MutationObserver(orilla);
+for (const e of [cabecera, document.body]) mira.observe(e, { attributeFilter: ['class', 'data-tinte'] }); orilla();
+initTheme({ altClass: 'dark', label: alt => (alt ? 'Día' : 'Noche'), aria: alt => (alt ? 'Cambiar a día' : 'Cambiar a noche') });
+const ind = indice({ indice: $('#indice'), boton: $('#abre-indice'), capitulos: $('#capitulos'), main: $('#main'), marca: '#marca-sabor', libros: LIBROS, antes: (id, a) => { dioses.elige(id); fauna.elige(id); libros.sube(id, a); } });
+const juegos = juguetes({ host: $('#juguetes'), zonas: ZONAS, fechas: FECHAS, razas: RAZAS, mezclas: MEZCLAS, libros: LIBROS, dioses: Object.fromEntries(DEIDADES.map(d => [d.nombre, 'deidad-' + d.id])), tiñe: (el, id, h) => { if (document.body.classList.contains('en-juegos')) ind.lee(el, id); h?.tiñe(el, id, .3, .5); } });
+const hoja = cuaderno({ libros: LIBROS, seccion: $('#cuaderno'), alTeñir: ind.lee });
+prosa();
+// La planta llega después: la página ya se puede leer.
+import('../shared/components/extract/herbario.js').then(m => m.mount({ canvas: $('#planta-lienzo'), main: $('#main'), indice: $('#indice'), guias: $('#guias'), aviso: $('#aviso'), libros: LIBROS, familias: juegos.familias, placas: { ...dioses.placas, frascos: lugares.placas, bichos: fauna.placas, ...juegos.placas }, ir: ind.ir, alCambiar: (el, tinte) => { ind.lee(el, tinte); instantes.lee(el); dioses.lee(el); lugares.lee(el); fauna.lee(el); juegos.lee(el); }, alPerder: () => ind.une(null) })).then(h => { dioses.une(h); libros.une(h); ind.une(h); lugares.une(h); fauna.une(h); juegos.une(h); hoja.une(h); });
+</script>
+</body>
+</html>

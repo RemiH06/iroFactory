@@ -84,7 +84,7 @@ export function mount({ themes, root = '', fonts = Promise.resolve(), onStep = (
     if (cur === t) return;
     const i = themes.indexOf(t);
     cur = t;
-    host.style.setProperty('--t', t.color);
+    host.style.setProperty('--t', t.mark || t.color);
     $('st-num').textContent = `${pad(i + 1)} / ${pad(n)}`;
     const name = $('st-name');
     name.textContent = t.id;

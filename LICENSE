@@ -19,3 +19,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+--------------------------------------------------------------------------------
+Exception: the "100% Extract" saga
+
+The MIT License above covers the source code only. It does not cover the
+creative work of the "100% Extract" saga shown by the extract theme: its story
+texts, world, names, characters, deities and creatures, and its drawings and
+images, wherever they appear in this repository, in particular in extract/,
+assets/data/extract/, assets/img/extract/, assets/img/abanico/extract*.webp and
+assets/img/tarjetas/extract.jpg, and in the figures that
+shared/components/extract/ draws.
+
+Copyright (c) 2026 RemLam (@RemiH06). All rights reserved. No permission is
+granted to copy, publish, adapt, translate or distribute them without written
+permission from the author. Third-party material in that theme keeps its own
+license (see THIRD_PARTY_NOTICES.md).
