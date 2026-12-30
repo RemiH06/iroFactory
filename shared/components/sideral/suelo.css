@@ -1,0 +1,12 @@
+/* sideral · la superficie, sobre la base común de doc-prose */
+.suelo { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; top: 36vh; overflow: auto; overscroll-behavior: contain; visibility: hidden; opacity: 0; will-change: transform, opacity; contain: strict; background: linear-gradient(transparent, var(--suelo) 72px); }
+.suelo:focus-visible { outline: none; } .suelo.tecla:focus-visible .doc { box-shadow: -2px 0 var(--accent); } .suelo.firme { pointer-events: auto; } .suelo:not(.firme) { pointer-events: none; }
+.suelo .doc { max-width: 68ch; margin: 0 auto; padding: 84px 20px 120px; font-size: 18px; line-height: 1.6; overflow-wrap: anywhere; } .suelo .doc > * { content-visibility: auto; contain-intrinsic-size: auto 90px; }
+.doc img { max-width: 100%; height: auto; transition: opacity .3s; } .suelo:not(.firme) .doc img { visibility: hidden; opacity: 0; } /* descifrar imágenes a medio aterrizaje trababa el vuelo */
+.suelo .doc :is(h1, h2, h3, h4) { font-weight: 400; line-height: 1.15; margin: 1.5em 0 .5em; scroll-margin-top: 80px; } .suelo .doc h1 { font-size: 46px; } .suelo .doc h2 { font-size: 32px; padding: 0; border: 0; } .suelo .doc h3 { font-size: 24px; } .suelo .doc h4 { font-size: 19px; } .suelo .doc > :first-child { margin-top: 0; }
+.doc pre { overflow: auto; margin: 0 0 1em; padding: 14px 16px; border: 1px solid var(--line); background: var(--papel2); font: 14px/1.5 var(--mono); overflow-wrap: normal; } .doc code { font-family: var(--mono); font-size: .86em; } .doc pre code { font-size: 1em; } .doc pre[data-lang="ascii"] { line-height: 1.2; }
+.doc .tabla { overflow: auto; margin: 0 0 1.2em; } .doc table { border-collapse: collapse; } .doc :is(td, th) { border-bottom: 1px solid var(--line); padding: 7px 16px 7px 0; text-align: left; vertical-align: top; } .doc th { font: 700 17px var(--letra); }
+.doc :is(.pl-c, .pl-c *) { color: var(--dim); font-style: italic; } .doc :is(.pl-k, .pl-ent) { color: var(--accent); } .doc blockquote { border-left-width: 1px; color: var(--dim); font-style: italic; }
+.doc .task-list-item { list-style: none; margin-left: -1.4em; } .doc input[type="checkbox"] { margin-right: .5em; accent-color: var(--accent); }
+.doc .origen { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--line); color: var(--dim); font-size: 16px; }
+@media (max-width: 760px) { .suelo .doc { font-size: 17px; } .suelo .doc h1 { font-size: 36px; } .suelo .doc h2 { font-size: 27px; } .doc pre[data-lang="ascii"] { font-size: 10px; } }

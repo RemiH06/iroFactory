@@ -1,0 +1,120 @@
+<div><h1 id="l-contrato-de-efectos">Contrato de efectos</h1>
+<p>Lo que Proun comparte con Zootropo (y con cualquier otra implementación) sobre
+los efectos de imagen de <code>finish</code>: qué claves existen, qué aceptan, qué
+significan y cómo se comprueba que una implementación cumple. No comparte
+código: cada quien implementa los efectos en su lenguaje.</p>
+<ul>
+<li><code>efectos.schema.json</code>: JSON Schema (draft 2020-12) del objeto <code>finish</code>.
+Rangos, valores por defecto y una descripción de cada efecto. <code>x-orden</code> es
+el orden en que se aplican; <code>x-version</code> es la versión del contrato.</li>
+<li><code>casos.json</code>: casos de prueba. Cada uno describe una entrada (se
+reconstruye, no se guarda), un <code>finish</code> y las propiedades que debe cumplir
+la salida, o marca el <code>finish</code> como <code>invalido</code>.</li>
+</ul>
+<p>La fuente de verdad vive aquí, en Proun. Otro proyecto copia la carpeta
+entera y anota de qué versión la copió.</p>
+<h2 id="l-reglas">Reglas</h2>
+<ul>
+<li>Las distancias van en fracción del lado mayor de la imagen, no en píxeles,
+para que una vista previa achicada se vea igual que el export. La
+excepción es <code>blur</code>, en píxeles, por compatibilidad con specs viejas.</li>
+<li>Todo efecto conserva el alfa que recibe.</li>
+<li>Un efecto en 0, <code>false</code> o con objeto vacío no se aplica.</li>
+<li><code>grain</code> y <code>stain</code> necesitan semilla. El contrato no fija el generador:
+cada implementación es determinista consigo misma, no con las demás.</li>
+<li>Los filtros focales en píxeles (<code>median</code>, <code>kernel</code>, <code>edges</code>) tratan la
+orilla repitiendo el píxel del borde: la orilla se filtra como el resto.</li>
+<li><code>"auto"</code> en un color se resuelve con el color principal de quien llama.</li>
+<li>Los casos no piden píxeles idénticos entre implementaciones, solo
+propiedades (colores presentes, proporción de tinta, qué zona queda más
+oscura), porque dos librerías nunca redondean igual.</li>
+</ul>
+<h2 id="l-entradas">Entradas</h2>
+<p>Todas RGBA, con alfa 255 salvo que el caso traiga <code>alfa</code>.</p>
+<ul>
+<li><code>degradado</code>: de negro a blanco de izquierda a derecha, el mismo gris en
+cada columna: <code>gris(x) = round(255 * x / (ancho - 1))</code>.</li>
+<li><code>rect</code>: fondo <code>fondo</code>, y si trae <code>caja</code> (<code>[x0, y0, x1, y1]</code>, fin
+excluido) ese rectángulo de <code>color</code>.</li>
+<li><code>rayas</code>: fondo <code>fondo</code> con una columna de <code>color</code> cada <code>paso</code> píxeles,
+desde x = 0.</li>
+</ul>
+<h2 id="l-propiedades">Propiedades</h2>
+<p>Coordenadas en píxeles de la entrada; las cajas son <code>[x0, y0, x1, y1]</code> con
+el fin excluido. La luminancia es la de ITU-R 601
+(<code>0.299 R + 0.587 G + 0.114 B</code>), y "oscuro" es menos de 128.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Clave</th>
+<th>Se cumple si</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>colores</code></td>
+<td>los colores RGB presentes son exactamente esos</td>
+</tr>
+<tr>
+<td><code>contiene</code></td>
+<td>al menos esos colores están presentes</td>
+</tr>
+<tr>
+<td><code>canales_en</code></td>
+<td>cada canal de cada píxel está a <code>tolerancia</code> o menos de alguno de esos valores</td>
+</tr>
+<tr>
+<td><code>canal</code>, <code>en</code>, <code>valor</code></td>
+<td>ese canal (<code>r</code>, <code>g</code> o <code>b</code>) del píxel vale eso</td>
+</tr>
+<tr>
+<td><code>pixel</code>, <code>rgb</code></td>
+<td>el píxel es ese color, a <code>tolerancia</code> por canal (0 si no viene)</td>
+</tr>
+<tr>
+<td><code>luma</code>, <code>entre</code></td>
+<td>la luminancia del píxel cae en el rango, extremos incluidos</td>
+</tr>
+<tr>
+<td><code>luma_media</code>, <code>valor</code>, <code>tolerancia</code></td>
+<td>la luminancia media de la caja</td>
+</tr>
+<tr>
+<td><code>desviacion_luma</code>, <code>entre</code></td>
+<td>la desviación estándar de la luminancia de la caja cae en el rango</td>
+</tr>
+<tr>
+<td><code>fraccion_oscura</code>, <code>valor</code>, <code>tolerancia</code></td>
+<td>la fracción de píxeles oscuros de la caja</td>
+</tr>
+<tr>
+<td><code>mas_oscura</code>, <code>que</code></td>
+<td>la primera caja tiene menor luminancia media que la segunda</td>
+</tr>
+<tr>
+<td><code>igual</code>, <code>a</code></td>
+<td>las dos cajas tienen los mismos píxeles</td>
+</tr>
+<tr>
+<td><code>igual_a_entrada</code></td>
+<td>la salida es idéntica a la entrada</td>
+</tr>
+<tr>
+<td><code>alfa</code></td>
+<td>el mínimo y el máximo del alfa</td>
+</tr>
+</tbody>
+</table></div>
+<p>Una propiedad desconocida es un error, no algo que se salta: así los dos
+intérpretes no se separan en silencio.</p>
+<h2 id="l-en-proun">En Proun</h2>
+<p><code>tests/test_contrato.py</code> corre los casos contra el motor, revisa que el
+schema y el motor acepten y rechacen lo mismo en las orillas de cada rango,
+que los valores por defecto coincidan, y que <code>x-orden</code> sea el orden real de
+<code>proun/ops/finish.py</code>. Con <code>jsonschema</code> instalado, también valida casos y
+muestras contra el schema.</p>
+<p>Al cambiar un efecto: se cambia el motor, el schema y, si hace falta, un
+caso, y se sube <code>x-version</code> (y <code>version</code> de <code>casos.json</code>) si otra
+implementación tendría que enterarse.</p>
+<p>Licencia MIT, la del repo.</p>
+</div>

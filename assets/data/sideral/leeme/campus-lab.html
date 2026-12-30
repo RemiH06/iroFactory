@@ -1,0 +1,127 @@
+<div><h1 id="l-campus-lab-iteso--activos-digitales">Campus Lab ITESO · activos digitales</h1>
+<p>Campus Lab trata el campus del ITESO como laboratorio vivo de sustentabilidad y biodiversidad. Este repositorio ordena sus tres fuentes de información: el SharePoint del proyecto, el volumen de fotos de biodiversidad (<code>Y:\Galería</code>, solo dentro de la red de ITESO) y el sitio público en Liferay (campuslab.iteso.mx).</p>
+<p>Lo que hay aquí es código y documentación. Las fotos, la base de datos y cualquier archivo con datos de personas <strong>no viven en el repositorio</strong>: se piden a la coordinación de Campus Lab al recibir el proyecto.</p>
+<h2 id="l-carpetas">Carpetas</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Carpeta</th>
+<th>Qué hay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>catalogo/</code></td>
+<td>Identificación de especies en las fotos, inventario de árboles y herramientas de revisión</td>
+</tr>
+<tr>
+<td><code>web/</code></td>
+<td>Todo lo que se publica en Liferay: fragmentos, sus fuentes, contenidos y scripts (<a href="https://github.com/RemiH06/Campus-Lab/blob/main/web/README.md">web/README.md</a>)</td>
+</tr>
+<tr>
+<td><code>experimentos/</code></td>
+<td>Primera etapa (inventario de SharePoint, escaneo y migración del volumen). Ya se corrió; solo se consulta</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td><a href="https://github.com/RemiH06/Campus-Lab/blob/main/docs/TRASPASO.md">Traspaso</a> (cómo queda y qué falta), <a href="https://github.com/RemiH06/Campus-Lab/blob/main/docs/CUMPLIMIENTO.md">cumplimiento</a> (derechos, datos personales, servicios externos) y <a href="https://github.com/RemiH06/Campus-Lab/blob/main/docs/DEPENDENCIAS.md">dependencias</a></td>
+</tr>
+<tr>
+<td><code>BITACORA.md</code></td>
+<td>Resumen semanal del avance, en lenguaje no técnico</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dentro de <code>catalogo/</code>:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Carpeta</th>
+<th>Qué hay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>comun/</code></td>
+<td>Rutas del proyecto y conexión a la base de datos, compartidas por todo lo demás</td>
+</tr>
+<tr>
+<td><code>notebooks/</code></td>
+<td>Pasos del proceso de identificación (Pl@ntNet, iNaturalist, agrupamiento por espécimen, resolución de nombres, renombrado, taxonomía GBIF)</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>Cruce con las observaciones de Naturalista ITESO</td>
+</tr>
+<tr>
+<td><code>listas/</code></td>
+<td>Listas oficiales de especies (árboles, orquídeas, flores de La Primavera)</td>
+</tr>
+<tr>
+<td><code>herramientas/</code></td>
+<td>Pequeñas aplicaciones locales para revisar fotos en el navegador</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="l-para-empezar">Para empezar</h2>
+<ol>
+<li>Pedir la base de datos (<code>campuslab_volumen.db</code>) y colocarla en <code>experimentos/bd/</code>.</li>
+<li>Copiar <code>catalogo/config_local.example.json</code> a <code>catalogo/config_local.json</code> y llenarlo (llave de Pl@ntNet, nombre de quien revisa, carpeta local de fotos si se trabaja fuera de la red de ITESO).</li>
+<li>Python 3.11 o más reciente. Las herramientas usan <code>fastapi</code>, <code>uvicorn</code>, <code>pillow</code>, <code>numpy</code> y <code>requests</code>; los notebooks, además, <code>pandas</code> y <code>openpyxl</code>.</li>
+</ol>
+<p>Cada herramienta se abre con <code>python backend.py</code> desde su carpeta y queda en <code>http://localhost:&lt;puerto&gt;</code>:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Puerto</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>revision_web</code></td>
+<td>8040</td>
+<td>Confirmar o rechazar la especie sugerida de una foto</td>
+</tr>
+<tr>
+<td><code>galeria_animal_en_planta</code></td>
+<td>8042</td>
+<td>Marcar qué hay en cada foto (ave, insecto, planta…)</td>
+</tr>
+<tr>
+<td><code>clustering_especimen</code></td>
+<td>8043</td>
+<td>Agrupar fotos del mismo ejemplar</td>
+</tr>
+<tr>
+<td><code>buscar_foto</code></td>
+<td>8044</td>
+<td>Ver una foto por número, con sus vecinas</td>
+</tr>
+<tr>
+<td><code>galeria_especies</code></td>
+<td>8045</td>
+<td>Catálogo de fotos por especie, género o grupo</td>
+</tr>
+<tr>
+<td><code>revision_grupos</code></td>
+<td>8046</td>
+<td>Confirmar la especie de un grupo completo</td>
+</tr>
+<tr>
+<td><code>partes_arbol</code></td>
+<td>8047</td>
+<td>Etiquetar qué parte del árbol muestra cada foto</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="l-reglas">Reglas</h2>
+<ul>
+<li><strong>Ninguna imagen va al repositorio</strong>, ni siquiera ignorada por git: por tamaño y por derechos de autor. Las fotos públicas viven en Documentos y Medios de Liferay.</li>
+<li><strong>Nada con nombres, correos o rutas de una computadora va a git.</strong> Por eso <code>config_local.json</code>, <code>catalogo/salida/</code>, <code>experimentos/bd/</code> y similares están en <code>.gitignore</code>. Los notebooks se guardan sin salidas (<code>jupyter nbconvert --clear-output --inplace &lt;archivo&gt;.ipynb</code>).</li>
+<li><strong>Todo proceso que cambia muchas cosas a la vez se corre primero en seco</strong>: genera un plan en Excel y solo actúa al cambiar a mano su bandera <code>EJECUTAR_..._REAL</code>. Se puede cortar a la mitad y volver a correr.</li>
+<li><strong>Una decisión humana nunca se pisa sola</strong>: ningún proceso automático vuelve a confirmar una foto que alguien ya rechazó.</li>
+<li>Las carpetas sincronizadas de OneDrive/SharePoint solo se leen; nunca se mueve ni se borra nada ahí.</li>
+</ul>
+</div>

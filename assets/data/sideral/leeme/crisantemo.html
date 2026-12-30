@@ -1,0 +1,109 @@
+<pre data-lang="ascii"><code> ██████╗██████╗ ██╗███████╗ █████╗ ███╗   ██╗████████╗███████╗███╗   ███╗ ██████╗
+██╔════╝██╔══██╗██║██╔════╝██╔══██╗████╗  ██║╚══██╔══╝██╔════╝████╗ ████║██╔═══██╗
+██║     ██████╔╝██║███████╗███████║██╔██╗ ██║   ██║   █████╗  ██╔████╔██║██║   ██║
+██║     ██╔══██╗██║╚════██║██╔══██║██║╚██╗██║   ██║   ██╔══╝  ██║╚██╔╝██║██║   ██║
+╚██████╗██║  ██║██║███████║██║  ██║██║ ╚████║   ██║   ███████╗██║ ╚═╝ ██║╚██████╔╝
+ ╚═════╝╚═╝  ╚═╝╚═╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝   ╚═╝   ╚══════╝╚═╝     ╚═╝ ╚═════╝
+       by RemLam (@RemiH06)          version 0.2.0
+</code></pre>
+
+<h2 id="l-estructura-del-proyecto">🌼</h2>
+<h3>Descripción general</h3>
+<p>Crisantemo es una herramienta de análisis de voz pensada para acompañar a personas trans en general (sobre todo mujeres) en la práctica de su voz. A partir de una grabación o de audio en vivo, calcula una puntuación de 0 (percepción masculina) a 100 (percepción femenina), construida sobre features acústicas interpretables (tono, formantes, jitter, shimmer, relación armónico-ruido), no solo sobre el pitch. La razón de fondo es que la percepción de género en una voz depende sobre todo de la resonancia del tracto vocal, no del tono por sí solo: una voz aguda puede seguir sonando masculina, y una voz algo grave con buena resonancia puede sonar femenina. El proyecto está construido con esa distinción como principio de diseño, no como detalle técnico secundario.</p>
+<p>Es una herramienta hermana e independiente de QuetzBeats/QuetzBoard, pensada también como add-on para artistas trans dentro de ese ecosistema.</p>
+<p>El nombre viene del crisantemo, la flor que florece más tarde que las demás, en otoño, cuando el resto del jardín ya se marchitó. Se le asocia culturalmente con la resiliencia y con florecer en el propio tiempo, no en el esperado por otros. Nos pareció una metáfora apropiada para el proceso de encontrar y desarrollar la propia voz.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> Proyecto en desarrollo. El modelo está entrenado con voces reales, pero todavía puede fallar con voces muy actuadas o cambios bruscos de tono.</span>
+<span class="pl-md"><span class="pl-md">-</span> La puntuación es una herramienta de práctica y retroalimentación, no un diagnóstico ni una medida de qué tan válida es una voz o una persona.</span>
+<span class="pl-md"><span class="pl-md">-</span> El modelo se entrena sobre un dataset con etiquetas binarias de género (Mozilla Common Voice). Es una limitación técnica reconocida del estado actual de los datos abiertos disponibles, no una postura del proyecto sobre el género de nadie.</span>
+<span class="pl-md"><span class="pl-md">-</span> Por defecto no se guardan grabaciones de audio del usuario; el procesamiento ocurre en memoria.</span></pre>
+<div><h2>Estructura del proyecto</h2>
+<ul>
+<li><code>backend/</code>: API FastAPI. Análisis de grabaciones completas (REST) y modo en vivo (WebSocket).</li>
+<li><code>frontend/</code>: interfaz web (Vite + JS vanilla).</li>
+<li><code>training/</code>: pipeline offline para entrenar el modelo a partir de Mozilla Common Voice. No es un servicio persistente, se corre bajo demanda.</li>
+<li><code>shared/acoustic_features/</code>: extracción de features acústicas. La usan tanto <code>training</code> como <code>backend</code>, para que el modelo y el servicio de inferencia nunca queden desalineados.</li>
+<li><code>models/</code>: artefactos del modelo entrenado (<code>.joblib</code> + <code>feature_schema_v2.json</code>, el contrato de columnas entre entrenamiento e inferencia).</li>
+</ul>
+<h2 id="l-puertos">Puertos</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>URL local</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>frontend</td>
+<td><a href="http://localhost:9000">http://localhost:9000</a></td>
+</tr>
+<tr>
+<td>backend (API + WebSocket)</td>
+<td><a href="http://localhost:9001">http://localhost:9001</a></td>
+</tr>
+<tr>
+<td>training (opcional, bajo demanda)</td>
+<td><a href="http://localhost:9002">http://localhost:9002</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="l-instalación">Instalación</h2>
+<ol>
+<li>
+<p>Copia el archivo de variables de entorno:</p>
+<p><code>cp .env.example .env</code></p>
+</li>
+<li>
+<p>Levanta los servicios persistentes (frontend + backend):</p>
+<p><code>docker compose up --build</code></p>
+</li>
+<li>
+<p>El pipeline de entrenamiento no se levanta con el comando anterior; se corre bajo demanda con el perfil <code>training</code>:</p>
+<pre data-lang="shell">docker compose --profile training run --rm training python scripts/01_download_dataset.py
+docker compose --profile training run --rm training python scripts/02_prepare_labels.py
+docker compose --profile training run --rm training python scripts/03_extract_features.py
+docker compose --profile training run --rm training python scripts/04_train_model.py
+docker compose --profile training run --rm training python scripts/05_evaluate_model.py
+docker compose --profile training run --rm training python scripts/06_export_model.py</pre>
+</li>
+</ol>
+<p>La versión para publicar y su revisión de seguridad están en <code>docs/PUBLICAR.md</code>.</p>
+<h2 id="l-configuración-y-variables-de-entorno">Configuración y variables de entorno</h2>
+<ul>
+<li><code>MODEL_PATH</code>: ruta al modelo serializado que carga el backend (por defecto <code>/app/models/crisantemo_v2.joblib</code>).</li>
+<li><code>FEATURE_SCHEMA_PATH</code>: ruta al contrato de columnas del modelo (<code>feature_schema_v2.json</code>).</li>
+<li><code>CORS_ORIGINS</code>: orígenes permitidos para el backend, separados por coma.</li>
+<li><code>VITE_API_BASE_URL</code> / <code>VITE_WS_BASE_URL</code>: a dónde apunta el frontend para hablar con el backend (REST y WebSocket).</li>
+<li>Perfil <code>training</code> de docker compose: aísla el pipeline de entrenamiento de los servicios persistentes, para que nunca se levante junto a ellos por accidente.</li>
+</ul>
+<h2 id="l-funcionalidades">Funcionalidades</h2>
+<ul>
+<li>Extracción de features acústicas (tono, formantes, jitter, shimmer, HNR) compartida entre entrenamiento e inferencia (fase 0, lista)</li>
+<li>Análisis de grabaciones completas vía API REST, con desglose de features y retroalimentación en lenguaje llano (fase 2)</li>
+<li>Interfaz web para grabar o subir audio y ver la puntuación (fase 3)</li>
+<li>Modo en vivo por WebSocket, con puntuación suavizada mientras se habla (fase 4)</li>
+<li>Meta elegida por cada persona (explorar, femenina, andrógina o masculina): cambia los consejos, nunca el score</li>
+<li>Mapa de tono contra resonancia, con zonas calculadas sobre 4,925 grabaciones reales</li>
+<li>Comparación con la toma anterior, de oído y en números</li>
+<li>Siete ejercicios adaptados de guías clínicas públicas, cada uno con su fuente</li>
+<li>"Mi jardín": historial opcional que solo vive en el navegador, sin audio, exportable y borrable</li>
+<li>Salida rápida (botón o Esc dos veces) para quien practica en privado</li>
+</ul>
+<h2 id="l-próximas-funcionalidades">Próximas funcionalidades</h2>
+<ul>
+<li>Indicador de calidad del audio de entrada (nivel, saturación, duración de voz detectada)</li>
+<li>Exportación del modelo a ONNX para reutilizarlo desde una app móvil</li>
+<li>Soporte multi-idioma en la extracción de entonación</li>
+</ul>
+<h2 id="l-licencia">Licencia</h2>
+<p>Crisantemo usa la <a href="https://firstdonoharm.dev/">Hippocratic License 3.0</a> (módulo core), no MIT. Es software libre en el sentido práctico (uso, copia, modificación y distribución, incluida comercial, sin costo), con una condición adicional: el uso debe respetar los derechos humanos reconocidos en la Declaración Universal de Derechos Humanos de la ONU, incluyendo la no discriminación por sexo, género y orientación sexual. Ver <code>LICENSE</code> para el texto completo.</p>
+<h2 id="l-documentación">Documentación</h2>
+<ul>
+<li><code>docs/ARCHITECTURE.md</code>: decisiones de arquitectura y estado del proyecto por fase.</li>
+<li><code>docs/TRAINING_REPRODUCTION.md</code>: cómo reproducir el pipeline de entrenamiento paso a paso, con o sin Common Voice.</li>
+<li><code>docs/ETHICS_PRIVACY.md</code>: privacidad de los datos de voz, límites del dataset de entrenamiento y riesgos de mal uso.</li>
+<li><code>docs/API.md</code>: contrato de la API (REST y WebSocket).</li>
+<li><code>docs/PRODUCTO.md</code>: a quién sirve, requisitos, riesgos y qué sigue.</li>
+<li><code>docs/EJERCICIOS.md</code>: fuente de cada ejercicio y qué se adaptó.</li>
+</ul>
+</div>

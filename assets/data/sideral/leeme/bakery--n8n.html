@@ -1,0 +1,54 @@
+<div><h1 id="l-n8n-en-bakery">n8n en Bakery</h1>
+<p>Instancia para aprender a armar automatizaciones con nodos. No es la base de los procesos de Bakery: esos son timers de systemd y tareas de <code>job.ps1</code> con su latido (<code>remote/README.md</code>, "Procesos y latidos"). n8n sirve para practicar y para flujos que peguen APIs de terceros con OAuth.</p>
+<p>Licencia: Sustainable Use License (fair-code, no OSI). Gratis para uso propio; no se puede ofrecer como servicio a otros.</p>
+<h2 id="l-dónde-y-cómo">Dónde y cómo</h2>
+<p>En el Debian del WSL de Pixilate, solo en el tailnet (<code>127.0.0.1:5678</code> y <code>tailscale serve --https=5678</code>).</p>
+<pre data-lang="shell">mkdir -p <span class="pl-k">~</span>/srv/n8n <span class="pl-k">&amp;&amp;</span> cp <span class="pl-k">&lt;</span>clon<span class="pl-k">&gt;</span>/n8n/compose.yml <span class="pl-k">~</span>/srv/n8n/ <span class="pl-k">&amp;&amp;</span> <span class="pl-c1">cd</span> <span class="pl-k">~</span>/srv/n8n
+<span class="pl-c1">umask</span> 077<span class="pl-k">;</span> <span class="pl-c1">printf</span> <span class="pl-s"><span class="pl-pds">'</span>N8N_HOST=%s\nN8N_ENCRYPTION_KEY=%s\n<span class="pl-pds">'</span></span> <span class="pl-s"><span class="pl-pds">"</span>&lt;host del tailnet&gt;<span class="pl-pds">"</span></span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>openssl rand -hex 32<span class="pl-pds">)</span></span><span class="pl-pds">"</span></span> <span class="pl-k">&gt;</span> .env
+docker compose up -d</pre>
+<p>En Windows: <code>tailscale serve --bg --https=5678 http://127.0.0.1:5678</code>. La primera visita crea la cuenta de dueño: contraseña larga y, en <em>Settings &gt; Personal</em>, autenticación de dos pasos.</p>
+<h2 id="l-seguridad">Seguridad</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Qué</th>
+<th>Amenaza que evita</th>
+<th>Cómo se verifica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Versión fija, revisada contra los avisos de seguridad</td>
+<td>Las RCE de 2026 (CVE-2026-21858, de CVSS 10, entre otras)</td>
+<td><code>docker compose images</code> muestra la versión</td>
+</tr>
+<tr>
+<td>Solo <code>127.0.0.1</code> y tailnet; ningún webhook público</td>
+<td>Bots que escanean internet y los webhooks sin autenticación de esas fallas</td>
+<td><code>ss -ltn | grep 5678</code> en el WSL da solo <code>127.0.0.1</code></td>
+</tr>
+<tr>
+<td>Sin los nodos de comandos y archivos; sin variables de entorno en nodos</td>
+<td>Que quien entre al editor (o una credencial robada) corra comandos en el contenedor</td>
+<td>El nodo "Execute Command" no aparece en el editor</td>
+</tr>
+<tr>
+<td><code>cap_drop: ALL</code>, <code>no-new-privileges</code>, sin montar nada del host</td>
+<td>Que una falla en n8n escale al WSL</td>
+<td><code>docker inspect n8n-n8n-1</code></td>
+</tr>
+<tr>
+<td><code>N8N_ENCRYPTION_KEY</code> en <code>.env</code> 600, fuera del repo</td>
+<td>Leer las credenciales guardadas desde una copia del volumen</td>
+<td><code>stat -c %a .env</code> da <code>600</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Reglas de uso: nada de credenciales de NetZero ni de datos de terceros, y el MCP de instancia apagado (<em>Settings</em>) mientras no se use.</p>
+<h2 id="l-respaldo-y-apagado">Respaldo y apagado</h2>
+<ul>
+<li>Los flujos se exportan como JSON desde el editor. El volumen <code>n8n_n8n_data</code> entra a la lista de lo que no se reconstruye en la mudanza a Debian (1.16), junto con el <code>.env</code> (sin la llave, las credenciales no se descifran).</li>
+<li>Apagar: <code>tailscale serve --https=5678 off</code> en Windows y <code>docker compose -f ~/srv/n8n/compose.yml down</code> en el WSL.</li>
+<li>Subir de versión: leer los avisos, cambiar el número en <code>compose.yml</code>, <code>docker compose pull &amp;&amp; docker compose up -d</code>.</li>
+</ul>
+</div>

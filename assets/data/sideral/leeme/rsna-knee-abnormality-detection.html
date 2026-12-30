@@ -1,0 +1,155 @@
+<div>
+<pre data-lang="ascii"><code>██╗  ██╗ █████╗ ██████╗
+██║ ██╔╝██╔══██╗██╔══██╗
+█████╔╝ ███████║██║  ██║
+██╔═██╗ ██╔══██║██║  ██║
+██║  ██╗██║  ██║██████╔╝
+╚═╝  ╚═╝╚═╝  ╚═╝╚═════╝
+       by RemLam (@RemiH06)          version 1.0.0
+</code></pre>
+
+<h2 id="l-resumen">Resumen</h2>
+<h3 id="l-descripción-general">Descripción general</h3>
+<p>KAD (Knee Abnormality Detection) es nuestra solución para la competencia <a href="https://www.kaggle.com/competitions/rsna-knee-abnormality-detection">RSNA Knee Abnormality Detection</a> de Kaggle. Para cada estudio de resonancia magnética de rodilla predice la probabilidad de 12 hallazgos: ACL, MCL, menisco medial y lateral, osteoartritis medial, lateral y patelofemoral, derrame, sinovitis, quiste de Baker, contusión y fractura. La métrica es el promedio del ROC-AUC de los 12 hallazgos.</p>
+<p>El reto principal no es el modelo sino las etiquetas: de 4,407 estudios de entrenamiento, solo 58 traen las 12 etiquetas. Los demás traen el reporte de radiología en texto libre (en varios idiomas), y el reporte no existe en test. Por eso el texto solo sirve para fabricar etiquetas: un LLM lee cada reporte y produce una probabilidad por hallazgo (etiquetas suaves), y un modelo de imagen aprende a reproducirlas. Los 58 estudios con etiqueta real quedan fuera del entrenamiento y sirven solo para validar.</p>
+<p>El modelo es 2.5D: tres cortes vecinos de la resonancia forman los tres canales de una imagen, un CoAtNet preentrenado (384 px) extrae rasgos de cada ventana, y una capa de atención con pesos propios por hallazgo decide qué cortes mirar para cada uno. Cada estudio se reduce a 64 cortes en 5 grupos (sagital y coronal con y sin supresión de grasa, y axial), ordenados por posición física y recortados a 140 mm de anatomía.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> La competencia cierra el 2026-10-22; el score privado (final) se publica después. Los números de abajo son del leaderboard público.</span>
+<span class="pl-md"><span class="pl-md">-</span> Los datos de la competencia no están en el repo (~265 GB comprimidos). Se bajan con los scripts, con una cuenta de Kaggle inscrita en la competencia.</span>
+<span class="pl-md"><span class="pl-md">-</span> Validar contra 58 estudios es una regla corta: diferencias menores a ~0.02 de AUC no son medibles.</span></pre>
+<h3 id="l-resultados">Resultados</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>AUC gold (58)</th>
+<th>Leaderboard público</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Combinación final</strong>: Raptor 384/224 + R6 + lector 2.5D (públicos) + S6 a 0.4 (envío 57424702)</td>
+<td>0.940</td>
+<td><strong>0.958</strong> (lugar 862 de ~6,300 al 2026-10-20)</td>
+</tr>
+<tr>
+<td>Cobertura: R6 + S6, otra base (envío 57254826)</td>
+<td>0.940</td>
+<td>0.957</td>
+</tr>
+<tr>
+<td><strong>Modelo propio</strong>: alumno destilado (CoAtNet-384) + ConvNeXt-S, por rangos (envío 57448886)</td>
+<td>0.908</td>
+<td><strong>0.929</strong></td>
+</tr>
+<tr>
+<td>Modelo propio v2 solo (CoAtNet-384, promedio de pesos de los epochs 8 a 10)</td>
+<td>0.892 (IC 95 %: 0.856 a 0.922)</td>
+<td>0.919</td>
+</tr>
+<tr>
+<td>Etiquetas LLM usadas para entrenar v2</td>
+<td>0.893</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><img src="https://raw.githubusercontent.com/RemiH06/RSNA-Knee-Abnormality-Detection/master/results/leaderboard_publico_2026-10-20.png" alt="Leaderboard público de Kaggle, 2026-10-20: lugar 862 con 0.958" loading="lazy" decoding="async"></p>
+<p>Captura del leaderboard público del 2026-10-20. El lugar se mueve conforme otros equipos empatan en 0.958 (el desempate es por fecha del envío).</p>
+<p>Los dos envíos finales elegidos son 57424702 y 57254826. El alumno se entrenó con las etiquetas de un maestro (el modelo público R6 corrido sobre los 4,407 estudios de train) en lugar de las del LLM: subió el modelo propio de 0.892 a 0.907 en gold. Todos los envíos están en <a href="https://github.com/RemiH06/RSNA-Knee-Abnormality-Detection/blob/master/results/submissions.csv"><code>results/submissions.csv</code></a>.</p>
+<p>AUC macro contra los 58 estudios gold por epoch (v2, corpus de 64 cortes):</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Epoch</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+<th>11</th>
+<th>12</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AUC</td>
+<td>0.695</td>
+<td>0.795</td>
+<td>0.812</td>
+<td>0.853</td>
+<td>0.848</td>
+<td>0.865</td>
+<td>0.881</td>
+<td>0.887</td>
+<td>0.890</td>
+<td>0.888</td>
+<td>0.886</td>
+<td>0.884</td>
+</tr>
+</tbody>
+</table></div>
+<p>Después del epoch 9 la pérdida sigue bajando pero el AUC gold baja: el modelo empieza a memorizar el ruido de las etiquetas.</p>
+<h3 id="l-notebooks">Notebooks</h3>
+<ul>
+<li><a href="https://github.com/RemiH06/RSNA-Knee-Abnormality-Detection/blob/master/notebooks/01_trayecto.ipynb"><code>notebooks/01_trayecto.ipynb</code></a>: el trayecto completo, fase por fase, con el análisis estadístico multivariado (vector de medias, matrices de covarianza y correlación, tablas conjuntas, pruebas de razón de verosimilitudes, valores propios, máxima verosimilitud y bootstrap). Para la materia Análisis Estadístico Multivariable (ITESO).</li>
+<li><a href="https://github.com/RemiH06/RSNA-Knee-Abnormality-Detection/blob/master/notebooks/02_version_definitiva.ipynb"><code>notebooks/02_version_definitiva.ipynb</code></a>: el notebook de Kaggle que genera el envío final (0.958), con la fórmula de la combinación y el AUC gold de cada miembro.</li>
+<li><a href="https://github.com/RemiH06/RSNA-Knee-Abnormality-Detection/blob/master/notebooks/03_interpretacion.ipynb"><code>notebooks/03_interpretacion.ipynb</code></a>: dónde mira el modelo. La atención por hallazgo se trata como una distribución de probabilidad sobre los cortes (marginales por tipo de serie, entropía, Mann-Whitney entre positivos y negativos) y Grad-CAM localiza la región dentro del corte. Insumos: <code>scripts/attention_maps.py</code>.</li>
+</ul>
+<h2 id="l-installation">Installation</h2>
+<p>El entrenamiento corre en Windows con una GPU NVIDIA (probado en una RTX 3060 de 12 GB) y Python 3.10.</p>
+<ol>
+<li>Clonar el repo y crear un archivo <code>.env</code> en la raíz con el token de Kaggle (no se versiona):
+<pre data-lang="shell">git clone https://github.com/RemiH06/RSNA-Knee-Abnormality-Detection.git
+<span class="pl-c1">cd</span> RSNA-Knee-Abnormality-Detection
+<span class="pl-c1">echo</span> KAGGLE_TOKEN=<span class="pl-k">&lt;</span>tu token<span class="pl-k">&gt;</span> <span class="pl-k">&gt;</span> .env</pre>
+</li>
+<li>Crear el entorno (venv con torch CUDA, timm, pydicom, kagglehub) y bajar el corpus preprocesado público y las etiquetas LLM (~22 GB):
+<pre data-lang="powershell">powershell <span class="pl-k">-</span>NoProfile <span class="pl-k">-</span>ExecutionPolicy Bypass <span class="pl-k">-</span>File scripts\setup_pixilate.ps1</pre>
+</li>
+<li>Bajar el <code>archive.zip</code> completo de la competencia (265 GB, reanudable) y generar el corpus de 64 cortes (~22 min con 4 procesos):
+<pre data-lang="powershell">powershell <span class="pl-k">-</span>NoProfile <span class="pl-k">-</span>ExecutionPolicy Bypass <span class="pl-k">-</span>File scripts\run_with_token.ps1 scripts\download_archive.py
+.venv\Scripts\<span class="pl-c1">python.exe</span> scripts\build_corpus.py <span class="pl-k">--</span>workers <span class="pl-c1">4</span></pre>
+</li>
+<li>Entrenar (~10 h en una RTX 3060):
+<pre data-lang="powershell">.venv\Scripts\<span class="pl-c1">python.exe</span> scripts\train_raptor.py <span class="pl-k">--</span>resume <span class="pl-k">--</span>corpus <span class="pl-k">data</span>\corpus_v4 <span class="pl-k">--</span>arch coatnet_rmlp_2_rw_384.sw_in12k_ft_in1k <span class="pl-k">--</span>res <span class="pl-c1">384</span> <span class="pl-k">--</span>norm imagenet <span class="pl-k">--</span>grad_ckpt <span class="pl-k">--</span>epochs <span class="pl-c1">12</span> <span class="pl-k">--</span>bs <span class="pl-c1">3</span> <span class="pl-k">--</span>micro_bs <span class="pl-c1">1</span> <span class="pl-k">--</span>vram_gb <span class="pl-c1">7</span> <span class="pl-k">--</span>k <span class="pl-c1">12</span> <span class="pl-k">--</span>k_eval <span class="pl-c1">24</span> <span class="pl-k">--</span>workers <span class="pl-c1">4</span> <span class="pl-k">--</span>tag coatnet_v2 <span class="pl-k">--</span>labels <span class="pl-k">&lt;</span>ruta a llm_labels_v4_blend.csv<span class="pl-k">&gt;</span></pre>
+</li>
+</ol>
+<h2 id="l-launch-arguments">Launch arguments</h2>
+<p><code>scripts/train_raptor.py</code> (además de los del entrenador original):</p>
+<ul>
+<li><code>--corpus &lt;carpeta&gt;</code> corpus con <code>all_vols.npy</code>, <code>all_masks.npy</code> y <code>all_ids.npy</code>; sin él usa el corpus público de 44 cortes.</li>
+<li><code>--labels &lt;archivo&gt;</code> etiquetas suaves por estudio, en CSV o parquet.</li>
+<li><code>--resume</code> sigue desde el último epoch cerrado (<code>runs/raptor_last_&lt;tag&gt;.pt</code>) tras un corte de luz o un reinicio.</li>
+<li><code>--micro_bs &lt;n&gt;</code> procesa cada batch en partes de <code>n</code> estudios y acumula el gradiente: mismo resultado, menos VRAM.</li>
+<li><code>--vram_gb &lt;GB&gt;</code> tope de VRAM del proceso; ante falta de memoria espera y reintenta en lugar de caerse.</li>
+</ul>
+<p><code>scripts/build_corpus.py</code>:</p>
+<ul>
+<li><code>--workers &lt;n&gt;</code> procesos en paralelo.</li>
+<li><code>--limit &lt;n&gt;</code> solo los primeros <code>n</code> estudios, para pruebas.</li>
+<li><code>--out &lt;carpeta&gt;</code> destino del corpus (por defecto <code>data/corpus_v4</code>).</li>
+</ul>
+<h2 id="l-features">Features</h2>
+<ul>
+<li>Etiquetas débiles: etiquetas suaves derivadas de los reportes por LLM, comparadas contra los 58 estudios con etiqueta real antes de elegir el juego a usar.</li>
+<li>Preprocesamiento sin descomprimir: <code>build_corpus.py</code> lee los DICOM directo del zip de 265 GB, ordena los cortes por geometría (<code>ImagePositionPatient</code>), normaliza intensidad por serie y recorta por milímetros, no por píxeles.</li>
+<li>Modelo 2.5D con atención por hallazgo (multiple instance learning), con promedio de pesos de los mejores epochs.</li>
+<li>Entrenamiento tolerante: reanudación por epoch, tope de VRAM y reintento ante falta de memoria, para convivir con otros usos de la GPU.</li>
+<li>Combinación por rangos con los mejores modelos públicos de la competencia: como el AUC solo depende del orden, cada modelo se convierte a rangos antes de promediar.</li>
+<li>Arnés de tiempos (<code>kaggle/timing/</code>): corre un notebook de envío sobre 200 estudios de train disfrazados de test para medir cada etapa contra el límite de 9 h y el AUC gold de cada miembro.</li>
+<li>Destilación (<code>kaggle/teacher/</code>): un modelo público corre sobre todo train en 4 partes y su orden, llevado a los cuantiles de las etiquetas LLM, reemplaza a esas etiquetas.</li>
+<li>Basado en trabajo público de la comunidad: el entrenador y el preprocesamiento adaptan los notebooks de <a href="https://www.kaggle.com/dreaddevelopment">dreaddevelopment</a> (Apache 2.0); las etiquetas son de <a href="https://www.kaggle.com/datasets/stevenleehans/rsna-knee-llm-report-labels">stevenleehans</a> (CC0).</li>
+</ul>
+<h2 id="l-future-features">Future Features</h2>
+<ul>
+<li>Flip TTA para S6 entrenándolo con espejo: sin ese entrenamiento el flip resta (0.931 a 0.928 en gold, <code>kaggle/s6flip/</code>).</li>
+<li>Un alumno con la resolución y los folds del maestro, para cerrar la brecha entre 0.907 y 0.927 en gold.</li>
+</ul>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>
+</div>

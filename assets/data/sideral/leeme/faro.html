@@ -1,0 +1,84 @@
+<pre data-lang="ascii"><code>███████╗ █████╗ ██████╗  ██████╗
+██╔════╝██╔══██╗██╔══██╗██╔═══██╗
+█████╗  ███████║██████╔╝██║   ██║
+██╔══╝  ██╔══██║██╔══██╗██║   ██║
+██║     ██║  ██║██║  ██║╚██████╔╝
+╚═╝     ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝
+       by RemLam (@RemiH06)          version 0.1.0
+</code></pre>
+
+<h2 id="l-resumen">Resumen</h2>
+<h3 id="l-descripción-general">Descripción general</h3>
+<p>Faro ayuda a ubicar a una persona en videos y fotos de un evento público (una manifestación, por ejemplo) a partir de su ropa y señas visibles, para documentar dónde estaba y qué hacía. Nació para reunir evidencia en la defensa de una persona detenida, y sirve igual para colectivos de búsqueda.</p>
+<p>Todo corre en local. Cada archivo se registra con su hash SHA-256, su URL, la cuenta que lo publicó y las fechas, para conservar una cadena de custodia básica. Un detector de personas (YOLO) con seguimiento (ByteTrack) recorre los videos, un filtro por color de ropa ordena a los candidatos, y el resultado es una hoja con los mejores recortes y su minuto exacto para que una persona los revise. También transcribe el audio con Whisper para buscar menciones de lugares y momentos.</p>
+<p>Faro no identifica a nadie: prioriza qué momentos vale la pena que vea un humano. La confirmación siempre la da alguien que conoce a la persona y, ante un juez, un perito.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> Sin reconocimiento facial ni biométrico. No se usan face embeddings ni se afirma que dos caras son la misma persona.</span>
+<span class="pl-md"><span class="pl-md">-</span> Sin rastreo automatizado de redes: nada de scraping de cuentas, hashtags ni feeds. Cada video entra uno por uno, a pedido.</span>
+<span class="pl-md"><span class="pl-md">-</span> Los casos (videos, fichas, transcripciones, reportes) nunca van a un repositorio ni a un sitio público. La carpeta casos/ está en .gitignore; mejor aún, configúrala fuera del repo con FARO_CASOS.</span>
+<span class="pl-md"><span class="pl-md">-</span> Publicar resultados puede poner en riesgo a la persona que se busca o defiende, y a terceros que aparecen en los videos.</span>
+<span class="pl-md"><span class="pl-md">-</span> El filtro de color solo puntúa personas vistas casi de cuerpo completo y hay que calibrarlo por caso. En acercamientos de medio cuerpo manda la revisión humana.</span></pre>
+<h2 id="l-installation">Installation</h2>
+<ol>
+<li>Clona el repo y crea un entorno virtual:
+<pre data-lang="shell">git clone https://github.com/RemiH06/Faro.git
+<span class="pl-c1">cd</span> Faro
+python -m venv .venv</pre>
+</li>
+<li>Instala PyTorch según tu equipo (<a href="https://pytorch.org/get-started/locally/">selector oficial</a>) y luego el resto:
+<pre data-lang="shell">.venv/bin/python -m pip install torch torchvision          <span class="pl-c"><span class="pl-c">#</span> Linux/macOS, CPU</span>
+.venv/bin/python -m pip install -r requirements.txt</pre>
+En Windows con GPU NVIDIA basta con:
+<pre data-lang="powershell">powershell <span class="pl-k">-</span>NoProfile <span class="pl-k">-</span>ExecutionPolicy Bypass <span class="pl-k">-</span>File scripts\preparar_windows_gpu.ps1</pre>
+</li>
+<li>Copia <code>.env.example</code> como <code>.env</code> y, de preferencia, apunta <code>FARO_CASOS</code> a una carpeta fuera del repo (idealmente en un disco cifrado).</li>
+<li>Crea el caso: <code>&lt;FARO_CASOS&gt;/&lt;caso&gt;/ficha.yaml</code> a partir de <a href="https://github.com/RemiH06/Faro/blob/main/ejemplos/ficha.ejemplo.yaml"><code>ejemplos/ficha.ejemplo.yaml</code></a>. El identificador del caso no debe llevar nombre ni iniciales.
+Para calibrar <code>atuendo_hsv</code>, toma una foto confirmada del mismo día en la que la persona se vea de cuerpo completo, mide los percentiles HSV de su torso y sus piernas (por ejemplo con <code>cv2.cvtColor(..., cv2.COLOR_BGR2HSV)</code>) y ajusta los rangos hasta que, entre todas las personas de esa foto, ella quede primera con margen amplio.</li>
+<li>Ingresa videos y analiza:
+<pre data-lang="shell">python -I scripts/ingerir.py <span class="pl-k">&lt;</span>caso<span class="pl-k">&gt;</span> <span class="pl-k">&lt;</span>url-o-archivo<span class="pl-k">&gt;</span> ... --nota <span class="pl-s"><span class="pl-pds">"</span>quién lo envió y por qué medio<span class="pl-pds">"</span></span>
+python -I scripts/buscar.py <span class="pl-k">&lt;</span>caso<span class="pl-k">&gt;</span> --fps 5
+python -I scripts/transcribir.py <span class="pl-k">&lt;</span>caso<span class="pl-k">&gt;</span> --modelo small</pre>
+Los resultados quedan en <code>&lt;FARO_CASOS&gt;/&lt;caso&gt;/trabajo/&lt;video&gt;/</code>: <code>hoja.jpg</code>, <code>candidatos.csv</code>, <code>recortes/</code>, <code>contexto/</code> y <code>transcripcion.txt</code>.</li>
+</ol>
+<h2 id="l-launch-arguments">Launch arguments</h2>
+<p><code>ingerir.py &lt;caso&gt; &lt;entradas...&gt;</code></p>
+<ul>
+<li><code>--nota</code> procedencia del material (quién lo envió, por qué medio).</li>
+<li><code>@lista.txt</code> lee los argumentos de un archivo, uno por línea (útil para lotes de URLs).</li>
+</ul>
+<p><code>buscar.py &lt;caso&gt; [videos...]</code></p>
+<ul>
+<li><code>--fps</code> fotogramas analizados por segundo (3 por defecto; 5 o más si hay apariciones breves).</li>
+<li><code>--top</code> candidatos por video en la hoja de revisión (20).</li>
+<li><code>--yolo</code> pesos del detector: <code>yolo11n.pt</code> en CPU, <code>yolo11s.pt</code> por defecto, <code>yolo11m.pt</code> con GPU.</li>
+<li><code>--solo-nuevos</code> salta videos que ya tienen resultados.</li>
+<li><code>--clip</code> agrega similitud con CLIP contra <code>referencias/</code> y <code>descripcion_clip</code>. Lento en CPU y poco útil en multitudes vestidas de oscuro.</li>
+</ul>
+<p><code>transcribir.py &lt;caso&gt; [videos...]</code></p>
+<ul>
+<li><code>--modelo</code> modelo de Whisper (<code>small</code>, <code>medium</code>, <code>large-v3</code>).</li>
+<li><code>--dispositivo</code> <code>auto</code>, <code>cpu</code> o <code>cuda</code>.</li>
+</ul>
+<p>Equipo remoto con GPU (opcional, Windows con OpenSSH):</p>
+<ul>
+<li><code>scripts/pasada_completa.ps1 &lt;caso&gt;</code> corre búsqueda y transcripción de todo lo pendiente, pensado para dejarlo desatendido.</li>
+<li><code>scripts/descargar_y_enviar.sh &lt;caso&gt; &lt;urls...&gt;</code> descarga en local (reintentando bloqueos), manda los archivos al remoto definido en <code>FARO_REMOTO</code> y avisa a <code>pasada_completa.ps1</code> que hay material nuevo.</li>
+</ul>
+<h2 id="l-features">Features</h2>
+<ul>
+<li>Ingesta con cadena de custodia básica: original sin editar, SHA-256, URL, cuenta, fecha de publicación y de registro en <code>fuentes.jsonl</code>.</li>
+<li>Detección y seguimiento de personas con YOLO11 y ByteTrack, en CPU o GPU.</li>
+<li>Filtro de atuendo por color (HSV) configurable por caso en la ficha, por zonas de torso y piernas.</li>
+<li>Hoja de revisión por video con los mejores candidatos, recorte, fotograma completo marcado y minuto.</li>
+<li>Transcripción local con faster-whisper y marcas de tiempo, usando la GPU si existe.</li>
+<li>Escala de certeza con criterios fijos para registrar apariciones (<a href="https://github.com/RemiH06/Faro/blob/main/ejemplos/escala_certeza.md"><code>ejemplos/escala_certeza.md</code></a>).</li>
+<li>Configuración por <code>.env</code>: carpeta de casos fuera del repo y equipo remoto con GPU.</li>
+</ul>
+<h2 id="l-future-features">Future Features</h2>
+<ul>
+<li>Re-identificación por apariencia (OSNet) entrenada con recortes confirmados, para acercamientos donde el filtro de color no aplica.</li>
+<li>Duración y resolución en el registro aunque el equipo no tenga <code>ffprobe</code>.</li>
+<li>Sincronización de videos por audio para reconstruir una línea de tiempo del evento.</li>
+<li>Reporte en PDF para entregar a la defensa, la fiscalía o la comisión de búsqueda.</li>
+</ul>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>

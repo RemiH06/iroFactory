@@ -1,0 +1,319 @@
+<div>
+<pre><code>████████╗ █████╗ ███╗   ██╗ ██████╗  ██████╗ 
+╚══██╔══╝██╔══██╗████╗  ██║██╔════╝ ██╔═══██╗
+   ██║   ███████║██╔██╗ ██║██║  ███╗██║   ██║
+   ██║   ██╔══██║██║╚██╗██║██║   ██║██║   ██║
+   ██║   ██║  ██║██║ ╚████║╚██████╔╝╚██████╔╝
+   ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝  ╚═════╝ 
+        
+        Semáforo Inteligente de Tráfico         version 1.0.0
+        by RemLam (@RemiH06), @cesarsantos23, @edumar67, @DonCo93
+</code></pre>
+<hr>
+<blockquote><p><strong>Advertencia</strong></p><p><strong>Proyecto archivado (noviembre 2026).</strong> Esta versión fue un proyecto escolar y ya no se mantiene. El desarrollo sigue en una versión nueva, escrita desde cero.</p>
+<p><strong>Los resultados del agente PPO de este repo no son válidos.</strong> Al revisar el código encontré tres problemas:</p>
+<ul>
+<li>En <code>tests/sim3/tango_env.py</code>, después de aplicar la acción del agente se llama <code>algo.run_tick()</code>, que vuelve a ajustar las fases con la heurística. En la práctica el agente casi no controla los semáforos.</li>
+<li><code>evaluate.py</code> compara contra un "baseline" que pone todos los semáforos en verde fijo, con otro modelo de demanda y sin semillas, así que la comparación no es justa.</li>
+<li>El simulador no tiene física de tráfico: los vehículos saltan de nodo en nodo cada 30 s, sin carriles, colas ni capacidad, y una sola fase aplica a todas las direcciones del cruce.</li>
+</ul>
+<p>Las cifras de abajo ("15× menos vehículos detenidos", "1,036 vehículos") se conservan solo como registro histórico.</p>
+</blockquote>
+<h2 id="l--descripción-general">🚦 Descripción general</h2>
+<p><strong>tanGo</strong> es un sistema de coordinación inteligente de semáforos que combina un algoritmo inspirado en <strong>SCOOT</strong> (Split Cycle Offset Optimisation Technique) con <strong>Reinforcement Learning</strong> (PPO) para minimizar el tiempo de detención en intersecciones del centro de Guadalajara.</p>
+<p>El nombre viene de <strong>tan</strong>gente (las funciones <code>sin/cos</code> que modelan ciclos temporales) y <strong>Go</strong> de ir. Como el baile: sincronizado, fluido, en tiempo real.</p>
+<p>El sistema opera sobre un grafo real de <strong>354 intersecciones y 672 segmentos viales</strong> extraído de OpenStreetMap. Cada hora, un DAG de Airflow consulta datos reales de clima (Open-Meteo) y velocidades de tráfico (TomTom), corre 15 ticks de simulación y exporta el estado al dashboard.</p>
+<pre data-lang="diff"><span class="pl-mi1"><span class="pl-mi1">+</span> Agente PPO entrenado: 15× menos vehículos detenidos que el baseline</span>
+<span class="pl-mi1"><span class="pl-mi1">+</span> 1,036 vehículos completaron su ruta en 60 ticks (vs 0 del baseline)</span>
+<span class="pl-mi1"><span class="pl-mi1">+</span> Adaptable a cualquier ciudad con datos en OpenStreetMap</span>
+<span class="pl-md"><span class="pl-md">-</span> No es un sistema de semáforos de tiempo fijo</span>
+<span class="pl-md"><span class="pl-md">-</span> No depende de un solo proveedor de datos</span></pre>
+<blockquote>
+<p>📖 <strong>Documentación completa:</strong> <a href="https://remih06.github.io/tanGo">remih06.github.io/tanGo</a></p>
+</blockquote>
+<hr>
+<h2 id="l-️-arquitectura">⚙️ Arquitectura</h2>
+<pre><code>36.TanGo/
+├── core/
+│   ├── algorithm.py        # TrafficAlgorithm · 3 pasos secuenciales
+│   ├── context.py          # TrafficContext · hora, clima, tráfico real
+│   ├── entities.py         # Vehicle, Pedestrian, VehicleType
+│   ├── road.py             # Intersection, Phase, RoadSegment
+│   ├── movement.py         # MovementEngine · Dijkstra + velocidades
+│   └── weight_engine.py    # Presión, ola verde, pesos estáticos
+├── graph/
+│   ├── city_graph.json     # 354 nodos, 672 aristas · GDL centro
+│   ├── tango_state.json    # Estado horario generado por DAG
+│   └── city_loader.py      # Overpass API → JSON + pesos estáticos
+├── dags/
+│   ├── tango_queries_dag.py   # Pipeline @hourly
+│   └── tango_daily_dag.py     # Recálculo de pesos @3am
+├── dashboard/
+│   ├── api.py              # FastAPI :8000
+│   ├── app.py              # Streamlit :8501
+│   └── tanGo_dashboard.html   # Dashboard principal · modo claro/oscuro
+├── tests/
+│   ├── sim0/               # Baseline: timers fijos
+│   ├── sim1/               # SCOOT greedy
+│   ├── sim2/               # Pesos estáticos + MovementEngine
+│   └── sim3/               # PPO · agente RL entrenado
+│       ├── tango_env.py    # TanGoEnv (gymnasium)
+│       ├── train.py
+│       ├── evaluate.py
+│       └── tango_sim3.py   # Visualización del agente PPO
+├── YOLO_PID/
+│   ├── semaforo_detector.py   # Detección YOLO + eventos Kafka
+│   ├── requirements.txt       # ultralytics, opencv, kafka-python
+│   └── setup.bat              # Setup automático Windows
+├── docker/
+│   ├── Dockerfile.api
+│   ├── Dockerfile.airflow
+│   └── Dockerfile.dashboard
+├── docker-compose.yml
+└── docs/
+    └── index.html          # Documentación interactiva
+</code></pre>
+<hr>
+<h2 id="l--el-algoritmo--3-pasos-por-tick">🧮 El algoritmo · 3 pasos por tick</h2>
+<p>Cada tick (~30 segundos simulados), <code>TrafficAlgorithm.run_tick()</code> ejecuta:</p>
+<p><strong>Paso 1 · Presión propia</strong>
+<code>WeightEngine.aggregate_pressure()</code> calcula una presión escalar por intersección a partir de las entidades presentes. Función pura: mismo input → mismo output.</p>
+<p><strong>Paso 2 · Mente colmena</strong>
+Cada nodo recibe señales de sus vecinos upstream. Si un vecino está en verde, se calcula el offset temporal (distancia / velocidad) para anticipar la llegada del flujo. Cuando el offset se cumple, el nodo downstream se fuerza a verde · esto implementa la <strong>ola verde distribuida</strong> de SCOOT.</p>
+<p><strong>Paso 3 · Ajuste de fases</strong>
+Aplica la máquina de estados (RED → GREEN → YELLOW → RED) con exclusión mutua NS/EW, timeout de equidad, modo BLINK para intersecciones vacías y coordinación de cluster (intersecciones a &lt;60m se coordinan entre sí).</p>
+<hr>
+<h2 id="l--reinforcement-learning--sim3">🤖 Reinforcement Learning · sim3</h2>
+<p>El agente PPO observa <strong>10 features por semáforo</strong> (presión, fase, entidades, hora cíclica sin/cos, presión de vecinos upstream, wave_offset) y decide en cada tick si mantener o cambiar cada fase.</p>
+<p><strong>Resultados tras 550 episodios de entrenamiento (~5 días en CPU):</strong></p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>sim0 (baseline)</th>
+<th>sim1 (SCOOT)</th>
+<th>sim3 (PPO)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Detenidos/tick</td>
+<td>367</td>
+<td>491</td>
+<td><strong>24.18</strong></td>
+</tr>
+<tr>
+<td>Vehículos llegados</td>
+<td>0</td>
+<td>0</td>
+<td><strong>1,036</strong></td>
+</tr>
+<tr>
+<td>Reducción vs baseline</td>
+<td> · </td>
+<td> · </td>
+<td><strong>−93%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>sim3b (multi-agente) queda como trabajo futuro · con los recursos actuales (i3-11va, 20GB RAM) es inviable: sim3 requirió ~500,000 segundos de CPU para 550 episodios. Un esquema multi-agente multiplicaría ese costo por el número de agentes.</p>
+</blockquote>
+<hr>
+<h2 id="l-️-stack-tecnológico">🏗️ Stack tecnológico</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Capa</th>
+<th>Herramienta</th>
+<th>Versión</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Algoritmo</td>
+<td>NetworkX</td>
+<td>3.3</td>
+</tr>
+<tr>
+<td>RL entrenamiento</td>
+<td>Ray RLlib</td>
+<td>2.55</td>
+</tr>
+<tr>
+<td>RL entorno</td>
+<td>Gymnasium</td>
+<td>0.29</td>
+</tr>
+<tr>
+<td>RL modelo</td>
+<td>PyTorch</td>
+<td>2.1+</td>
+</tr>
+<tr>
+<td>Pipeline</td>
+<td>Apache Airflow</td>
+<td>2.9</td>
+</tr>
+<tr>
+<td>API</td>
+<td>FastAPI + Uvicorn</td>
+<td>0.111 / 0.30</td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td>Streamlit</td>
+<td>1.35</td>
+</tr>
+<tr>
+<td>Visualización</td>
+<td>Leaflet.js</td>
+<td>1.9.4</td>
+</tr>
+<tr>
+<td>Object detection</td>
+<td>YOLOv8 (ultralytics)</td>
+<td>8.3.0</td>
+</tr>
+<tr>
+<td>Streaming</td>
+<td>Kafka + kafka-python</td>
+<td>2.0.2</td>
+</tr>
+<tr>
+<td>Datos externos</td>
+<td>Overpass, Open-Meteo, TomTom</td>
+<td> · </td>
+</tr>
+<tr>
+<td>Contenedores</td>
+<td>Docker + Compose</td>
+<td>29.2</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="l--quickstart-con-docker">🚀 Quickstart con Docker</h2>
+<pre data-lang="shell">git clone https://github.com/RemiH06/tanGo.git
+<span class="pl-c1">cd</span> tanGo
+docker compose up --build</pre>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FastAPI</td>
+<td><a href="http://localhost:8000">http://localhost:8000</a></td>
+</tr>
+<tr>
+<td>Airflow</td>
+<td><a href="http://localhost:8082">http://localhost:8082</a> (admin/admin)</td>
+</tr>
+<tr>
+<td>Streamlit</td>
+<td><a href="http://localhost:8501">http://localhost:8501</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Trigger manual del DAG para poblar el estado inicial:</p>
+<pre data-lang="shell">docker compose <span class="pl-c1">exec</span> tango-airflow airflow dags trigger tango_traffic_pipeline</pre>
+<hr>
+<h2 id="l-️-quickstart-local-wsl--linux">🖥️ Quickstart local (WSL / Linux)</h2>
+<pre data-lang="shell"><span class="pl-c"><span class="pl-c">#</span> Entorno del algoritmo y visualizaciones</span>
+python -m venv <span class="pl-k">~</span>/tango_env
+<span class="pl-c1">source</span> <span class="pl-k">~</span>/tango_env/bin/activate
+pip install -r requirements_sim3.txt
+
+<span class="pl-c"><span class="pl-c">#</span> Generar visualización del agente PPO</span>
+python tests/sim3/tango_sim3.py --checkpoint tests/sim3/checkpoints/checkpoint_00550
+
+<span class="pl-c"><span class="pl-c">#</span> Entorno de Airflow + FastAPI</span>
+python -m venv <span class="pl-k">~</span>/airflow_env
+<span class="pl-c1">source</span> <span class="pl-k">~</span>/airflow_env/bin/activate
+pip install -r requirements_airflow.txt
+
+<span class="pl-c"><span class="pl-c">#</span> Levantar Airflow</span>
+<span class="pl-k">export</span> AIRFLOW_HOME=<span class="pl-k">~</span>/airflow
+<span class="pl-k">export</span> AIRFLOW__CORE__DAGS_FOLDER=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>pwd<span class="pl-pds">)</span></span>/dags<span class="pl-pds">"</span></span>
+<span class="pl-k">export</span> AIRFLOW__WEBSERVER__WEB_SERVER_PORT=8082
+airflow standalone
+
+<span class="pl-c"><span class="pl-c">#</span> Levantar FastAPI (otra terminal)</span>
+uvicorn dashboard.api:app --reload --port 8000</pre>
+<hr>
+<h2 id="l-️-variables-de-entorno">🗂️ Variables de entorno</h2>
+<p>Crea un archivo <code>.env</code> en la raíz del proyecto:</p>
+<pre data-lang="dotenv"><span class="pl-v">TOMTOM_API_KEY</span><span class="pl-k">=</span><span class="pl-s">tu_api_key_aqui</span>
+<span class="pl-v">CITY_LATITUDE</span><span class="pl-k">=</span><span class="pl-s">20.6597</span>
+<span class="pl-v">CITY_LONGITUDE</span><span class="pl-k">=</span><span class="pl-s">-103.3496</span>
+<span class="pl-v">CITY_RADIUS_M</span><span class="pl-k">=</span><span class="pl-s">800</span></pre>
+<p>Open-Meteo no requiere API key. TomTom es opcional · sin key el pipeline usa factor de tráfico 1.0 (flujo libre).</p>
+<hr>
+<h2 id="l--seguridad">🔒 Seguridad</h2>
+<ul>
+<li>API keys exclusivamente en variables de entorno · nunca en el código fuente</li>
+<li><code>CircuitBreaker</code>: si TomTom o Open-Meteo fallan, el pipeline continúa con fallback seguro</li>
+<li>Un solo escritor (<code>tango_state.json</code>) · múltiples lectores sin condiciones de carrera</li>
+</ul>
+<hr>
+<h2 id="l--tests">🧪 Tests</h2>
+<pre data-lang="shell"><span class="pl-c1">source</span> <span class="pl-k">~</span>/airflow_env/bin/activate
+pytest tests/ -v</pre>
+<p>Los tests del <code>WeightEngine</code> son completamente deterministas · no requieren red ni base de datos porque todas las funciones son puras.</p>
+<hr>
+<h2 id="l--kans-completados">📊 KANs completados</h2>
+<ul>
+<li>✅ sim0 · Baseline timers fijos</li>
+<li>✅ sim1 · TrafficAlgorithm + SCOOT greedy + casos experimentales</li>
+<li>✅ sim2 · Pesos estáticos + MovementEngine + Dijkstra</li>
+<li>✅ sim3 · TanGoEnv + PPO (Ray 2.55) + evaluación comparativa</li>
+<li>✅ KAN-10 · DAG Airflow (@hourly + @daily)</li>
+<li>✅ KAN-11 · FastAPI + Dashboard HTML técnico</li>
+<li>✅ KAN-12 · Docker (3 servicios)</li>
+<li>✅ KAN-15 · Documentación interactiva GitHub Pages</li>
+<li>✅ KAN-16 · VisionIngester / YOLO (semaforo_detector.py)</li>
+<li>✅ KAN-17 · Kafka (integrado en semaforo_detector.py, pendiente de producción)</li>
+</ul>
+<hr>
+<h2 id="l--visioningester--yolo--kafka">📷 VisionIngester · YOLO + Kafka</h2>
+<p><code>YOLO_PID/semaforo_detector.py</code> detecta vehículos detenidos en video usando YOLOv8 y publica eventos a Kafka cuando un vehículo lleva más de 2 segundos quieto.</p>
+<p><strong>Setup (Windows):</strong></p>
+<pre data-lang="batchfile"><span class="pl-k">cd</span> YOLO_PID
+setup.bat</pre>
+<p><strong>Correr manualmente:</strong></p>
+<pre data-lang="shell"><span class="pl-c1">cd</span> YOLO_PID
+python semaforo_detector.py</pre>
+<p><strong>Configuración en <code>semaforo_detector.py</code>:</strong></p>
+<pre data-lang="python"><span class="pl-c1">VIDEO_PATH</span>     <span class="pl-c1">=</span> <span class="pl-s">r"ruta\al\video.mp4"</span>   <span class="pl-c"># fuente de video</span>
+<span class="pl-c1">OUTPUT_PATH</span>    <span class="pl-c1">=</span> <span class="pl-s">r"ruta\output.mp4"</span>     <span class="pl-c"># video anotado</span>
+<span class="pl-c1">KAFKA_BROKER</span>   <span class="pl-c1">=</span> <span class="pl-s">"localhost:9092"</span>        <span class="pl-c"># broker Kafka</span>
+<span class="pl-c1">KAFKA_TOPIC</span>    <span class="pl-c1">=</span> <span class="pl-s">"semaforo-eventos"</span>      <span class="pl-c"># topic de eventos</span></pre>
+<p><strong>Eventos Kafka emitidos:</strong></p>
+<pre data-lang="json">{
+  <span class="pl-ent">"evento"</span>:     <span class="pl-s"><span class="pl-pds">"</span>objeto_quieto<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"objeto_id"</span>:  <span class="pl-c1">42</span>,
+  <span class="pl-ent">"clase"</span>:      <span class="pl-s"><span class="pl-pds">"</span>car<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"posicion"</span>:   {<span class="pl-ent">"x"</span>: <span class="pl-c1">320</span>, <span class="pl-ent">"y"</span>: <span class="pl-c1">240</span>},
+  <span class="pl-ent">"seg_quieto"</span>: <span class="pl-c1">3.5</span>,
+  <span class="pl-ent">"timestamp"</span>:  <span class="pl-c1">1715000000.123</span>,
+  <span class="pl-ent">"accion"</span>:     <span class="pl-s"><span class="pl-pds">"</span>cambiar_verde<span class="pl-pds">"</span></span>
+}</pre>
+<p>Kafka es opcional · si no hay broker disponible, el detector corre con <code>kafka_ok=False</code> y solo genera el video anotado sin enviar eventos.</p>
+<blockquote>
+<p><strong>Nota:</strong> En el estado actual del proyecto, el DAG de Airflow y el detector YOLO corren de forma independiente. La integración completa (Kafka → DAG → algoritmo) está diseñada para producción.</p>
+</blockquote>
+<hr>
+<h2 id="l--equipo">👥 Equipo</h2>
+<p>Proyecto Final · Ingeniería de Datos<br>
+Instituto Tecnológico y de Estudios Superiores de Occidente (ITESO)</p>
+<hr>
+<h2 id="l--licencia">📄 Licencia</h2>
+<p>Este proyecto está licenciado bajo la <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License v3.0</a>.</p>
+<blockquote>
+<p>Cualquier modificación o uso en red debe publicarse bajo la misma licencia.</p>
+</blockquote>
+</div>

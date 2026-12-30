@@ -1,0 +1,96 @@
+<div>
+<pre data-lang="ascii"><code>██╗     ██╗███╗   ██╗███╗   ██╗███████╗ ██████╗
+██║     ██║████╗  ██║████╗  ██║██╔════╝██╔═══██╗
+██║     ██║██╔██╗ ██║██╔██╗ ██║█████╗  ██║   ██║
+██║     ██║██║╚██╗██║██║╚██╗██║██╔══╝  ██║   ██║
+███████╗██║██║ ╚████║██║ ╚████║███████╗╚██████╔╝
+╚══════╝╚═╝╚═╝  ╚═══╝╚═╝  ╚═══╝╚══════╝ ╚═════╝
+        by RemLam (@RemiH06)        version 2.13
+</code></pre>
+
+<h2 id="l-overview">Overview</h2>
+<p align="center"><img src="https://raw.githubusercontent.com/RemiH06/LinNeo/main/frontend/public/logo.svg" alt="LinNeo logo: a butterfly, the letters L and N with a vine, and a brace" width="320" loading="lazy" decoding="async"></p>
+<h3 id="l-general-description">General Description</h3>
+<p><strong>LinNeo</strong> is the tree of life as a graph you can walk. It takes the GBIF Backbone Taxonomy
+(2.6 million species under their full lineage, from Biota to species) and enriches every node
+with photographs, recordings, Wikipedia texts, common names, conservation status and the
+countries where the species has GBIF records. It runs at <strong><a href="https://linneo.remlam.dev">linneo.remlam.dev</a></strong>.</p>
+<p>The reading interface borrows its form from Linnaeus's <em>Systema Naturae</em>: each plate gathers
+the children of a group under a typographic brace, every kingdom has its own pigment, and at
+night the paper turns into a cyanotype. It started as a research tool for my book
+<a href="https://github.com/RemiH06/100">100%</a>, to design invented species on top of real
+biodiversity patterns.</p>
+<p>Technical documentation (pipeline, graph model, API, deployment):
+<strong><a href="https://linneo.remlam.dev/docs/">linneo.remlam.dev/docs</a></strong>. Sources, licenses and citations:
+<strong><a href="https://linneo.remlam.dev/creditos">linneo.remlam.dev/creditos</a></strong>.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="https://raw.githubusercontent.com/RemiH06/LinNeo/main/docs/img/01-inicio.webp" alt="Home with the tree graph" loading="lazy" decoding="async"></td>
+<td><img src="https://raw.githubusercontent.com/RemiH06/LinNeo/main/docs/img/04-ficha-jaguar.webp" alt="Species page of the jaguar" loading="lazy" decoding="async"></td>
+</tr>
+<tr>
+<td><img src="https://raw.githubusercontent.com/RemiH06/LinNeo/main/docs/img/03-lamina-animalia.webp" alt="Kingdom Animalia plate" loading="lazy" decoding="async"></td>
+<td><img src="https://raw.githubusercontent.com/RemiH06/LinNeo/main/docs/img/05-ficha-jaguar-parentesco.webp" alt="Kinship graph at night" loading="lazy" decoding="async"></td>
+</tr>
+</tbody>
+</table></div>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> Building the graph from scratch needs about 15 GB of disk (8 GB of sources, 5 GB of store), Docker and a free GBIF.org account (for the occurrence download).</span>
+<span class="pl-md"><span class="pl-md">-</span> The GBIF backbone is frozen at 2023-08-28; species described or renamed since then are not in the tree.</span></pre>
+<h2 id="l-installation">Installation</h2>
+<ol>
+<li>Clone the repository and create the configuration:</li>
+</ol>
+<pre data-lang="shell">git clone https://github.com/RemiH06/LinNeo.git <span class="pl-k">&amp;&amp;</span> <span class="pl-c1">cd</span> LinNeo
+cp .env.example .env      <span class="pl-c"><span class="pl-c">#</span> Neo4j, GBIF_USER/GBIF_PASSWORD, XENO_CANTO_API_KEY</span>
+python -m venv .venv <span class="pl-k">&amp;&amp;</span> .venv/bin/pip install -r pipeline/requirements.txt -r backend/requirements.txt</pre>
+<ol start="2">
+<li>Build the data and load the graph (one to several hours, mostly downloads):</li>
+</ol>
+<pre data-lang="shell">docker compose -f ops/compose.yml up -d neo4j
+bash ops/build.sh
+.venv/bin/python pipeline/04_export.py
+bash ops/import.sh
+.venv/bin/python pipeline/05_check_graph.py</pre>
+<ol start="3">
+<li>Run the API and the interface:</li>
+</ol>
+<pre data-lang="shell">.venv/bin/python -m uvicorn app.main:app --app-dir backend --port 8035
+<span class="pl-c1">cd</span> frontend <span class="pl-k">&amp;&amp;</span> npm ci <span class="pl-k">&amp;&amp;</span> npm run dev          <span class="pl-c"><span class="pl-c">#</span> http://localhost:5135</span></pre>
+<ol start="4">
+<li>Tests:</li>
+</ol>
+<pre data-lang="shell">python -m unittest discover -s pipeline/tests
+docker compose -f ops/compose.yml --profile <span class="pl-c1">test</span> up -d neo4j-test
+python -m unittest discover -s backend/tests</pre>
+<p>Production (read-only Neo4j, unprivileged API and Caddy, restore from a dump) is described in
+the <a href="https://linneo.remlam.dev/docs/#ops">docs</a>.</p>
+<h2 id="l-features">Features</h2>
+<ul>
+<li>Every taxon of the GBIF backbone keyed by <code>taxonID</code>, with invariants checked before anything is published: one parent, a higher rank, reachable from Biota, no cycles.</li>
+<li>Sources matched by id first and by unique name second; ambiguous names are rejected and logged, never guessed.</li>
+<li>Distribution from real records: species × country counts from a GBIF SQL download, split into observations, specimens, iNaturalist and eBird, and native or introduced status for plants from Kew's WCVP.</li>
+<li>Species interactions from GloBI (who eats, pollinates, parasitizes or hosts whom), 2.5 million links matched to the tree.</li>
+<li>Interactions read from English Wikipedia summaries by a local language model (8,300 links, about 9 in 10 right in hand-checked samples), each shown with the sentence it came from.</li>
+<li>Private question answering over the graph (behind Cloudflare Access), answering only from graph data and citing species pages.</li>
+<li>Genome data from GoaT and NCBI Datasets: genome size, chromosome number, best assembly and a schematic karyotype.</li>
+<li>Plates grouped by rank under a brace, with filters kept in the URL; species pages with lineage, texts, plates, recordings with sonogram, range map and a kinship graph.</li>
+<li>Home graph in 2D or 3D (Three.js, loaded only on demand), species of the day and random species weighted to be uniform over the subtree.</li>
+<li>Accent-insensitive search over scientific names, synonyms and common names.</li>
+<li>Map explorer and country pages, image galleries, sound trees and printable infographics.</li>
+<li>Day and night themes with a pigment per kingdom, textures and Haeckel engravings; an accessibility audit (contrast, names, headings, touch targets) on every route in both themes.</li>
+<li>Link previews with the species name, summary and photograph.</li>
+<li>Two species side by side: shared ranks, the rank where they split, and countries in common.</li>
+<li>Wikimedia thumbnails served through a cache in the homelab (nginx), with a fallback to Wikimedia when it refuses a cold one.</li>
+</ul>
+<h2 id="l-future-features">Future Features</h2>
+<p>None planned right now: version 2 is complete.</p>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>
+</div>

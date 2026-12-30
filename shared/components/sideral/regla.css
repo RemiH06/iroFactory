@@ -1,0 +1,6 @@
+/* sideral · regla de escalas */
+.regla { position: fixed; z-index: 3; right: 28px; top: 16vh; height: 56vh; width: 110px; border-right: 1px solid var(--line); }
+.regla button { position: absolute; right: 0; transform: translateY(-50%); min-height: 28px; padding: 4px 18px 4px 6px; font: 15px/1.2 var(--letra); color: var(--dim); -webkit-text-stroke: 3px var(--orla); paint-order: stroke fill; } .regla button::after { content: ''; position: absolute; right: 0; top: 50%; width: 10px; border-top: 1px solid var(--line); } .regla button.aqui { color: var(--text); }
+.regla i { position: absolute; right: -5px; top: 0; width: 9px; height: 9px; margin-top: -4.5px; border: 1.4px solid var(--accent); border-radius: 50%; background: var(--bg); will-change: transform; }
+body.leyendo .regla { visibility: hidden; }
+@media (max-width: 760px) { .regla { right: 14px; top: 14vh; height: 46vh; width: 28px; } .regla button { white-space: nowrap; min-width: 28px; } .regla button:not(.aqui) { font-size: 0; } }

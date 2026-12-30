@@ -1,0 +1,98 @@
+<pre data-lang="ascii"><code>██████╗  █████╗ ██╗  ██╗███████╗██████╗ ██╗   ██╗
+██╔══██╗██╔══██╗██║ ██╔╝██╔════╝██╔══██╗╚██╗ ██╔╝
+██████╔╝███████║█████╔╝ █████╗  ██████╔╝ ╚████╔╝
+██╔══██╗██╔══██║██╔═██╗ ██╔══╝  ██╔══██╗  ╚██╔╝
+██████╔╝██║  ██║██║  ██╗███████╗██║  ██║   ██║
+╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝   ╚═╝
+
+  Pi de frutas
+
+       by RemLam (@RemiH06)          version 1.0.0
+</code></pre>
+
+<h3 id="l-descripción-general">Descripción general</h3>
+<p><strong>Bakery</strong> es la infraestructura propia donde se hostean y corren mis proyectos: un clúster de Raspberry Pi 5 siempre encendido, más un escritorio con GPU (Pixilate, RTX 3060) que sirve modelos de lenguaje locales y se puede usar a distancia. El nombre viene de los "pays" (Pi's) que salen del horno.</p>
+<p>Todo lo privado vive dentro de una red de Tailscale: nada abre puertos en el router y cada servicio escucha solo en <code>127.0.0.1</code> hasta que algo lo publica a propósito. Lo que sí es público sale por Cloudflare Tunnel bajo <code>remlam.dev</code>, empezando por <a href="https://mapo.remlam.dev">Mapo</a>.</p>
+<pre><code>Dentro del tailnet (Tailscale)
+  Laptop: Claude Code (MCP) / CLI baker
+     └── gateway ──HTTPS + llave──▶ Pixilate (RTX 3060)
+                                     ├─ llama-swap: Bonsai, Qwen, visión, whisper
+                                     └─ Docker en WSL: apps, Open WebUI, cloudflared
+  Raspberry Pi 5 ──▶ Wake-on-LAN y respaldos de Pixilate
+
+Desde internet
+  visitante ──▶ Cloudflare ──▶ cloudflared (túnel saliente) ──▶ solo los hostnames públicos
+</code></pre>
+<p>La pieza central son los <strong>Bakers</strong>: modelos locales que leen material voluminoso (logs, documentos, reels) en lugar de Claude y devuelven JSON corto y validado. Claude Code orquesta y paga solo por el pedido y la respuesta. Un Baker no tiene herramientas ni bucle, así que una instrucción inyectada en un archivo no puede escribir, borrar ni salir a la red.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> Hecho a la medida de mis máquinas: los scripts asumen Windows en el nodo de GPU y Debian en las Pi; adaptarlos a otro equipo pide revisar rutas y nombres.</span>
+<span class="pl-md"><span class="pl-md">-</span> Los modelos no vienen en el repo: se descargan aparte (ver bakers/MODELOS.md).</span>
+<span class="pl-md"><span class="pl-md">-</span> El nodo de GPU también es de juegos: con un juego abierto, los Bakers bajan de marcha o responden error.</span>
+<span class="pl-md"><span class="pl-md">-</span> Cloudflare termina el TLS y ve el tráfico de lo publicado: solo pasa por ahí lo que de todos modos es público.</span></pre>
+<h2 id="l-instalación">Instalación</h2>
+<p>Requisitos: una cuenta de Tailscale, <a href="https://docs.astral.sh/uv/">uv</a> en la laptop y en el nodo de modelos, y Docker para lo publicado.</p>
+<ol>
+<li>Clonar el repo en el nodo de GPU y en la laptop:
+<pre data-lang="shell">git clone https://github.com/RemiH06/Bakery.git</pre>
+</li>
+<li>Acceso remoto al nodo de GPU (PowerShell de administrador, desde la raíz del clon). Deja SSH solo con llave y solo desde el tailnet. Detalle en <a href="https://github.com/RemiH06/Bakery/blob/main/remote/README.md"><code>remote/README.md</code></a>.
+<pre data-lang="powershell">powershell <span class="pl-k">-</span>ExecutionPolicy Bypass <span class="pl-k">-</span>File .\remote\windows\pixilate<span class="pl-k">-</span>setup.ps1</pre>
+</li>
+<li>Servidor de modelos. En Windows (máquina compartida, con vigilante de VRAM):
+<pre data-lang="powershell">powershell <span class="pl-k">-</span>NoProfile <span class="pl-k">-</span>ExecutionPolicy Bypass <span class="pl-k">-</span>File bakers\servidor\windows\setup.ps1</pre>
+En Debian (servidor propio, WSL o una Pi):
+<pre data-lang="shell">bash bakers/servidor/debian/setup.sh                     <span class="pl-c"><span class="pl-c">#</span> marcha alta fija</span>
+BAKERS_VIGILANTE=1 bash bakers/servidor/debian/setup.sh  <span class="pl-c"><span class="pl-c">#</span> máquina compartida</span></pre>
+</li>
+<li>Cliente en la laptop: variables de entorno y servidor MCP para Claude Code. Detalle en <a href="https://github.com/RemiH06/Bakery/blob/main/bakers/README.md#aerilate"><code>bakers/README.md</code></a>.
+<pre data-lang="powershell">cd bakers; uv sync
+setx BAKERS_URL <span class="pl-s"><span class="pl-pds">"</span>https://&lt;nodo en Tailscale&gt;:8090<span class="pl-pds">"</span></span>
+setx BAKERS_API_KEY <span class="pl-s"><span class="pl-pds">"</span>&lt;contenido de ~\bakers\api-key.txt en el nodo&gt;<span class="pl-pds">"</span></span>
+claude mcp add <span class="pl-k">--</span>scope user bakers <span class="pl-k">--</span> uv run <span class="pl-k">--</span>project <span class="pl-s"><span class="pl-pds">"</span>&lt;ruta a Bakery\bakers&gt;<span class="pl-pds">"</span></span> bakers<span class="pl-k">-</span>mcp</pre>
+</li>
+<li>Raspberry Pi al tailnet, con Wake-on-LAN hacia el nodo de GPU:
+<pre data-lang="shell">remote/debian/pi-setup.sh AA:BB:CC:DD:EE:FF   <span class="pl-c"><span class="pl-c">#</span> la MAC que imprime el paso 2</span></pre>
+</li>
+<li>Publicación (opcional). Con el token del túnel en <code>~/.config/cloudflared-tunel.env</code> (permisos 600, nunca en el repo) y los hostnames dados de alta en el panel de Cloudflare:
+<pre data-lang="shell">docker compose -f publicacion/compose.yml up -d</pre>
+</li>
+<li>App de Android (opcional), para compartir un enlace directo a la cola y aprobar los despliegues que esperan visto bueno. Pide JDK 17 y el SDK 36.1 (<code>sdk.dir</code> en <code>app/local.properties</code>); la dirección del panel se escribe en la app, no en el código.
+<pre data-lang="shell"><span class="pl-c1">cd</span> app <span class="pl-k">&amp;&amp;</span> ./gradlew testDebugUnitTest assembleRelease
+adb install -r build/outputs/apk/release/bakery-app-release.apk</pre>
+</li>
+</ol>
+<h2 id="l-argumentos-de-ejecución">Argumentos de ejecución</h2>
+<p>CLI <code>baker</code> (desde <code>bakers/</code>, con <code>uv run</code>):</p>
+<ul>
+<li><code>baker status</code> marcha activa y modelos cargados en el nodo</li>
+<li><code>baker log [--desde AAAA-MM-DD]</code> llamadas por Baker y modelo: % ok, reintentos, mediana y p90 de segundos</li>
+<li><code>baker run &lt;baker&gt; -f &lt;archivo&gt; -t &lt;tarea&gt; [-c &lt;categoría&gt;]</code> corre un Baker sobre archivos locales</li>
+<li><code>baker reel &lt;enlace o video&gt; [-d &lt;carpeta&gt;] [-m &lt;modelo&gt;]</code> convierte un reel o video corto en una nota</li>
+<li><code>baker cola agregar|bajar|estado|reintentar|analizar</code> cola de descargas para lotes grandes, con topes contra bloqueos</li>
+</ul>
+<p>Trabajos largos en Windows que sobreviven al cerrar SSH:</p>
+<ul>
+<li><code>job.ps1 start &lt;nombre&gt; &lt;carpeta&gt; "&lt;comando&gt;" [-AtStartup]</code> lo lanza como tarea programada</li>
+<li><code>job.ps1 list | log &lt;nombre&gt; | stop &lt;nombre&gt;</code></li>
+</ul>
+<h2 id="l-funcionalidades">Funcionalidades</h2>
+<ul>
+<li><strong>Bakers por MCP y CLI:</strong> <code>resumidor</code>, <code>fichero</code>, <code>clasificador</code>, <code>reel</code> y <code>chat</code>, con salida validada por esquemas de Pydantic y reintento si el modelo se sale del formato.</li>
+<li><strong>Marchas por VRAM:</strong> un vigilante elige cada 5 s qué modelo atiende según lo que deja libre un juego (<code>alta</code> con Bonsai, <code>media</code> con Qwen y expertos en RAM, <code>ninguna</code>).</li>
+<li><strong>Visión y transcripción locales:</strong> whisper.cpp y Qwen con <code>mmproj</code> para reels, carruseles y videos de hasta 10 min, sin mandar material a terceros.</li>
+<li><strong>Compartir desde el teléfono:</strong> la app de Android manda un enlace de Instagram, TikTok, YouTube o Facebook a la cola, con etiqueta y sección opcionales; si no hay conexión lo guarda y lo reintenta sola. Sin token: la identidad la pone Tailscale.</li>
+<li><strong>Acceso remoto sin puertos abiertos:</strong> SSH por Tailscale, trabajos que sobreviven al cerrar la sesión y Wake-on-LAN desde una Pi.</li>
+<li><strong>Publicación controlada:</strong> Cloudflare Tunnel en Docker con imagen fija, solo lectura, sin capacidades y métricas en loopback; todo lo no declarado responde 404.</li>
+<li><strong>Arranque en frío:</strong> tras un apagón, el nodo de GPU, WSL, Docker, el túnel y los servicios vuelven solos sin nadie en casa.</li>
+<li><strong>Llaves por cliente:</strong> una API key por máquina, revocables por separado, y una ACL de Tailscale con pruebas que limita a cada nodo a lo que necesita.</li>
+<li><strong>Banco de carga y set de evaluación:</strong> latencia por número de conversaciones y un set con preguntas respondibles, no respondibles e intentos de inyección.</li>
+</ul>
+<h2 id="l-funcionalidades-futuras">Funcionalidades futuras</h2>
+<ul>
+<li>Nube propia para fotos, videos y archivos, con dos copias en lugares distintos.</li>
+<li>Segunda Raspberry Pi y switch gigabit con VLAN.</li>
+<li>Nodo de modelos en Debian dedicado, fuera de la máquina de juegos.</li>
+<li>Kubernetes (k3s) como laboratorio cuando haya tres o más nodos siempre encendidos.</li>
+<li>Página de documentación en un subdominio de <code>remlam.dev</code>.</li>
+</ul>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>

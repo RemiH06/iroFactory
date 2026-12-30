@@ -1,0 +1,261 @@
+<div><h1 id="l-gaiarda-backend">gaiarda (backend)</h1>
+<p>Backend en Python. Descarga el catálogo geoestadístico oficial de
+México y otras fuentes de datos abiertos, las organiza en SQLite, y
+las expone vía CLI y vía un servidor FastAPI local para el dashboard.</p>
+<h2 id="l-requisitos">Requisitos</h2>
+<ul>
+<li>Python &gt;= 3.10</li>
+<li>Sin cuenta ni API key para el geoestadístico, CRE, censo de
+población, SESNSP, ENIGH ni ENOE: son APIs públicas.</li>
+<li>DENUE sí pide un token gratuito (correo + verificación):
+<a href="https://www.inegi.org.mx/app/api/denue/v1/tokenVerify.aspx">https://www.inegi.org.mx/app/api/denue/v1/tokenVerify.aspx</a></li>
+<li>Casetas no pide token, pero sí un archivo que se consigue a mano
+(no hay descarga automática posible, ver
+<a href="https://github.com/RemiH06/Gaiarda/blob/main/gaiarda/docs/casetas.md"><code>docs/casetas.md</code></a>).</li>
+</ul>
+<h2 id="l-instalación">Instalación</h2>
+<pre data-lang="shell">pip install -e <span class="pl-s"><span class="pl-pds">"</span>.[dev,api]<span class="pl-pds">"</span></span></pre>
+<ul>
+<li><code>dev</code> trae <code>pytest</code> y <code>httpx</code> (para los tests).</li>
+<li><code>api</code> trae <code>fastapi</code> y <code>uvicorn</code> (para el servidor del dashboard). Si
+solo vas a usar la CLI sin dashboard, puedes omitirlo.</li>
+</ul>
+<p>Confirma que quedó bien instalado:</p>
+<pre data-lang="shell">pytest</pre>
+<p>Deberías ver <code>193 passed</code>.</p>
+<h2 id="l-variables-de-entorno">Variables de entorno</h2>
+<p>Copia <code>.env.example</code> a <code>.env</code> y ajusta lo que necesites. Ninguna es
+obligatoria para arrancar:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Para qué</th>
+<th>Default si se omite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GAIARDA_DENUE_TOKEN</code></td>
+<td>Autenticar contra el API de DENUE</td>
+<td><code>gaiarda denue</code> para con un mensaje claro, no truena feo</td>
+</tr>
+<tr>
+<td><code>GAIARDA_OSRM_URL</code></td>
+<td>Motor de ruteo real por carretera (vista de Rutas del dashboard)</td>
+<td>Servidor demo público de OSRM (gratis, sin API key, sin garantía de velocidad). Ver <a href="https://github.com/RemiH06/Gaiarda/blob/main/gaiarda/docs/osrm_propio.md"><code>docs/osrm_propio.md</code></a> para levantar uno propio con los datos de México</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>.env</code> se busca empezando en el directorio donde corras el comando y
+sube por los directorios padre; si no existe, no truena, sigue leyendo
+variables de entorno normales del sistema.</p>
+<h2 id="l-uso-cli">Uso: CLI</h2>
+<pre data-lang="shell">gaiarda estados
+gaiarda municipios
+gaiarda localidades                      <span class="pl-c"><span class="pl-c">#</span> requiere haber corrido 'municipios' antes</span>
+gaiarda agebs                             <span class="pl-c"><span class="pl-c">#</span> PESADO: horas, varios GB</span>
+gaiarda todo                              <span class="pl-c"><span class="pl-c">#</span> estados + municipios + localidades (sin agebs)</span>
+gaiarda cre                               <span class="pl-c"><span class="pl-c">#</span> gasolineras y precios</span>
+gaiarda denue --estado 14                 <span class="pl-c"><span class="pl-c">#</span> requiere token</span>
+gaiarda censo_poblacion --estado 14
+gaiarda sesnsp                            <span class="pl-c"><span class="pl-c">#</span> incidencia delictiva municipal, un solo archivo</span>
+gaiarda enigh --tabla concentradohogar    <span class="pl-c"><span class="pl-c">#</span> una de 17 tablas, o 'todas' con confirmación</span>
+gaiarda enoe --anio 2025 --trimestre trim3
+gaiarda casetas --archivo tarifas.tsv     <span class="pl-c"><span class="pl-c">#</span> tarifas CAPUFE, obtenidas a mano (ver docs/casetas.md)</span>
+gaiarda casetas_geocodificar              <span class="pl-c"><span class="pl-c">#</span> ubica cada caseta cruzando contra OpenStreetMap</span>
+gaiarda log                               <span class="pl-c"><span class="pl-c">#</span> historial de descargas ya hechas</span>
+gaiarda status                            <span class="pl-c"><span class="pl-c">#</span> qué tienes descargado AHORA, sin abrir la base</span>
+gaiarda completo                          <span class="pl-c"><span class="pl-c">#</span> TODO lo anterior, para las 32 entidades. Pide confirmación.</span></pre>
+<p>También corre sin instalar el paquete: <code>python -m gaiarda.cli estados</code>.</p>
+<h3 id="l-argumentos">Argumentos</h3>
+<ul>
+<li><code>--data-dir</code>: dónde se guardan <code>geo.db</code>, <code>checkpoint.json</code> y los
+<code>.kml</code> (default: <code>./data</code>)</li>
+<li><code>--sleep</code>: espera entre llamadas al API, en segundos (default <code>0.5</code>,
+por cortesía con los servicios públicos)</li>
+<li><code>--estado</code>: clave de 2 dígitos, obligatoria para <code>denue</code> y
+<code>censo_poblacion</code></li>
+<li><code>--tabla</code>: para <code>enigh</code> (una de 17, o <code>todas</code>)</li>
+<li><code>--anio</code> / <code>--trimestre</code>: para <code>enoe</code></li>
+<li><code>--archivo</code>: ruta al TSV de tarifas, obligatorio para <code>casetas</code></li>
+<li><code>--forzar</code>: para <code>enigh</code>/<code>enoe</code>, ignora el checkpoint y vuelve a
+descargar aunque ya esté marcado como hecho</li>
+<li><code>--token</code>: token de DENUE, si no está en <code>.env</code></li>
+<li><code>--n</code>: con <code>log</code>, cuántas corridas mostrar (default 20)</li>
+</ul>
+<p>Cualquier descarga larga se puede interrumpir con <code>Ctrl+C</code> y retomar
+después sin repetir trabajo (checkpoint en <code>checkpoint.json</code>).</p>
+<p><strong>Cuidado con el checkpoint desincronizado</strong>: el checkpoint solo
+recuerda "esta clave ya se descargó", nunca verifica que los datos
+sigan ahí. Si borras/recreas <code>geo.db</code> pero <code>checkpoint.json</code>
+sobrevive aparte, comandos como <code>enigh</code>/<code>enoe</code> van a regresar <code>0 filas guardadas</code> de inmediato, sin tronar y sin avisar por qué (el
+checkpoint dice "ya está hecho" y ni intenta descargar). Si eso pasa,
+usa <code>--forzar</code>.</p>
+<h2 id="l-uso-servidor-del-dashboard">Uso: servidor del dashboard</h2>
+<pre data-lang="shell">uvicorn gaiarda.server:app --reload --port 8420</pre>
+<p>No es un servicio pensado para producción ni para exponerse a
+internet: es la capa que le permite al frontend en React pedir "dame
+los municipios del estado 14 en GeoJSON" sin tener que abrir el <code>.kml</code>
+a mano o parsear SQLite desde JavaScript.</p>
+<p>Endpoints principales (ver <a href="https://github.com/RemiH06/Gaiarda/blob/main/gaiarda/docs/endpoints.md"><code>docs/endpoints.md</code></a>
+para el detalle de los APIs externos que consume cada uno):</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Ruta</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/catalogo</code></td>
+<td>Qué fuentes existen ahorita, para que el frontend arme sus filtros sin hardcodearlos</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/estados</code>, <code>/municipios</code>, <code>/agebs</code></td>
+<td>GeoJSON del geoestadístico; <code>/estados?geometria=false</code> trae solo clave y nombre</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/fuentes/{cre,denue,censo_poblacion,sesnsp}</code></td>
+<td>GeoJSON de cada fuente, filtrable por estado/municipio/AGEB según aplique</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/choropleth/censo_poblacion</code></td>
+<td>Mapa de calor por AGEB, sobre cualquiera de los 27 indicadores curados</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/fuentes/enigh/resumen</code></td>
+<td>Estadísticos ponderados de ENIGH por municipio (cifras por hogar, sin ajuste per cápita), con <code>n_hogares_muestra</code> siempre visible (ENIGH es representativo a nivel estado, no municipio); <code>?por_dia=true</code> convierte de trimestral a diario</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/log</code></td>
+<td>Historial de descargas (igual que <code>gaiarda log</code>)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/status</code></td>
+<td>Qué hay descargado ahora mismo (igual que <code>gaiarda status</code>)</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/consola/estado</code>, <code>/consola/iniciar</code></td>
+<td>Lanzar descargas desde el navegador, sin terminal</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/rutas/calcular</code></td>
+<td>TSP + ruteo real por carretera (OSRM, con fallback a línea recta) entre municipios; incluye casetas que cruza el trazado real y su costo, si están cargadas y geocodificadas (ver <code>docs/casetas.md</code>)</td>
+</tr>
+<tr>
+<td>GET/POST/DELETE</td>
+<td><code>/rutas/guardadas</code></td>
+<td>Guardar, listar, obtener y borrar rutas de turismo</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/rutas/seguridad</code></td>
+<td>Contexto de seguridad (SESNSP) por municipio, sin inventar un puntaje único</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/rutas/precio_gasolina_promedio</code></td>
+<td>Referencia de precio de gasolina para estimar presupuesto de viaje</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="l-arquitectura">Arquitectura</h2>
+<pre><code>src/gaiarda/
+├── cli.py              → argparse, prints, interacción de terminal
+├── server.py            → FastAPI, consumido por el dashboard
+├── comandos.py           → lógica real de cada descarga, compartida
+│                            entre cli.py y server.py (consola.py)
+├── consola.py             → hilo de fondo para descargas lanzadas
+│                            desde el navegador, con candado anti-doble
+├── db.py                  → esquema SQLite del geoestadístico
+├── downloader.py           → descarga + checkpoint del geoestadístico
+├── log.py                   → historial de descargas (tabla descargas_log)
+├── status.py                → conteos en vivo de qué hay descargado
+├── rutas.py                  → TSP + persistencia de rutas de turismo
+├── ruteo_osrm.py               → cliente del motor de ruteo real (OSRM)
+├── casetas_en_ruta.py            → qué casetas cruza el trazado real de una ruta
+├── geo_utils.py                    → utilidades geométricas compartidas
+├── kml.py                            → escritura de polígonos a .kml
+├── api.py                             → cliente del API geoestadístico de INEGI
+└── fuentes/
+    ├── base.py            → contrato común (FuenteInfo, catálogo central)
+    ├── cre/                → cada fuente vive en su propio submódulo,
+    ├── denue/                autocontenido: api.py (cliente HTTP),
+    ├── censo_poblacion/       db.py (esquema), downloader.py
+    ├── sesnsp/
+    ├── enigh/
+    ├── enoe/
+    └── casetas/               → única excepción: sin api.py (no hay
+                                   endpoint automatizable, ver docs/casetas.md);
+                                   trae geocodificar.py de más, contra OSM
+</code></pre>
+<p><strong>Catálogo central</strong> (<code>fuentes/base.py</code>): cada submódulo de fuente se
+registra ahí al importarse (<code>FuenteInfo</code>, con su tabla SQL y nivel
+geográfico). El dashboard descubre qué fuentes existen consultando
+<code>/catalogo</code>, sin que haya que tocar el frontend cada vez que se agrega
+una fuente nueva.</p>
+<p><strong>Por qué SQLite y no Postgres/PostGIS</strong>: un solo archivo <code>.db</code>, cero
+servidor que mantener, perfecto para uso personal. El esquema está
+pensado para migrarse a Postgres sin drama el día que haga falta
+(consultas espaciales pesadas, escritura concurrente real).</p>
+<p><strong>Por qué los polígonos NO están en la base de datos</strong>: se guardan
+como <code>.kml</code>/<code>.geojson</code> en disco (<code>data/geo/...</code>) y la tabla solo
+referencia la ruta. Mantiene la base ligera y los polígonos abribles
+directo en QGIS o Google Earth.</p>
+<h2 id="l-cómo-agregar-una-fuente-nueva">Cómo agregar una fuente nueva</h2>
+<ol>
+<li>Crear <code>fuentes/&lt;nombre&gt;/</code> con <code>api.py</code> (cliente HTTP), <code>db.py</code>
+(esquema SQLite propio) y <code>downloader.py</code>.</li>
+<li>Registrar un <code>FuenteInfo</code> en <code>fuentes/&lt;nombre&gt;/__init__.py</code> (ver
+<code>fuentes/cre/__init__.py</code> como ejemplo corto).</li>
+<li>Importar el submódulo nuevo en <code>server.py</code> (sección "autorregistro
+en el catálogo") para que se registre al arrancar.</li>
+<li>Agregar el comando correspondiente en <code>comandos.py</code>, <code>cli.py</code> y
+(si aplica) <code>SolicitudDescarga</code> en <code>server.py</code>.</li>
+</ol>
+<p>El frontend no necesita tocarse para que la fuente aparezca en el
+selector: lee <code>/catalogo</code> dinámicamente.</p>
+<h2 id="l-advertencias-de-escala">Advertencias de escala</h2>
+<ul>
+<li><code>gaiarda localidades</code> completo toma horas (~2,500 llamadas).</li>
+<li><code>gaiarda agebs</code> es PESADO: horas, varios GB (~56 mil AGEBs a nivel
+nacional).</li>
+<li><code>gaiarda completo</code> descarga todo lo anterior para las 32 entidades.
+Pide confirmación explícita antes de arrancar.</li>
+<li>El API de INEGI no tiene control de versiones estable: los nombres
+de campos pueden cambiar entre actualizaciones del Marco
+Geoestadístico sin aviso previo. Si algo deja de funcionar, lo
+primero es comparar la respuesta real del endpoint contra lo
+documentado en <code>docs/endpoints.md</code>.</li>
+</ul>
+<h2 id="l-docs">Docs</h2>
+<ul>
+<li><a href="https://github.com/RemiH06/Gaiarda/blob/main/gaiarda/docs/endpoints.md"><code>docs/endpoints.md</code></a>: referencia de los
+endpoints externos (INEGI, DENUE) que consume cada fuente,
+confirmados contra el API real.</li>
+<li><a href="https://github.com/RemiH06/Gaiarda/blob/main/gaiarda/docs/osrm_propio.md"><code>docs/osrm_propio.md</code></a>: cómo levantar tu
+propio motor de ruteo con los datos de México, si el demo público
+se siente lento.</li>
+<li><a href="https://github.com/RemiH06/Gaiarda/blob/main/gaiarda/docs/casetas.md"><code>docs/casetas.md</code></a>: cómo conseguir el archivo de
+tarifas CAPUFE a mano (no hay downloader automático) y cómo
+geocodificar cada caseta contra OpenStreetMap.</li>
+</ul>
+<h2 id="l-pendiente-indefinido">Pendiente indefinido</h2>
+<p><strong>Censos Económicos</strong>: se distribuye vía SAIC (formulario interactivo
+de INEGI), no un endpoint con parámetros predecibles como el resto.
+DENUE ya cubre la mayor parte de lo que le serviría a Mapo (giro,
+tamaño, ubicación de negocios); Censos Económicos agrega cifras
+agregadas de producción, más para análisis macroeconómico.</p>
+</div>

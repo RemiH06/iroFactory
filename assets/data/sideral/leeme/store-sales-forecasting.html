@@ -1,0 +1,40 @@
+<pre data-lang="ascii"><code>███████╗███████╗███████╗
+██╔════╝██╔════╝██╔════╝
+███████╗███████╗█████╗  
+╚════██║╚════██║██╔══╝  
+███████║███████║██║     
+╚══════╝╚══════╝╚═╝     
+                        
+       by RemLam (@RemiH06)          version 12.4
+</code></pre>
+<h3 id="l-general-description">General Description</h3>
+<p>Store Sales Forecasting for a Kaggle competition: <a href="https://www.kaggle.com/competitions/store-sales-time-series-forecasting/overview">https://www.kaggle.com/competitions/store-sales-time-series-forecasting/overview</a></p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> The final model was catboost with a RMSLE of 0.39817</span></pre>
+<p>Several quarto documents are uploaded, in order they are:</p>
+<ul>
+<li>store_sales_forecasting: SNAIVE (0.52245)</li>
+<li>store_sales_forecasting_レミ1: XGB</li>
+<li>store_sales_forecasting_レミ2: ETS</li>
+<li>store_sales_forecasting_レミ3: ARIMA (0.43872)</li>
+<li>store_sales_forecasting_レミ4: SARIMA (0.43089)</li>
+<li>store_sales_forecasting_レミ5: SARIMA Log</li>
+</ul>
+<p>The quarto docs that don't have a score did not really work :/</p>
+<p>The only jupyter here is the one that actually got a nice score (LGBM vs CatBoost)</p>
+<ul>
+<li>LGBM: constant 0.40705</li>
+<li>CatBoost: at first 0.39817, then 0.40497 because of a seed update (couldn't get it back)</li>
+</ul>
+<h2 id="l-installation">Installation</h2>
+<ol>
+<li>
+<p>Install requirements with the following command :</p>
+<p><code>pip install numpy pandas scikit-learn lightgbm catboost matplotlib seaborn</code></p>
+</li>
+</ol>
+<h2 id="l-references">References</h2>
+<p>I used models and feature engineering from these two models</p>
+<ol>
+<li><a href="https://www.kaggle.com/code/abzu1245/ds24-class9-group1-kume">https://www.kaggle.com/code/abzu1245/ds24-class9-group1-kume</a></li>
+<li><a href="https://www.kaggle.com/code/wajahat1064/store-sales-prediction-blended-model">https://www.kaggle.com/code/wajahat1064/store-sales-prediction-blended-model</a></li>
+</ol>

@@ -1,0 +1,41 @@
+<pre data-lang="ascii"><code>███████╗███████╗███╗   ██╗██╗  ██╗██╗   ██╗
+██╔════╝██╔════╝████╗  ██║██║ ██╔╝██║   ██║
+███████╗█████╗  ██╔██╗ ██║█████╔╝ ██║   ██║
+╚════██║██╔══╝  ██║╚██╗██║██╔═██╗ ██║   ██║
+███████║███████╗██║ ╚████║██║  ██╗╚██████╔╝
+╚══════╝╚══════╝╚═╝  ╚═══╝╚═╝  ╚═╝ ╚═════╝ 
+       by RemLam (@RemiH06)          version 2.0
+</code></pre>
+<h3 id="l-general-description">General Description</h3>
+<p>A Discord bot that answers any question with local models, through <a href="https://github.com/RemiH06/Wicker">Wicker</a> (an OpenAI-compatible API in front of the models running at home). No third-party AI service sees the messages. It also has a handful of instant commands (dice, coin, 8-ball, hugs...) that don't touch the model at all.</p>
+<h2 id="l-installation">Installation</h2>
+<ol>
+<li>
+<p>Install requirements with the following command :</p>
+<p><code>pip install -r requirements.txt</code></p>
+</li>
+<li>
+<p>Make sure you have this in a file named ".secrets"</p>
+<p><code>DISCORD_TOKEN=XXXXXXXXXXXXXXXXXXXXXXXXXX</code>
+<code>WICKER_URL=https://&lt;wicker host&gt;/v1</code>
+<code>WICKER_KEY=XXXXXXXXXXXXXXXXXXXXXXXX</code></p>
+<p><code>SENKU_MODELO</code> picks the model (default <code>principal</code>). Any OpenAI-compatible API works.</p>
+<p><code>SENKU_POLYMATH_USUARIOS</code> (optional): comma-separated Discord user IDs allowed to use <code>polymath</code>, the unfiltered model. Those users get it with <code>!senku</code> too. <code>*</code> opens it to everyone.</p>
+</li>
+<li>
+<p>Run it with <code>python bot.py</code>, or with Docker next to Wicker: <code>docker compose up -d --build</code> (secrets in <code>~/.config/senku.env</code>).</p>
+</li>
+</ol>
+<h2 id="l-commands">Commands</h2>
+<ul>
+<li><code>!senku &lt;question&gt;</code>: ask the model</li>
+<li><code>!polymath &lt;question&gt;</code>: ask the unfiltered model (authorized users only)</li>
+<li><code>!comandos</code> (<code>!help</code>): list everything</li>
+<li><code>!hola</code>, <code>!info</code>, <code>!ping</code></li>
+<li><code>!dado [sides]</code>, <code>!moneda</code>, <code>!bola &lt;question&gt;</code>, <code>!elige a | b | c</code></li>
+<li><code>!abrazo @someone</code>, <code>!choca @someone</code>, <code>!f</code>, <code>!aplausos</code>, <code>!ciencia</code></li>
+</ul>
+<h2 id="l-future-features">Future Features</h2>
+<ul>
+<li>Conversation memory per channel</li>
+</ul>

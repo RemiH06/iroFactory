@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--
+sideral_theme · iroFactory · https://github.com/RemiH06/iroFactory
+Copyright (c) 2026 RemLam (@RemiH06). Licencia MIT.
+Los datos salen de lo público de github.com/RemiH06 con assets/data/sideral/bajar.mjs; la página no llama a ninguna API.
+-->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sideral_theme · ecosistemas de proyectos</title>
+<link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+<meta name="robots" content="noindex">
+<meta name="description" content="sideral es un tema de documentación para ecosistemas con muchas partes. Los repositorios públicos de RemiH06 forman un universo que se recorre con zoom continuo, desde las galaxias hasta el README de cada uno.">
+<link rel="canonical" href="https://irofactory.remlam.dev/sideral/">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=old-standard-tt:400,400i,700|stix-two-text:400,400i,600|fira-code:400&display=swap">
+<link rel="stylesheet" href="../shared/core/core.css">
+<link rel="stylesheet" href="../shared/components/doc-prose/doc-prose.css">
+<link rel="stylesheet" href="sideral.css">
+<link rel="stylesheet" href="../shared/components/sideral/rotulos.css">
+<link rel="stylesheet" href="../shared/components/sideral/ficha.css">
+<link rel="stylesheet" href="../shared/components/sideral/regla.css">
+<link rel="stylesheet" href="../shared/components/sideral/suelo.css">
+<script type="importmap">{ "imports": { "three": "../shared/vendor/three/three.module.min.js" } }</script>
+<link rel="modulepreload" href="../shared/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="../shared/core/core.js">
+<link rel="modulepreload" href="../shared/components/sideral/sideral.js">
+<link rel="modulepreload" href="../shared/components/sideral/kit.js">
+<link rel="modulepreload" href="../shared/components/sideral/mapa.js">
+<link rel="modulepreload" href="../shared/components/sideral/camara.js">
+<link rel="modulepreload" href="../shared/components/sideral/viaje.js">
+<link rel="modulepreload" href="../shared/components/sideral/gestos.js">
+<link rel="modulepreload" href="../shared/components/sideral/cielo.js">
+<link rel="modulepreload" href="../shared/components/sideral/fisica.js">
+<link rel="modulepreload" href="../shared/components/sideral/espectro.js">
+<link rel="modulepreload" href="../shared/components/sideral/rotulos.js">
+<link rel="modulepreload" href="../shared/components/sideral/ficha.js">
+<link rel="modulepreload" href="../shared/components/sideral/regla.js">
+<link rel="modulepreload" href="../shared/components/sideral/suelo.js">
+<link rel="modulepreload" href="../shared/components/sideral/glsl-base.js">
+<link rel="modulepreload" href="../shared/components/sideral/glsl-cuerpos.js">
+<link rel="modulepreload" href="../shared/components/sideral/glsl-galaxias.js">
+<link rel="modulepreload" href="../shared/components/sideral/glsl-sistema.js">
+<link rel="modulepreload" href="../shared/components/sideral/glsl-revelado.js">
+<link rel="preload" as="fetch" crossorigin href="../assets/data/sideral/universo.json">
+</head>
+<body>
+<canvas id="cielo" tabindex="0" role="application" aria-label="Mapa navegable de los repositorios. Más y menos acercan y alejan, las flechas giran, Enter vuela a lo que está al centro y Escape sube un nivel."></canvas>
+<div id="rotulos" class="rotulos" aria-hidden="true"></div>
+<nav id="ruta" aria-label="Dónde estás"></nav>
+<section id="ficha" class="ficha" aria-live="polite" aria-label="Ficha del lugar"></section>
+<nav id="regla" class="regla" aria-label="Escalas"></nav>
+<article id="suelo" class="suelo" tabindex="0" aria-label="Documentación"></article>
+<button id="modo" type="button">Día</button>
+<p id="aviso" role="status">Revelando el cielo…</p>
+<noscript><style>#aviso { display: none !important; }</style><p style="padding: 24px">El mapa necesita JavaScript. Los repositorios también se pueden ver en <a href="https://github.com/RemiH06?tab=repositories">github.com/RemiH06</a>.</p></noscript>
+<script type="module">
+const { mount } = await import('../shared/components/sideral/sideral.js').catch(e => { document.querySelector('#aviso').textContent = 'No se pudo cargar el mapa. Vuelve a abrir la página para intentarlo otra vez.'; throw e; });
+window.sideral = await mount({ datos: '../assets/data/sideral/', galaxias: '../assets/img/sideral/galaxias/' });
+</script>
+</body>
+</html>

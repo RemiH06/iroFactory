@@ -1,0 +1,13 @@
+/* sideral · ficha del lugar */
+.ficha { position: fixed; z-index: 1; left: 28px; bottom: 26px; width: min(460px, calc(100vw - 56px)); pointer-events: none; -webkit-text-stroke: 4px var(--orla); paint-order: stroke fill; transition: opacity .35s; }
+.ficha.fuera { opacity: 0; }
+.ficha h1 { font: 400 clamp(38px, 4.6vw, 66px)/1 var(--letra); overflow-wrap: anywhere; } .ficha p { margin-top: 10px; max-width: 44ch; font-size: 16px; line-height: 1.42; } .ficha p.lee:not(:empty) { margin-top: 6px; color: var(--dim); }
+.ficha figure { margin-top: 14px; } .ficha canvas { display: block; width: 360px; max-width: 100%; height: auto; } .ficha figcaption { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--dim); max-width: 440px; } .ficha b { font: 400 15px var(--letra); color: var(--text); margin-right: 4px; } .ficha figcaption span { white-space: nowrap; margin-right: 12px; }
+.lazos { margin-top: 10px; } .lazos summary { display: none; } .lazos dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 12px; font-size: 14px; line-height: 1.4; } .lazos dt { padding: 4px 0; color: var(--dim); } .lazos dd { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.lazos button { pointer-events: auto; min-height: 26px; padding: 3px 0; font: 16px/1.2 var(--letra); color: var(--text); -webkit-text-stroke: inherit; paint-order: inherit; }
+@media (max-width: 760px) {
+  .ficha::before { content: ''; position: absolute; z-index: -1; left: -16px; width: 100vw; top: -44px; bottom: -76px; background: var(--bg); opacity: .84; mask-image: linear-gradient(to top, #111 58%, transparent); transition: background-color .5s; } /* el texto no compite con lo que pase detrás */
+  .ficha { left: 16px; bottom: 76px; width: calc(100vw - 72px); } .ficha h1 { font-size: 34px; } .ficha p { font-size: 15px; } .ficha figcaption, .ficha p.lee { display: none; } .lazos summary { display: list-item; width: max-content; padding: 5px 0; pointer-events: auto; cursor: pointer; font: 16px/1.2 var(--letra); } .lazos dl { max-height: 26vh; overflow: auto; pointer-events: auto; overscroll-behavior: contain; }
+}
+@media (max-height: 660px) { .ficha figcaption { display: none; } }
+@media (max-height: 480px) { .ficha :is(figure, p, details) { display: none; } .ficha { bottom: 16px; } }

@@ -1,0 +1,228 @@
+<div><p><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/badges/built-with-love.svg" alt="Built with Love" loading="lazy" decoding="async">
+<img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/badges/uses-git.svg" alt="Uses Git" loading="lazy" decoding="async">
+<img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/badges/uses-js.svg" alt="Uses JS" loading="lazy" decoding="async"></p>
+<pre data-lang="ascii"><code>██████╗ ███╗   ███╗██╗    ██╗
+██╔══██╗████╗ ████║██║    ██║
+██████╔╝██╔████╔██║██║ █╗ ██║
+██╔══██╗██║╚██╔╝██║██║███╗██║
+██║  ██║██║ ╚═╝ ██║╚███╔███╔╝
+╚═╝  ╚═╝╚═╝     ╚═╝ ╚══╝╚══╝
+
+ReadMyWidgets: widgets en SVG para tu README de perfil
+by RemLam (@RemiH06)          version 1.0.0
+</code></pre>
+
+<hr>
+<h2 id="l-descripción-general">Descripción general</h2>
+<p><strong>ReadMyWidgets</strong> es una GitHub Action que genera fichas de repositorio y otros
+widgets como SVG estáticos para el README de tu perfil. Cada archivo es
+autocontenido (fuente e íconos incrustados, sin peticiones externas ni
+JavaScript), pesa menos de 100 KB y sale en versión oscura y clara para que
+GitHub muestre la que corresponde al tema de quien lo ve.</p>
+<p>La ficha está pensada como la cédula que acompaña a una obra en un museo:
+texto sobrio y jerarquía clara, para acompañar el resto de tu perfil sin
+competir con él. Los datos salen de la API de GitHub; lo único que GitHub no
+sabe, el estado de cada proyecto, lo das tú.</p>
+<h2 id="l-galería">Galería</h2>
+<div class="tabla"><table>
+  <tbody><tr><th>Widget</th><th>Vista</th></tr>
+  <tr>
+    <td><b>Ficha</b><br><code>layout: card</code><br>Nombre, técnica y fecha, descripción en 2 líneas, barra y leyenda de lenguajes.</td>
+    <td><a href="https://github.com/RemiH06/tanGo"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/card/card-tanGo-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/card/card-tanGo-light.svg" alt="tanGo: Intelligent traffic light (activo)" width="400" loading="lazy" decoding="async"></picture></a></td>
+  </tr>
+  <tr>
+    <td><b>Ficha compacta</b><br><code>layout: compact</code><br>Para apilar varias: 1 línea de descripción, fecha y estrellas junto al título.</td>
+    <td><a href="https://github.com/RemiH06/LinNeo"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/compact/card-LinNeo-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/compact/card-LinNeo-light.svg" alt="LinNeo: All described species graph. Serves species pages, search engine, geographic filters and thematic ui. (en pausa)" width="400" loading="lazy" decoding="async"></picture></a></td>
+  </tr>
+  <tr>
+    <td><b>Renglón</b><br><code>layout: row</code><br>Una línea por repo; apilados se leen como un índice.</td>
+    <td><a href="https://github.com/RemiH06/mapoDoufu"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/row/card-mapoDoufu-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/row/card-mapoDoufu-light.svg" alt="mapoDoufu: Sistema de apoyo a decisiones basado en datos abiertos de México (activo)" width="400" loading="lazy" decoding="async"></picture></a><br><a href="https://github.com/RemiH06/SaveTrack"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/row/card-SaveTrack-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/row/card-SaveTrack-light.svg" alt="SaveTrack: Financial organization app (concluido)" width="400" loading="lazy" decoding="async"></picture></a><br><a href="https://github.com/RemiH06/Ariadne"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/row/card-Ariadne-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/row/card-Ariadne-light.svg" alt="Ariadne: Documentation graph generator for any project with any tools. (activo)" width="400" loading="lazy" decoding="async"></picture></a></td>
+  </tr>
+  <tr>
+    <td><b>Bloque de stack</b><br><code>stack: stack.json</code><br><code>names: false</code><br>Un bloque por categoría con el ícono de cada tecnología, en el orden que le des. Sin <code>names: false</code>, cada ícono lleva su nombre al lado.</td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/stack/stack-languages-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/stack/stack-languages-light.svg" alt="Languages: Python, Kotlin, Elixir, JavaScript, TypeScript, R, SQL, CQL (Cypher), HTML, CSS" width="400" loading="lazy" decoding="async"></picture></td>
+  </tr>
+  <tr>
+    <td><b>Banner pizarrón</b><br><code>banner: true</code><br>Tu texto (o tu usuario) en gis de doble trazo sobre una rejilla hexagonal, que se escribe al cargar.</td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/banner/banner-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/banner/banner-light.svg" alt="RemiH06" width="400" loading="lazy" decoding="async"></picture></td>
+  </tr>
+  <tr>
+    <td><b>Hexagramas</b><br><code>iching: true</code><br>Tus últimas 52 semanas como hexagramas del I Ching: lunes a viernes son las líneas 1 a 5 y el fin de semana la 6, entera si contribuiste. Al cargar giran hacia la semana más reciente y se enderezan.</td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/iching/iching-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/iching/iching-light.svg" alt="RemiH06: 52 semanas de contribuciones como hexagramas del I Ching, 20 oct 2025 a 18 oct 2026; 171 de 364 días con contribuciones" width="400" loading="lazy" decoding="async"></picture></td>
+  </tr>
+  <tr>
+    <td><b>Matriz Glyph</b><br><code>matrix: text, pulse, fluid</code><br>Los 489 LEDs de la matriz del Nothing Phone (3): tu texto (o tu usuario) en letras de 5×5 que corren de derecha a izquierda, una onda que sale del centro o manchas de luz que derivan.</td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/matrix/matrix-text-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/matrix/matrix-text-light.svg" alt="Matriz Glyph de 489 LEDs con el texto &quot;REMIH06&quot;" width="400" loading="lazy" decoding="async"></picture><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/matrix/matrix-fluid-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/matrix/matrix-fluid-light.svg" alt="Matriz Glyph de 489 LEDs: manchas de luz que derivan lentamente" width="400" loading="lazy" decoding="async"></picture></td>
+  </tr>
+  <tr>
+    <td><b>Nixie</b><br><code>nixie: commits, stars</code><br>Tus commits del año o las estrellas de tus repos públicos en tubos nixie que recorren sus cátodos al cargar.</td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/nixie/nixie-commits-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/nixie/nixie-commits-light.svg" alt="RemiH06: 799 commits en 2026" width="400" loading="lazy" decoding="async"></picture><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/nixie/nixie-stars-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/nixie/nixie-stars-light.svg" alt="RemiH06: 23 estrellas en sus repos públicos" width="400" loading="lazy" decoding="async"></picture></td>
+  </tr>
+  <tr>
+    <td><b>Ferrofluido</b><br><code>ferrofluid: true</code><br>Decorativo, sin datos: una mancha de ferrofluido negro con picos que respiran en un plato redondo, como sobre un imán.</td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/ferrofluid/ferrofluid-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/ferrofluid/ferrofluid-light.svg" alt="Ferrofluido: una mancha negra con picos que se levantan sobre un imán" width="400" loading="lazy" decoding="async"></picture></td>
+  </tr>
+  <tr>
+    <td><b>Globo</b><br><code>globe: true</code><br>Decorativo, sin datos: un planeta chico, océano azul y continentes verdes que giran despacio con el eje inclinado. Pensado como ícono junto a un título.</td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/globe/globe-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/globe/globe-light.svg" alt="Planeta azul y verde que gira despacio" width="160" loading="lazy" decoding="async"></picture></td>
+  </tr>
+  <tr>
+    <td><b>Emblemas</b><br><code>emblems: telescope,sprout,abacus,mailbox,toolbox</code><br>Íconos chicos y animados para ponerlos junto a un título en lugar de un emoji: se mueven poco y con pausas largas. Con <code>align="absmiddle"</code> quedan centrados con el texto.</td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/emblems/emblem-telescope-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/emblems/emblem-telescope-light.svg" alt="Telescopio" width="56" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/emblems/emblem-sprout-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/emblems/emblem-sprout-light.svg" alt="Brote" width="56" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/emblems/emblem-abacus-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/emblems/emblem-abacus-light.svg" alt="Ábaco" width="56" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/emblems/emblem-mailbox-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/emblems/emblem-mailbox-light.svg" alt="Buzón" width="56" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/emblems/emblem-toolbox-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/emblems/emblem-toolbox-light.svg" alt="Caja de herramientas" width="56" loading="lazy" decoding="async"></picture></td>
+  </tr>
+  <tr>
+    <td><b>Objeto 3D</b><br><code>model: discoball</code><br>Una bola disco que gira despacio: anillos de espejos plateados, uno de cada tres teñido de rojo, que destellan al pasar por la luz. O tu propio modelo: <code>model: ruta/al/modelo.glb</code>, sombreado plano y en cuadros.</td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/model/model-discoball-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/model/model-discoball-light.svg" alt="Bola disco: espejos plateados que giran despacio y destellan con la luz" width="400" loading="lazy" decoding="async"></picture></td>
+  </tr>
+  <tr>
+    <td><b>Colofón</b><br><code>stack: stack.json</code><br><code>colofon: true</code><br><code>names: false</code><br>Tu stack como bandas de logos que corren en loop, una por categoría, cada una teñida de su color. Sin <code>names: false</code>, cada logo lleva su nombre al lado.</td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/colofon/colofon-languages-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/colofon/colofon-languages-light.svg" alt="Languages: Python, Kotlin, Elixir, JavaScript, TypeScript, R, SQL, CQL (Cypher), HTML, CSS" width="400" loading="lazy" decoding="async"></picture><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/colofon/colofon-databases-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/colofon/colofon-databases-light.svg" alt="Databases: PostgreSQL, PostGIS, MySQL, SQLite, Neo4j, Snowflake, SQLAlchemy" width="400" loading="lazy" decoding="async"></picture><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/colofon/colofon-data-viz-dark.svg"><img src="https://raw.githubusercontent.com/RemiH06/ReadMyWidgets/main/docs/gallery/colofon/colofon-data-viz-light.svg" alt="Data &amp; Viz: pandas, NumPy, SciPy, statsmodels, tidyverse, NetworkX, Matplotlib, seaborn, Plotly, Streamlit" width="400" loading="lazy" decoding="async"></picture></td>
+  </tr>
+</tbody></table></div>
+<p>El punto junto al nombre es el estado del proyecto: azul activo, amarillo en
+pausa, gris concluido, rojo descontinuado. Los colores de la barra son los de
+GitHub para cada lenguaje.</p>
+<h2 id="l-instalación">Instalación</h2>
+<ol>
+<li>
+<p>En el repo de tu perfil (<code>tuUsuario/tuUsuario</code>), crea <code>.github/workflows/widgets.yml</code>:</p>
+<pre data-lang="yaml"><span class="pl-ent">name</span>: <span class="pl-s">widgets</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Cada día, al cambiar main o a mano: genera los SVG y los publica en la</span>
+<span class="pl-c"><span class="pl-c">#</span> rama `widgets`, un solo commit que se reescribe. Si nada cambió, no hay commit.</span>
+<span class="pl-ent">on</span>:
+  <span class="pl-ent">schedule</span>:
+    - <span class="pl-ent">cron</span>: <span class="pl-s"><span class="pl-pds">'</span>23 6 * * *<span class="pl-pds">'</span></span>
+  <span class="pl-ent">workflow_dispatch</span>:
+  <span class="pl-ent">push</span>:
+    <span class="pl-ent">branches</span>: <span class="pl-s">[main]</span>
+
+<span class="pl-ent">permissions</span>:
+  <span class="pl-ent">contents</span>: <span class="pl-s">write</span>
+
+<span class="pl-ent">concurrency</span>:
+  <span class="pl-ent">group</span>: <span class="pl-s">widgets</span>
+
+<span class="pl-ent">jobs</span>:
+  <span class="pl-ent">widgets</span>:
+    <span class="pl-ent">runs-on</span>: <span class="pl-s">ubuntu-latest</span>
+    <span class="pl-ent">steps</span>:
+      - <span class="pl-ent">uses</span>: <span class="pl-s">actions/checkout@v4</span>
+
+      - <span class="pl-ent">uses</span>: <span class="pl-s">RemiH06/ReadMyWidgets@v1</span>
+        <span class="pl-ent">with</span>:
+          <span class="pl-ent">pinned</span>: <span class="pl-s">${{ github.repository_owner }}</span>
+          <span class="pl-ent">status</span>: <span class="pl-s">|</span>
+<span class="pl-s">            miRepo:activo</span>
+<span class="pl-s">            otroRepo:pausa</span>
+          <span class="pl-ent">stack</span>: <span class="pl-s">stack.json</span>
+          <span class="pl-ent">layout</span>: <span class="pl-s">compact</span>
+          <span class="pl-ent">out</span>: <span class="pl-s">widgets</span>
+          <span class="pl-ent">base</span>: <span class="pl-s">https://raw.githubusercontent.com/${{ github.repository }}/widgets</span>
+
+      - <span class="pl-ent">name</span>: <span class="pl-s">Publicar en la rama widgets</span>
+        <span class="pl-ent">working-directory</span>: <span class="pl-s">widgets</span>
+        <span class="pl-ent">run</span>: <span class="pl-s">|</span>
+<span class="pl-s">          git init -q -b widgets</span>
+<span class="pl-s">          git add .</span>
+<span class="pl-s">          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "widgets: $(date -u +%F)"</span>
+<span class="pl-s">          remote="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"</span>
+<span class="pl-s">          # Mismo árbol que lo ya publicado: no hay nada que empujar.</span>
+<span class="pl-s">          if git fetch -q --depth=1 "$remote" widgets &amp;&amp; [ "$(git rev-parse HEAD^{tree})" = "$(git rev-parse FETCH_HEAD^{tree})" ]; then</span>
+<span class="pl-s">            echo "Sin cambios."</span>
+<span class="pl-s">            exit 0</span>
+<span class="pl-s">          fi</span>
+<span class="pl-s">          git push -qf "$remote" widgets</span></pre>
+</li>
+<li>
+<p>Córrelo una vez a mano (Actions → widgets → Run workflow). En el resumen de
+la corrida queda el HTML listo para pegar en tu README: un <code>&lt;picture&gt;</code> por
+widget, con versión oscura y clara, enlace al repo y <code>alt</code> con su nombre y
+descripción.</p>
+</li>
+<li>
+<p>Pega ese HTML en tu README. Desde ahí, cuando cambies la descripción, los
+lenguajes o los fijados de un repo, la ficha se actualiza sola en la
+siguiente corrida.</p>
+</li>
+</ol>
+<p>Si prefieres elegir los repos en vez de usar los fijados, cambia <code>pinned</code> por
+<code>repos</code>, uno por renglón, cada uno con su status:</p>
+<pre data-lang="yaml"><span class="pl-ent">repos</span>: <span class="pl-s">|</span>
+<span class="pl-s">  tuUsuario/miRepo:activo</span>
+<span class="pl-s">  https://github.com/tuUsuario/otroRepo:concluido</span></pre>
+<p><code>stack.json</code> es un objeto de categoría → lista de tecnologías, en el orden en
+que quieres verlas. El ícono se busca por nombre en devicon; si el nombre que
+muestras no es el del ícono, dalo aparte:</p>
+<pre data-lang="json">{
+  <span class="pl-ent">"Languages"</span>: [<span class="pl-s"><span class="pl-pds">"</span>Python<span class="pl-pds">"</span></span>, <span class="pl-s"><span class="pl-pds">"</span>Kotlin<span class="pl-pds">"</span></span>, { <span class="pl-ent">"name"</span>: <span class="pl-s"><span class="pl-pds">"</span>SQL<span class="pl-pds">"</span></span>, <span class="pl-ent">"icon"</span>: <span class="pl-s"><span class="pl-pds">"</span>postgresql<span class="pl-pds">"</span></span> }],
+  <span class="pl-ent">"Data &amp; ML"</span>: [<span class="pl-s"><span class="pl-pds">"</span>pandas<span class="pl-pds">"</span></span>, <span class="pl-s"><span class="pl-pds">"</span>PyTorch<span class="pl-pds">"</span></span>, <span class="pl-s"><span class="pl-pds">"</span>statsmodels<span class="pl-pds">"</span></span>]
+}</pre>
+<p>Lo que no tiene ícono sale solo con su nombre. Un ícono que no se distingue
+del fondo (negro en el tema oscuro, blanco en el claro) se pinta con el color del
+texto; uno que tiene partes oscuras y partes de color, como pandas en el tema
+oscuro, se deja como viene y se reconoce por las partes que sí se ven.</p>
+<h3 id="l-sin-action">Sin Action</h3>
+<p>Con Node 24 o más reciente y nada más (sin <code>npm install</code>), el mismo generador
+corre en local:</p>
+<pre data-lang="shell">git clone https://github.com/RemiH06/ReadMyWidgets.git
+<span class="pl-c1">cd</span> ReadMyWidgets
+node src/cli.js --repos tuUsuario/repo:activo,tuUsuario/otro:pausa --layout compact --out widgets
+node src/cli.js --pinned tuUsuario --status repo:activo --stack stack.json --out widgets
+node src/cli.js --nixie commits,stars --user tuUsuario --out widgets
+node src/cli.js --banner --text <span class="pl-s"><span class="pl-pds">"</span>Hola, soy yo<span class="pl-pds">"</span></span> --out widgets
+node src/cli.js --stack stack.json --colofon --out widgets
+node src/cli.js --iching --user tuUsuario --out widgets
+node src/cli.js --matrix text,pulse --text <span class="pl-s"><span class="pl-pds">"</span>Hola<span class="pl-pds">"</span></span> --out widgets
+node src/cli.js --ferrofluid --out widgets
+node src/cli.js --model discoball --out widgets</pre>
+<p>Escribe los SVG en <code>widgets/</code> e imprime el HTML para tu README. Las opciones
+son las mismas que los inputs, con <code>--</code> (<code>--repos</code>, <code>--pinned</code>…); el token va en
+la variable de entorno <code>GITHUB_TOKEN</code>.</p>
+<h2 id="l-argumentos">Argumentos</h2>
+<ul>
+<li><code>repos</code> Lista de <code>dueño/repo</code> o <code>https://github.com/dueño/repo</code>, uno por renglón o separados por coma, cada uno con <code>:status</code> opcional: <code>activo</code>, <code>pausa</code>, <code>concluido</code> o <code>descontinuado</code> (también <code>active</code>, <code>paused</code>, <code>done</code>, <code>discontinued</code>). Sin status, un repo archivado sale como descontinuado.</li>
+<li><code>pinned</code> En lugar de <code>repos</code>: los repos fijados de ese usuario u organización, en su orden.</li>
+<li><code>status</code> Lista de <code>repo:status</code> (o <code>dueño/repo:status</code>) para los repos que no lo traen, como los de <code>pinned</code>. Un nombre que no esté entre los repos es error.</li>
+<li><code>stack</code> Ruta a un <code>stack.json</code> en tu repo; genera un bloque por categoría (<code>stack-&lt;categoría&gt;-dark.svg</code> y <code>-light.svg</code>).</li>
+<li><code>colofon</code> <code>true</code> para dibujar <code>stack</code> como el colofón: una banda de logos en loop por categoría (<code>colofon-&lt;categoría&gt;-dark.svg</code> y <code>-light.svg</code>) en vez de bloques. Los logos van en la versión de un color de devicon, teñidos con el color de la banda. Cada banda es un SVG y el HTML las apila con <code>&lt;br&gt;</code>.</li>
+<li><code>names</code> <code>false</code> para que el stack y el colofón muestren solo los íconos, sin el nombre al lado (en el CLI, <code>--no-names</code>). Sin nombres, los íconos del bloque de stack crecen de 18 a 28 px. Una tecnología sin ícono conserva su nombre, y todas siguen en el texto alternativo. Por defecto, <code>true</code>.</li>
+<li><code>layout</code> <code>card</code> (por defecto), <code>compact</code> o <code>row</code>.</li>
+<li><code>nixie</code> Lista de cifras en tubos nixie: <code>stars</code> (estrellas de los repos públicos de <code>user</code>, sin forks) y <code>commits</code> (sus commits del año en curso). Un archivo por cifra: <code>nixie-stars-dark.svg</code>, <code>nixie-commits-dark.svg</code> y sus <code>-light.svg</code>.</li>
+<li><code>user</code> De quién son las cifras del nixie y los hexagramas, y el texto del banner y de la matriz si no das <code>text</code>; por defecto, el dueño del repo donde corre la Action. En el CLI es obligatorio con <code>--nixie</code> y <code>--iching</code>.</li>
+<li><code>banner</code> <code>true</code> para el banner pizarrón (<code>banner-dark.svg</code> y <code>-light.svg</code>).</li>
+<li><code>text</code> Texto del banner y de la matriz en modo <code>text</code>. Si no cabe en 2 líneas del banner, o una palabra no cabe en una, la corrida falla en vez de cortarlo.</li>
+<li><code>matrix</code> Lista de modos de la matriz Glyph, un archivo por modo (<code>matrix-text-dark.svg</code> y <code>-light.svg</code>, etc.): <code>text</code> (<code>text</code>, o <code>user</code>, en letras de 5×5; si cabe se queda quieto, si no corre un LED por paso), <code>pulse</code> (una onda que sale del centro) y <code>fluid</code> (manchas de luz que derivan). Las letras son A-Z, 0-9, espacio y <code>- . , : ! ?</code>; los acentos se quitan y cualquier otro carácter hace fallar la corrida.</li>
+<li><code>ferrofluid</code> <code>true</code> para el ferrofluido (<code>ferrofluid-dark.svg</code> y <code>-light.svg</code>): una mancha negra con picos animada en un plato redondo, sin datos. No lleva caja, así que <code>background</code> no le cambia nada.</li>
+<li><code>globe</code> <code>true</code> para el globo (<code>globe-dark.svg</code> y <code>-light.svg</code>): un planeta chico, azul y verde, que gira despacio; sin datos ni caja. Se lee bien a 24-32 px, como ícono junto a un título.</li>
+<li><code>emblems</code> Lista de emblemas animados (<code>telescope</code>, <code>sprout</code>, <code>abacus</code>, <code>mailbox</code>, <code>toolbox</code>), uno por archivo (<code>emblem-&lt;nombre&gt;-dark.svg</code> y <code>-light.svg</code>): íconos para títulos, con un gesto corto y pausas largas; sin datos ni caja.</li>
+<li><code>model</code> <code>discoball</code> para la bola disco, o la ruta en tu repo de un <code>.glb</code> (<code>model-&lt;nombre&gt;-dark.svg</code> y <code>-light.svg</code>). El <code>.glb</code> va sin compresión (sin Draco, meshopt ni cuantización: en glTF-Transform, <code>gltf-transform copy</code>), con todo adentro y solo triángulos; se usa el color base de cada material, sin texturas. Se dibuja en cuadros con sombreado plano, y si no cabe en 100 KB la corrida falla diciendo cuántos triángulos trae y cuántos caben: de 150 a 200 con 24 cuadros, según el modelo.</li>
+<li><code>frames</code> Cuadros por vuelta del <code>.glb</code>, de 4 a 72 (por defecto 24). Menos cuadros dejan entrar más triángulos.</li>
+<li><code>iching</code> <code>true</code> para tus últimas 52 semanas completas (lunes a domingo) como hexagramas del I Ching (<code>iching-dark.svg</code> y <code>-light.svg</code>). Línea entera si ese día, o ese fin de semana, tuvo al menos una contribución; partida si no.</li>
+<li><code>background</code> <code>solid</code> o <code>transparent</code>: sin relleno en la caja, solo el borde, para que el widget quede sobre el fondo de GitHub. Sin él, las fichas y el stack llevan caja y los widgets decorativos (banner, nixie, hexagramas, colofón, matriz) no; si lo das, aplica a todos. Sin caja, los colores de lenguaje y de íconos se ajustan contra el fondo de la página en vez del de la caja.</li>
+<li><code>out</code> Carpeta de salida: <code>widgets</code> en la Action, <code>out</code> en el CLI.</li>
+<li><code>base</code> Ruta o URL de los SVG vista desde tu README, para el HTML que se imprime; por defecto, la de <code>out</code>. Si publicas en la rama <code>widgets</code>, es <code>https://raw.githubusercontent.com/&lt;dueño&gt;/&lt;repo&gt;/widgets</code>.</li>
+<li><code>token</code> Por defecto el <code>GITHUB_TOKEN</code> del workflow, que alcanza también para <code>pinned</code>. En el CLI es la variable de entorno <code>GITHUB_TOKEN</code>: opcional con <code>--repos</code> (sin token la API permite 60 peticiones por hora), obligatoria con <code>--pinned</code>, <code>--nixie</code> e <code>--iching</code>.</li>
+</ul>
+<p>Si algo falla (un repo que no existe, un <code>stack.json</code> mal formado, un widget de
+más de 100 KB), no se escribe ningún archivo, la corrida falla y el mensaje dice
+cuál entrada y por qué.</p>
+<h2 id="l-características">Características</h2>
+<ul>
+<li>SVG autocontenidos: fuente RMW Sans (subset de Hubot Sans, OFL) e íconos de devicon incrustados.</li>
+<li>Tema oscuro y claro de cada widget, con contraste WCAG verificado por pruebas.</li>
+<li>Texto medido con las métricas reales de la fuente y cortado con "…": nunca se desborda.</li>
+<li>Legible en el teléfono: el texto más chico no baja de 12 px al escalar a la columna.</li>
+<li>Salida determinista: mismos datos, mismos bytes.</li>
+<li>Sin dependencias de npm ni paso de build.</li>
+</ul>
+<h2 id="l-funciones-futuras">Funciones futuras</h2>
+<ul>
+<li>Los widgets decorativos de la galería.</li>
+</ul>
+<h2 id="l-créditos">Créditos</h2>
+<p>Íconos de <a href="https://github.com/devicons/devicon">devicon</a> (MIT). Colores de lenguaje de
+<a href="https://github.com/github-linguist/linguist">GitHub Linguist</a> (MIT). Hubot Sans de GitHub (OFL, ver <code>fonts/OFL.txt</code>).</p>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>
+</div>

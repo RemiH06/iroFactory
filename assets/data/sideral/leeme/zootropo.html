@@ -1,0 +1,185 @@
+<pre data-lang="ascii"><code>███████╗ ██████╗  ██████╗ ████████╗██████╗  ██████╗ ██████╗  ██████╗
+╚══███╔╝██╔═══██╗██╔═══██╗╚══██╔══╝██╔══██╗██╔═══██╗██╔══██╗██╔═══██╗
+  ███╔╝ ██║   ██║██║   ██║   ██║   ██████╔╝██║   ██║██████╔╝██║   ██║
+ ███╔╝  ██║   ██║██║   ██║   ██║   ██╔══██╗██║   ██║██╔═══╝ ██║   ██║
+███████╗╚██████╔╝╚██████╔╝   ██║   ██║  ██║╚██████╔╝██║     ╚██████╔╝
+╚══════╝ ╚═════╝  ╚═════╝    ╚═╝   ╚═╝  ╚═╝ ╚═════╝ ╚═╝      ╚═════╝
+
+       Imagen y animación con algoritmos clásicos          by RemLam (@RemiH06)          version 0.1.0
+</code></pre>
+
+<hr>
+<h2 id="l-descripción-general">Descripción general</h2>
+<p><strong>Zootropo</strong> es un taller de imagen y animación hecho con matemáticas y algoritmos clásicos, sin IA generativa. El nombre viene del zoótropo, el aparato de antes del cine que crea movimiento con dibujos hechos a mano y un mecanismo simple. Aquí el mecanismo es el código: series de Fourier, vectorización, kernels y geometría. Cada efecto es explicable y reproducible: el mismo proyecto da los mismos pixeles.</p>
+<p>La versión actual toma una figura en SVG, o una imagen PNG o JPG que vectoriza ella misma, calcula la transformada de Fourier discreta de cada contorno y la dibuja con epiciclos, los círculos giratorios cuyos radios y fases son los coeficientes. Con varias figuras, la primera se transforma en las siguientes (morphing): se interpolan los coeficientes de cada contorno, así que los círculos también cambian, y el color pasa de una figura a otra. Una línea de tiempo con keyframes y curvas anima cuánto se ha dibujado, cuántos círculos se usan, qué forma se ve, dónde está, cómo gira y de qué color es. Se edita en un editor de escritorio con vista previa en vivo o a mano en el archivo del proyecto, y sale a video desde el editor o la línea de comandos.</p>
+<p>La vectorización tiene dos modos. <strong>Regiones</strong> reduce la imagen a N colores y traza el borde de cada región, para ilustraciones, siluetas y logos. <strong>Línea</strong> saca el eje central de cada trazo de un dibujo a mano, para que una línea sea un solo trazo y no dos bordes.</p>
+<p>El render es determinista: dos corridas dan cuadros idénticos (mismo SHA-256), y el núcleo compilado a WASM da los mismos pixeles que el nativo. Por eso un proyecto puede renderizarse en otra máquina, o mostrarse en una vista previa, sin que cambie lo que se ve.</p>
+<p>Desde la v2, una capa <code>volumen</code> convierte un personaje dibujado en capas (una por pieza) en un muñeco con volumen que gira, con luz pintada y pinceladas que siguen la forma, y hay capas de humo y de desierto hechas por fórmula. Los personajes y escenas de ejemplo se dibujan por código en <code>taller/</code>, un paquete de Python.</p>
+<p>Estructura del repo:</p>
+<ul>
+<li><code>crates/zootropo-core</code>: el núcleo. <code>proyecto.rs</code> lee y guarda el formato; <code>render.rs</code> ordena y compone las capas; <code>capas.rs</code> define el contrato que cumple cada tipo de capa, y cada tipo vive en su módulo de <code>capas/</code> (<code>trazo.rs</code> para Fourier y morph, <code>volumen.rs</code>, <code>humo.rs</code>, <code>dunas.rs</code>). El motor de los muñecos está en <code>volumen/</code> (piezas, inflado, pose, cuadro por pasos, rasterizado por franjas, acabado y pinceladas).</li>
+<li><code>crates/zootropo-cli</code>: el binario <code>zootropo</code>. <code>crates/zootropo-wasm</code>: el núcleo para el navegador.</li>
+<li><code>contrato/</code>: el contrato de efectos por cuadro, copiado de Proun (ver <code>contrato/ORIGEN.md</code>).</li>
+<li><code>editor/</code>: editor de escritorio (Tauri 2 y React).</li>
+<li><code>taller/</code>: biblioteca de dibujo por código (paleta, lienzo, pincel, figura, ropa, cara, manos, caminata, actuación y armado de proyectos), con <code>personajes/</code> y <code>escenas/</code>.</li>
+<li><code>ejemplos/</code>: proyectos y lotes. <code>muestras/</code>: entradas (SVG, PNG, JPG y <code>.ora</code>). <code>scripts/</code>: render remoto, WASI y memoria.</li>
+</ul>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> v1 cerrada y v2 en curso: el formato puede cambiar de versión (hoy la 12; las anteriores se abren y se migran).</span>
+<span class="pl-md"><span class="pl-md">-</span> El video requiere ffmpeg en el PATH (con libx264 para MP4, libsvtav1 para WebM, libvpx-vp9 para WebM con alfa y prores_ks para MOV).</span></pre>
+<h2 id="l-instalación">Instalación</h2>
+<ol>
+<li>Instala <a href="https://rustup.rs">Rust</a> 1.87 o posterior y <a href="https://ffmpeg.org/download.html">ffmpeg</a>.</li>
+<li>Clona el repo y compila:</li>
+</ol>
+<pre data-lang="shell">git clone https://github.com/RemiH06/Zootropo.git
+<span class="pl-c1">cd</span> Zootropo
+cargo build --release</pre>
+<ol start="3">
+<li>Crea un proyecto a partir de una figura y renderízalo:</li>
+</ol>
+<pre data-lang="shell">./target/release/zootropo nuevo muestras/corazon.svg -o ejemplos/mi-corazon.zoo.json
+./target/release/zootropo render ejemplos/mi-corazon.zoo.json --salida salidas/corazon.mp4</pre>
+<p>Con una imagen, primero conviene revisar la vectorización y luego crear el proyecto con los mismos parámetros:</p>
+<pre data-lang="shell">./target/release/zootropo vectorizar muestras/ilustracion.png --colores 6 -o salidas/casa.svg
+./target/release/zootropo nuevo muestras/ilustracion.png --colores 6 -o ejemplos/mi-casa.zoo.json
+./target/release/zootropo nuevo muestras/dresscat.png --modo linea -o ejemplos/mi-gato.zoo.json</pre>
+<p>Con varias figuras, el proyecto dibuja la primera y la transforma en las demás, en orden:</p>
+<pre data-lang="shell">./target/release/zootropo nuevo muestras/corazon.svg muestras/estrella.svg muestras/trebol.svg -o ejemplos/mi-morph.zoo.json
+./target/release/zootropo render ejemplos/mi-morph.zoo.json --salida salidas/morph.mp4</pre>
+<p>Varias tomas de uno o más proyectos se renderizan en una sola corrida con un archivo de lote. <code>ejemplos/escenas.zoo.json</code> tiene 2 escenas y 3 tomas, y <code>ejemplos/escenas.lote.json</code> las manda a video:</p>
+<pre data-lang="shell">./target/release/zootropo lote ejemplos/escenas.lote.json --reporte salidas/lote/reporte.json</pre>
+<p>Una capa <code>volumen</code> es un muñeco de piezas: cada una es la silueta de un PNG inflada, y el muñeco gira en 3D con luz por bandas y contorno. <code>importar</code> lo arma desde un <code>.ora</code> de Krita (una pieza por capa; las que se llaman «detalle…» se pegan en la pieza de abajo) o desde una carpeta de PNG. No copia nada: cada pieza se lee de su capa en el <code>.ora</code>, donde esté, así que el proyecto y el dibujo van en la misma unidad de disco:</p>
+<pre data-lang="shell">./target/release/zootropo importar muestras/remi/personaje.ora -o ejemplos/mi-personaje.zoo.json
+./target/release/zootropo render ejemplos/mi-personaje.zoo.json --salida salidas/personaje.mp4</pre>
+<p>Si guardas cambios en el dibujo, el render se detiene hasta que uses <code>actualizar</code> (una vez por cada toma donde salga). Cambia el dibujo en el proyecto y conserva los ajustes de cada pieza (a qué va cosida, perfil, pivote, puntos de altura y keyframes). Las piezas se reconocen por el nombre de su capa:</p>
+<pre data-lang="shell">./target/release/zootropo actualizar ejemplos/mi-personaje.zoo.json muestras/remi/personaje.ora</pre>
+<p>Con <code>"acabado": "pintado"</code> (el de los personajes recién importados) la luz se calcula sobre la figura completa: las piezas se hacen sombra entre sí, comparten volumen y la línea toma su color. Con <code>"pinceladas": 1</code> además se pinta con trazos que siguen la forma y se mueven con ella (de 0.25, finas, a 4, gruesas; sin el campo, ninguna). Sin <code>acabado</code>, cada pieza se ilumina sola. <code>ejemplos/retrato.zoo.json</code> es el ejemplo más detallado (<code>taller/personajes/retrato.py</code>).</p>
+<p><code>ejemplos/azotea.zoo.json</code> es una escena completa (<code>taller/escenas/azotea.py</code>): un personaje que toma un sorbo, voltea y habla, la ciudad al atardecer y humo. El script guarda sus dibujos como <code>.ora</code> en <code>muestras/escena/</code>, que también abre Krita, y arma el proyecto. Usa más cosas del formato:</p>
+<ul>
+<li>Capas <code>humo</code>: una columna de bocanadas que sube, se enrosca y se ilumina por tonos. Con <code>ritmo</code> bajo y <code>radio</code> grande sale el humo de una chimenea; al revés, el vapor de una taza. <code>cadencia</code> son los dibujos por segundo (12: a doses).</li>
+<li>Pistas <code>visible</code> sobre un detalle: lo muestran o lo esconden. Dos dibujos de párpado bastan para un parpadeo, y seis bocas para una frase.</li>
+<li>Pistas <code>mueve_x</code> y <code>mueve_y</code>: corren una pieza, con todo lo que lleva cosido, o un detalle. Van en pixeles del dibujo.</li>
+<li><code>recorte</code> en un detalle: solo se ve dentro de otro. Con el iris recortado por el ojo y las dos pistas de arriba, el personaje mira a donde sea.</li>
+<li><code>color_luz</code> en el acabado pintado: de qué color es la luz.</li>
+</ul>
+<p><code>ejemplos/desierto.zoo.json</code> son tres tomas de una caminante en un desierto (<code>taller/escenas/desierto.py</code>; el personaje es de Remi). Agrega:</p>
+<ul>
+<li>Capas <code>dunas</code>: terreno, sol, bruma y arena en el aire por fórmula, en metros. Con <code>figura</code> y <code>distancia</code>, una capa <code>volumen</code> le hace sombra a la arena.</li>
+<li><code>onda</code> en una pieza: ondea como tela desde su pivote. Sus pistas <code>onda</code> y <code>dobla</code> le quitan el viento o la doblan.</li>
+<li><code>cine</code> en una toma: resplandor, viñeta, grano y contraste sobre el cuadro ya compuesto.</li>
+</ul>
+<p><code>ejemplos/volumen.zoo.json</code> es el gato como una sola pieza; con <code>--transparente</code> sale con alfa.</p>
+<p>Para compilar, probar o renderizar en otra máquina con Rust por SSH, sobre una copia de los cambios locales: <code>scripts/remoto.sh 'cargo test --release --workspace'</code> (con <code>-t ruta</code> trae un resultado).</p>
+<p>Para comprobar que otra máquina da los mismos cuadros: <code>./target/release/zootropo lote ejemplos/control.lote.json</code>. Cada trabajo trae el hash que debe dar y el comando falla si alguno cambia.</p>
+<ol start="4">
+<li>Pruebas (la de video a 1080p va aparte porque tarda unos 30 s; la de tiempo de vectorización solo corre en release; <code>--include-ignored</code> corre todo, con el control de hashes):</li>
+</ol>
+<pre data-lang="shell">cargo <span class="pl-c1">test</span> --release
+cargo <span class="pl-c1">test</span> --release -- --include-ignored</pre>
+<h3 id="l-taller-python">Taller (Python)</h3>
+<p>Los personajes y escenas de ejemplo (<code>retrato</code>, <code>azotea</code>, <code>desierto</code>, el personaje de Remi) se dibujan con código en <code>taller/</code>, que escribe sus capas como <code>.ora</code> en <code>muestras/</code> y arma el proyecto en <code>ejemplos/</code>. Necesita Python 3.13 con <a href="https://python-pillow.org">Pillow</a>, más <a href="https://numpy.org">numpy</a> y <a href="https://scipy.org">scipy</a> para el personaje de Remi (que parte su boceto en piezas), en las versiones fijas de <code>requirements.txt</code>: otra versión de Pillow puede dar otros bytes, y los <code>.ora</code> versionados dejarían de coincidir. El retrato arma su proyecto con <code>target/release/zootropo.exe importar</code> (ruta de Windows): antes, <code>cargo build --release</code>. Azotea y desierto escriben su proyecto directo.</p>
+<p><code>taller</code> es un paquete: se corre con <code>python -m</code> desde la raíz del repo, no desde su carpeta.</p>
+<pre data-lang="shell">pip install -r requirements.txt
+python -m taller.escenas.azotea          <span class="pl-c"><span class="pl-c">#</span> muestras/escena/azotea-*.ora y ejemplos/azotea.zoo.json</span>
+python -m taller.escenas.desierto        <span class="pl-c"><span class="pl-c">#</span> tres tomas de Constantina</span>
+python -m taller.personajes.retrato      <span class="pl-c"><span class="pl-c">#</span> muestras/retrato.ora y ejemplos/retrato.zoo.json</span>
+python -m taller.personajes.constantina busto salida.png   <span class="pl-c"><span class="pl-c">#</span> vista previa de una pieza</span>
+python -m taller.pruebas                 <span class="pl-c"><span class="pl-c">#</span> dos figuras distintas caminan sin que el pie resbale</span></pre>
+<p>Regenerar las tres escenas da los mismos archivos byte por byte: <code>git diff --exit-code</code> después de correrlas sirve de control de la biblioteca.</p>
+<h3 id="l-editor">Editor</h3>
+<p>Necesita además <a href="https://nodejs.org">Node.js</a> 24 o posterior, el destino <code>wasm32-unknown-unknown</code> de Rust y, en Windows, WebView2 (ya viene en Windows 11).</p>
+<pre data-lang="shell">rustup target add wasm32-unknown-unknown
+<span class="pl-c1">cd</span> editor
+npm install
+npm run tauri dev      <span class="pl-c"><span class="pl-c">#</span> abre el editor (compila el núcleo a WASM antes)</span>
+npm run tauri build    <span class="pl-c"><span class="pl-c">#</span> instalador en editor/src-tauri/target/release/bundle/</span></pre>
+<p>Pruebas del editor: <code>npm test</code> (lógica, historial y curvas contra el núcleo en WASM) y <code>npm run e2e</code> (punta a punta en Chrome: arma un clip y un muñeco desde cero, abre un proyecto, compara la vista previa con el núcleo, mide latencia y fps, y arma un clip de morphing desde la interfaz). <code>npm run banco -- &lt;proyecto&gt; &lt;toma&gt; [ANCHOxALTO]</code> mide los fps del núcleo en WASM y da el hash de los cuadros, que coincide con el de <code>zootropo render</code>.</p>
+<h2 id="l-argumentos">Argumentos</h2>
+<p><code>zootropo nuevo &lt;figura.svg|imagen.png|imagen.jpg&gt; [más figuras...]</code> crea un proyecto de una toma que dibuja la figura con epiciclos.</p>
+<ul>
+<li><code>-o &lt;ruta&gt;</code> dónde guardar el proyecto (por omisión, junto a la primera figura con extensión <code>.zoo.json</code>).</li>
+<li><code>--duracion &lt;seg&gt;</code> duración de la toma (10 s por omisión; la figura se termina de dibujar al 80 %).</li>
+<li>Con PNG o JPG acepta las opciones de vectorización (abajo), que quedan guardadas en el proyecto. Los trazos se dibujan uno tras otro y, en modo regiones, cada región con su color y rellena al terminar.</li>
+<li>Con varias figuras crea una capa <code>morph</code>: dibuja la primera en el 30 % del tiempo y reparte el resto entre las transformaciones, cada una con una pausa antes y después. Las figuras pueden mezclar SVG e imágenes, y una puede repetirse para regresar a ella. Cada figura conserva su color y se rellena a media opacidad (las regiones de una imagen, completas).</li>
+</ul>
+<p><code>zootropo vectorizar &lt;imagen.png|imagen.jpg&gt;</code> guarda las figuras en SVG para revisarlas antes de animar.</p>
+<ul>
+<li><code>-o &lt;salida.svg&gt;</code> dónde guardarlo (por omisión, junto a la imagen).</li>
+</ul>
+<p>Opciones de vectorización:</p>
+<ul>
+<li><code>--modo regiones|linea</code> regiones traza el borde de cada región de color (por omisión); linea, el eje central de un dibujo de línea.</li>
+<li><code>--colores &lt;n&gt;</code> regiones: colores de la paleta, de 2 a 16 (8 por omisión).</li>
+<li><code>--umbral &lt;u&gt;</code> linea: luminancia de 0 a 1 bajo la cual un pixel es tinta (0.5).</li>
+<li><code>--tolerancia &lt;px&gt;</code> distancia máxima al borde exacto al simplificar (1; 0.8 en linea).</li>
+<li><code>--area-minima &lt;px&gt;</code> las manchas más chicas se absorben en su vecina; en linea también se rellenan los huecos chicos (16).</li>
+<li><code>--con-fondo</code> regiones: traza también el color que domina el borde de la imagen, que por omisión se toma como papel.</li>
+</ul>
+<p>En el editor, la barra de arriba crea, abre, guarda y exporta; a la izquierda van las figuras, las escenas y tomas, y las capas; a la derecha, el inspector de la capa y del keyframe elegidos; abajo, la línea de tiempo. Cada parámetro animable tiene un botón de keyframe que lo anima desde el cuadro actual; con la pista creada, cambiar el valor en otro cuadro agrega otro keyframe. En la línea de tiempo, doble clic en un carril pone un keyframe, y uno elegido se arrastra, se mueve un cuadro con las flechas o se borra con Supr. Atajos: Espacio reproduce, ← y → avanzan un cuadro, Ctrl+Z y Ctrl+Y deshacen y rehacen, Ctrl+S guarda.</p>
+<p><code>zootropo render &lt;proyecto.zoo.json&gt;</code> renderiza una toma sin interfaz.</p>
+<ul>
+<li><code>--toma &lt;id&gt;</code> qué toma renderizar; se puede omitir si el proyecto tiene una sola.</li>
+<li><code>--salida &lt;video.mp4|video.webm|video.mov&gt;</code> codifica con ffmpeg: MP4 en H.264, WebM en AV1, MOV en ProRes 4444.</li>
+<li><code>--cuadros &lt;carpeta&gt;</code> guarda cada cuadro como PNG (<code>000000.png</code>, <code>000001.png</code>...).</li>
+<li><code>--resolucion &lt;ANCHOxALTO&gt;</code> cambia la resolución del proyecto (lados pares).</li>
+<li><code>--fps &lt;n&gt;</code> cambia los cuadros por segundo del proyecto.</li>
+<li><code>--transparente</code> deja fuera el fondo del proyecto y guarda el canal alfa, para componer el render encima de otra cosa en After Effects, DaVinci, Premiere o una página web. Sirve con <code>--cuadros</code> (PNG), <code>.mov</code> (ProRes 4444) y <code>.webm</code> (que entonces va en VP9, porque los navegadores no reproducen AV1 con alfa). MP4 no guarda alfa.</li>
+</ul>
+<p>Sin <code>--salida</code> ni <code>--cuadros</code> solo calcula el hash. Siempre imprime el SHA-256 de todos los cuadros.</p>
+<p><code>zootropo filtrar &lt;entrada&gt; &lt;salida&gt; --finish efectos.json</code> pone efectos sobre algo que ya existe: de un PNG o JPG sale un PNG; de un video, un <code>.mp4</code>, <code>.webm</code> o <code>.mov</code> con el mismo audio. <code>efectos.json</code> es el objeto <code>finish</code> del contrato:</p>
+<pre data-lang="json">{ <span class="pl-ent">"vignette"</span>: <span class="pl-c1">0.45</span>, <span class="pl-ent">"grain"</span>: <span class="pl-c1">0.2</span> }</pre>
+<ul>
+<li>Hoy: <code>brightness</code>, <code>contrast</code>, <code>saturation</code>, <code>vignette</code>, <code>grain</code>, <code>shift</code>, <code>halftone</code> y <code>dither</code>, en ese orden (el del contrato). Los demás del contrato se rechazan hasta que existan.</li>
+<li><code>--semilla &lt;n&gt;</code> la del grano (0); además cambia con el número de cuadro.</li>
+<li><code>--crf &lt;n&gt;</code> y <code>--preset &lt;nombre&gt;</code> van al codificador (por omisión, 18 y <code>medium</code> en MP4).</li>
+</ul>
+<p>La misma entrada da el mismo SHA-256, en nativo y en WASM. <code>zootropo efectos --json</code> imprime el schema.</p>
+<p><code>zootropo lote &lt;lote.json&gt;</code> renderiza varias tomas en una corrida. El lote es JSON con sus rutas relativas a él:</p>
+<pre data-lang="json">{
+  <span class="pl-ent">"version"</span>: <span class="pl-c1">1</span>,
+  <span class="pl-ent">"trabajos"</span>: [
+    { <span class="pl-ent">"proyecto"</span>: <span class="pl-s"><span class="pl-pds">"</span>escenas.zoo.json<span class="pl-pds">"</span></span>, <span class="pl-ent">"toma"</span>: <span class="pl-s"><span class="pl-pds">"</span>morph<span class="pl-pds">"</span></span>, <span class="pl-ent">"salida"</span>: <span class="pl-s"><span class="pl-pds">"</span>../salidas/lote/morph.mp4<span class="pl-pds">"</span></span> },
+    { <span class="pl-ent">"proyecto"</span>: <span class="pl-s"><span class="pl-pds">"</span>escenas.zoo.json<span class="pl-pds">"</span></span>, <span class="pl-ent">"toma"</span>: <span class="pl-s"><span class="pl-pds">"</span>dresscat<span class="pl-pds">"</span></span>, <span class="pl-ent">"cuadros"</span>: <span class="pl-s"><span class="pl-pds">"</span>../salidas/lote/dresscat<span class="pl-pds">"</span></span>, <span class="pl-ent">"resolucion"</span>: [<span class="pl-c1">960</span>, <span class="pl-c1">540</span>], <span class="pl-ent">"fps"</span>: <span class="pl-c1">12</span> }
+  ]
+}</pre>
+<p>Cada trabajo lleva <code>proyecto</code> y, si el proyecto tiene más de una toma, <code>toma</code>; <code>salida</code>, <code>cuadros</code>, <code>resolucion</code>, <code>fps</code> y <code>transparente</code> (<code>true</code> o <code>false</code>) funcionan como en <code>render</code>. Con <code>sha256</code>, la toma falla si sus cuadros no dan ese hash; así, <code>ejemplos/control.lote.json</code> comprueba que un cambio en el código no movió ni un pixel. Si una toma falla, el error se anota y siguen las demás; al final, el código de salida dice si alguna falló.</p>
+<ul>
+<li><code>--reporte &lt;reporte.json&gt;</code> guarda por toma si salió, el error, los cuadros, la resolución, los fps, el SHA-256 y los segundos que tardó.</li>
+<li><code>--empacar &lt;carpeta&gt;</code> no renderiza: copia el lote, sus proyectos y sus assets a la carpeta con la misma disposición (verificando cada hash) e imprime dónde quedó el lote dentro. Las rutas del lote deben ser relativas.</li>
+</ul>
+<h2 id="l-funciones">Funciones</h2>
+<ul>
+<li>Lectura de SVG con paths, figuras básicas (<code>rect</code>, <code>circle</code>, <code>ellipse</code>, <code>polygon</code>) y transformaciones; cada subtrazo es un contorno y cada path guarda su color.</li>
+<li>Lectura de PNG (con transparencia) y JPG, con decodificadores en Rust puro que dan los mismos pixeles en nativo y en WASM.</li>
+<li>Vectorización en modo regiones: cuantización a N colores con k-means sin azar, componentes conexas, absorción de manchas chicas y borde exacto de cada región con sus huecos. Una silueta de 1024 px vuelve con IoU de 0.997, y una imagen de 2048 px con 8 colores se vectoriza en 0.4 s.</li>
+<li>Vectorización en modo línea: umbral, limpieza de manchas y huecos, esqueleto de Guo-Hall, poda de espolones y unión de las ramas que siguen la misma dirección en cada cruce.</li>
+<li>Si se omite el color de fondo (el papel), el proyecto lo usa como color del lienzo.</li>
+<li>Orden de dibujo: cada trazo empieza cerca de donde terminó el anterior. En orden secuencial se dibujan uno tras otro, con epiciclos solo en el que está en curso.</li>
+<li>Relleno animable de las figuras cerradas y colores tomados de la fuente.</li>
+<li>Muestreo por longitud de arco; los trazos abiertos se recorren de ida y vuelta para cerrarlos sin salto.</li>
+<li>DFT directa con senos de <code>libm</code>: los mismos bits en Windows, Linux y WASM. Con K igual al número de muestras, la forma se reconstruye con error menor a 1e-6 px.</li>
+<li>Epiciclos visibles u ocultos por capa, con círculos, brazos y la punta que dibuja.</li>
+<li>Morphing entre cualquier número de formas, SVG o imágenes: cada forma se centra y escala, las figuras y sus contornos se emparejan por posición y tamaño, y lo que no tiene pareja se encoge y se desvanece (o aparece). Antes de mezclar, el contorno de llegada se invierte y se rota hasta quedar lo más cerca posible del de salida, con precisión menor a un pixel: un círculo rotado 90° e invertido no se mueve, y el corazón, la estrella y el trébol se transforman sin girar ni cruzarse.</li>
+<li>Color de cada figura interpolado en Oklab, para que el tono cambie con brillo parejo.</li>
+<li>Keyframes con curva lineal, escalón, ease-in, ease-out, ease-in-out o Bézier editable (como <code>cubic-bezier</code> de CSS) sobre el número de epiciclos, el avance del trazo, el grosor, la escala, la posición, la rotación, el relleno, el color (mezclado en Oklab) y la forma (en morph).</li>
+<li>Panel de piezas en el editor: importa un personaje por capas (con los padres ya propuestos), se eligen las piezas y se arrastran su pivote y sus puntos de altura sobre el dibujo plano, y la vista 3D se gira con el ratón para revisarla sin tocar la animación. Exporta con o sin fondo.</li>
+<li>Editor de escritorio (Tauri y React) con línea de tiempo, inspector, editor de curvas con asas, deshacer y rehacer, y vista previa que usa el mismo núcleo compilado a WASM: el cuadro del lienzo es idéntico al del render final a la misma resolución. En Aerilate, un cambio se ve en menos de 50 ms a 1080p y la vista previa reproduce el corazón con 1024 epiciclos a 24 fps (36 fps de capacidad), repartiendo los cuadros entre varios workers.</li>
+<li>El editor no toca el disco por su cuenta: los diálogos los abre el proceso de Rust, y una figura solo se lee si su SHA-256 coincide con el del proyecto. Exporta con el mismo código que <code>zootropo render</code>, así que da el mismo hash.</li>
+<li>Formato de proyecto en JSON versionado (escenas, tomas y capas) que se guarda idéntico byte a byte al abrirlo y volverlo a guardar. Los assets van por referencia con su hash, y con <code>capa</code> apuntan a una capa de un <code>.ora</code>: si la figura cambia, el render se detiene en vez de dar otro resultado.</li>
+<li>Render por CLI a MP4 (H.264), WebM (AV1) y PNG, con memoria constante sin importar la duración. Los videos salen idénticos byte a byte entre corridas en la misma máquina.</li>
+<li>Video con transparencia para componer: MOV en ProRes 4444 (el intermedio de After Effects, DaVinci y Premiere), WebM en VP9 con alfa (para la web) y PNG con alfa.</li>
+<li>Render por lotes con reporte en JSON y paquete portátil para correrlo en otra máquina. Las 3 tomas de <code>ejemplos/escenas.zoo.json</code> dan los mismos cuadros (mismo SHA-256) en un Intel Core i3-1115G4 y en un AMD Ryzen 7 5700X, los dos con Windows 11 (los archivos de video pueden diferir entre versiones de ffmpeg; los cuadros no).</li>
+<li>Piezas con volumen (v2): importa capas de Krita (<code>.ora</code>) o PNG como piezas, pega los ojos y la boca como calcomanía que sigue la superficie y pone cada pieza delante de las de abajo para que de frente se vea el dibujo. Las piezas se cosen a su padre (la cabeza al cuerpo) y giran sobre su pivote con keyframes, sin despegarse. Puntos de altura puestos a mano sacan o hunden el frente de una pieza: una panza, una nariz. Cada pieza elige su forma: globo (Poisson), bisel (cara plana con orilla redonda, para ropa o zapatos) o lámina. Cada silueta se triangula siguiendo su contorno, se infla resolviendo una ecuación de Poisson sobre la malla (un disco da una semiesfera con menos de 1 % de error) y se dibuja con un rasterizador propio en CPU con z-buffer, 9 muestras por pixel, bandas de luz, brillo, luz de borde y contorno de casco invertido. Giro, inclinación y dirección de la luz son animables. Mismo hash en nativo y en WASM; 0.26 a 0.47 s por cuadro a 1080p. Lámina de giros en <code>salidas/volumen/</code> (<code>cargo run --release -p zootropo-core --example volumen</code>).</li>
+<li>Figuras e imágenes de prueba generadas por código en <code>muestras/</code> (<code>cargo run -p zootropo-core --example muestras</code>), más un dibujo de línea hecho a mano.</li>
+<li>Banco de vectorización para cualquier carpeta de imágenes: lámina original | regiones | línea y tabla de tiempos y error (<code>cargo run --release -p zootropo-core --example banco -- &lt;carpeta&gt; &lt;salida&gt;</code>). Con fotos de miles de regiones, vectorizar tarda menos de 0.2 s y el render de 10 s a 1080p menos de un minuto.</li>
+</ul>
+<h2 id="l-funciones-futuras">Funciones futuras</h2>
+<ul>
+<li>Caminata que baja la cadera o acorta el paso cuando la zancada no alcanza, y manos con poses con nombre.</li>
+<li>Guía de estilo y biblioteca de movimientos, manos y caras con parámetros.</li>
+<li>Más filtros por cuadro del contrato de Proun: LUT, kernels y Kuwahara.</li>
+<li>Trazo vivo: línea que tiembla, pasadas de pintura y textura de crayón, deterministas por semilla.</li>
+<li>Personajes con volumen: puntos de vista más allá de ±30° con una hoja de modelo, y piezas que se doblan.</li>
+</ul>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>

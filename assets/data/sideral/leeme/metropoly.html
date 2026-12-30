@@ -1,0 +1,340 @@
+<div>
+<pre><code>███╗   ███╗███████╗████████╗██████╗  ██████╗ ██████╗  ██████╗ ██╗  ██╗   ██╗
+████╗ ████║██╔════╝╚══██╔══╝██╔══██╗██╔═══██╗██╔══██╗██╔═══██╗██║  ╚██╗ ██╔╝
+██╔████╔██║█████╗     ██║   ██████╔╝██║   ██║██████╔╝██║   ██║██║   ╚████╔╝ 
+██║╚██╔╝██║██╔══╝     ██║   ██╔══██╗██║   ██║██╔═══╝ ██║   ██║██║    ╚██╔╝  
+██║ ╚═╝ ██║███████╗   ██║   ██║  ██║╚██████╔╝██║     ╚██████╔╝███████╗██║   
+╚═╝     ╚═╝╚══════╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝ ╚═╝      ╚═════╝ ╚══════╝╚═╝    
+        by RemLam (@RemiH06)          version 1.0
+</code></pre>
+<h2 id="l--metropoly">🎲 Metropoly</h2>
+<p>A Monopoly-style board game generator set in the <strong>Guadalajara Metropolitan Area (ZMG)</strong>. Generates all game assets · board, property cards, fortune cards, rulebook · as print-ready HTML files.</p>
+<blockquote>
+<p><strong>Demo</strong> → <a href="https://docs.remlam.dev/Metropoly">docs.remlam.dev/Metropoly</a></p>
+</blockquote>
+<p>You can custom your own board just by modifying the csv!</p>
+<hr>
+<h3 id="l-features">Features</h3>
+<ul>
+<li>🗺️ <strong>3-ring concentric board</strong> · blue (40 tiles), yellow (36), red (32)</li>
+<li>🏠 <strong>106 tiles</strong> across 16 distinct types (properties, companies, trains, airports, casinos, taxis, fortune tiles, exchange houses and more)</li>
+<li>🎴 <strong>119 fortune cards</strong> split into 3 decks by lane (levels 1–5)</li>
+<li>🏢 <strong>12 companies</strong> with unique effects · from Caseta de Zapotlanejo to Pemex López Mateos</li>
+<li>🎨 <strong>Automatic color system</strong> · 13 color groups assigned by price order</li>
+<li>📖 <strong>Full rulebook</strong> with 17 sections and custom visual theme</li>
+<li>📦 <strong><code>gameFactory</code></strong> · assembles the complete print-ready directory in one command</li>
+<li>🖼️ <strong>Optional image scraper</strong> via Selenium · enriches tiles with local photography</li>
+</ul>
+<hr>
+<h3 id="l-project-structure">Project structure</h3>
+<pre><code>Metropoly/
+├── props/
+│   ├── zmg.csv              ← all tile data
+│   └── fortunas.csv         ← 119 fortune cards
+├── src/
+│   ├── palette.html         ← game color palette
+│   ├── board_config.json    ← board configuration
+│   ├── KabelHeavy.ttf       ← font (not included, see setup)
+│   ├── gw/                  ← character sprites gw_{lane}{level}.png (not included)
+│   ├── feria/               ← printable bill PDFs (not included)
+│   └── img/                 ← scraped images (generated, gitignored)
+├── repo/
+│   ├── casillas/            ← generated tile HTMLs
+│   ├── tarjetas/            ← generated card HTMLs
+│   ├── fortunas/            ← generated fortune card HTMLs
+│   ├── tableros/            ← generated board HTML
+│   └── instructivo/         ← generated rulebook HTML
+├── generator.py             ← main entry point
+├── cardFactory.py           ← generates tiles and property cards
+├── boardFactory.py          ← generates the board HTML
+├── fortunaFactory.py        ← generates fortune cards
+├── colorResolver.py         ← positional color assignment system
+├── instructivoFactory.py    ← generates the rulebook
+├── gameFactory.py           ← assembles the complete game directory
+└── patch.py                 ← chromedriver downloader (optional)
+</code></pre>
+<hr>
+<h3 id="l-installation">Installation</h3>
+<ol>
+<li>
+<p><strong>Clone the repository:</strong></p>
+<pre data-lang="shell">git clone https://github.com/RemiH06/Metropoly.git
+<span class="pl-c1">cd</span> Metropoly</pre>
+</li>
+<li>
+<p><strong>Install dependencies:</strong></p>
+<pre data-lang="shell">pip install -r requirements.txt</pre>
+</li>
+<li>
+<p><strong>(Windows only)</strong> Make sure Visual C++ redistributable DLLs are installed. If not, grab the latest <code>vc_redist.exe</code> from <a href="https://learn.microsoft.com/en-GB/cpp/windows/latest-supported-vc-redist?view=msvc-170">this link</a> and reboot.</p>
+</li>
+<li>
+<p><strong>Add optional assets</strong> to <code>src/</code>:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Asset</th>
+<th>Path</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Game font</td>
+<td><code>src/KabelHeavy.ttf</code></td>
+<td>Optional · falls back to Century Gothic</td>
+</tr>
+<tr>
+<td>Character sprites</td>
+<td><code>src/gw/gw_{lane}{level}.png</code></td>
+<td>15 files (lanes 1–3, levels 1–5)</td>
+</tr>
+<tr>
+<td>Printable bills</td>
+<td><code>src/feria/BILLETES IMPRESIÓN.pdf</code></td>
+<td>Pre-existing asset</td>
+</tr>
+<tr>
+<td>Gold tokens</td>
+<td><code>src/feria/OROS IMPRESIÓN.pdf</code></td>
+<td>Pre-existing asset</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+</ol>
+<hr>
+<h3 id="l-usage">Usage</h3>
+<h4 id="l-generate-the-full-game">Generate the full game</h4>
+<pre data-lang="shell">python generator.py</pre>
+<p>Smart cache · only regenerates what changed.</p>
+<pre data-lang="shell">python generator.py --force      <span class="pl-c"><span class="pl-c">#</span> regenerate everything</span></pre>
+<h4 id="l-generate-fortune-cards">Generate fortune cards</h4>
+<pre data-lang="shell">python fortunaFactory.py
+python fortunaFactory.py --force</pre>
+<h4 id="l-generate-the-rulebook">Generate the rulebook</h4>
+<pre data-lang="shell">python instructivoFactory.py</pre>
+<h4 id="l-assemble-the-complete-print-directory">Assemble the complete print directory</h4>
+<pre data-lang="shell">python gameFactory.py              <span class="pl-c"><span class="pl-c">#</span> regenerate + assemble</span>
+python gameFactory.py --force      <span class="pl-c"><span class="pl-c">#</span> force full regeneration</span>
+python gameFactory.py --skip-gen   <span class="pl-c"><span class="pl-c">#</span> copy only, skip generation</span></pre>
+<p>Output structure:</p>
+<pre><code>juego_completo/
+├── indice.html        ← open this to start
+├── tablero/
+├── tarjetas/
+├── fortunas/
+│   ├── azul/
+│   ├── amarillo/
+│   └── rojo/
+├── billetes/
+└── instructivo/
+</code></pre>
+<hr>
+<h3 id="l-optional-image-scraper">Optional: Image scraper</h3>
+<p>Metropoly can automatically scrape images for each tile using Selenium. This is entirely optional · tiles render fine with a color background if no image is found.</p>
+<p><strong>Requirements:</strong></p>
+<ul>
+<li>
+<p>Google Chrome installed</p>
+</li>
+<li>
+<p>Selenium ≥ 4.10.0 (includes automatic driver management)</p>
+<pre data-lang="shell">pip install selenium --upgrade</pre>
+</li>
+<li>
+<p>ChromeDriver binary available at <a href="https://github.com/dreamshao/chromedriver">github.com/dreamshao/chromedriver</a> · place it in the <code>webdriver/</code> folder</p>
+</li>
+</ul>
+<p><strong>Run with parallel workers:</strong></p>
+<pre data-lang="shell">python generator.py --workers 3</pre>
+<p>Images are cached in <code>src/img/{tile_name}/</code> · the scraper only fetches tiles that don't have an image yet.</p>
+<hr>
+<h3 id="l-tile-csv-propszmgcsv">Tile CSV (<code>props/zmg.csv</code>)</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>column</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nombre</code></td>
+<td>Tile name</td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>Group color (<code>brown</code>, <code>lightBlue</code>, … , <code>deepBlue</code>) or type color</td>
+</tr>
+<tr>
+<td><code>carril</code></td>
+<td>Lane: 1 = blue · 2 = yellow · 3 = red</td>
+</tr>
+<tr>
+<td><code>imagen</code></td>
+<td>Image override name (empty = auto scrape)</td>
+</tr>
+<tr>
+<td><code>precio</code></td>
+<td>Purchase price</td>
+</tr>
+<tr>
+<td><code>renta_base</code></td>
+<td>Base rent (or duration in turns for businesses)</td>
+</tr>
+<tr>
+<td><code>tipo</code></td>
+<td>Tile type (see table below)</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="l-tile-types">Tile types</h4>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>type</th>
+<th>name</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Property</td>
+<td>Residential/commercial, supports offices and towers</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Company</td>
+<td>Fixed price 2M, dice-based rent, unique effect</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Train</td>
+<td>Rent doubles per additional train owned</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Airport</td>
+<td>Fixed rent per airport owned</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Lottery</td>
+<td> · </td>
+</tr>
+<tr>
+<td>6</td>
+<td>Mine</td>
+<td>Risk/reward with a die roll</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Casino</td>
+<td>Poker hand triggered on landing</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Business</td>
+<td>Expires after N turns</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Taxi</td>
+<td>Fixed rent, Pemex bonus</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Fortune</td>
+<td>Draw a card from the lane's deck</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Jail</td>
+<td>Puente Grande · costs and fortune loss</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Hospital</td>
+<td>IMSS · medical fees</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Start</td>
+<td> · </td>
+</tr>
+<tr>
+<td>14</td>
+<td>Exchange house</td>
+<td>Convert money ↔ gold</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Payday</td>
+<td>200K × number of properties owned</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Company + Start</td>
+<td>Caseta de Zapotlanejo · company and start tile combined</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h3 id="l-samples">Samples</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Blue tile</th>
+<th>Yellow tile</th>
+<th>Red tile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/RemiH06/Metropoly/blob/main/repo/casillas/casilla_Colonia_Moderna_0.html">Colonia Moderna</a></td>
+<td><a href="https://github.com/RemiH06/Metropoly/blob/main/repo/casillas/casilla_Plaza_del_Sol_0.html">Plaza del Sol</a></td>
+<td><a href="https://github.com/RemiH06/Metropoly/blob/main/repo/casillas/casilla_Colapso_del_Perif%C3%A9rico_0.html">Colapso del Periférico</a></td>
+</tr>
+</tbody>
+</table></div>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Property card</th>
+<th>Company card</th>
+<th>Special card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/RemiH06/Metropoly/blob/main/repo/tarjetas/tarjeta_Colonia_Moderna.html">Colonia Moderna</a></td>
+<td><a href="https://github.com/RemiH06/Metropoly/blob/main/repo/tarjetas/tarjeta_Telcel_Jalisco.html">Telcel Jalisco</a></td>
+<td><a href="https://github.com/RemiH06/Metropoly/blob/main/repo/tarjetas/tarjeta_Casa_de_Cambio_Centro.html">Casa de Cambio Centro</a></td>
+</tr>
+</tbody>
+</table></div>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Blue fortune</th>
+<th>Yellow fortune</th>
+<th>Red fortune</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/RemiH06/Metropoly/blob/main/repo/fortunas/fortuna_1_Carta_de_Pistola.html">Carta de Pistola</a></td>
+<td><a href="https://github.com/RemiH06/Metropoly/blob/main/repo/fortunas/fortuna_2_Dados_Cargados.html">Dados Cargados</a></td>
+<td><a href="https://github.com/RemiH06/Metropoly/blob/main/repo/fortunas/fortuna_3_Banca_Popular.html">Banca Popular</a></td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h3 id="l-license">License</h3>
+<p>MIT License · see <a href="https://github.com/RemiH06/Metropoly/blob/main/LICENSE">LICENSE</a> for details.</p>
+<blockquote>
+<p>Game assets (sprites, bills, fonts) are not included in this repository and remain property of their respective authors.</p>
+</blockquote>
+</div>

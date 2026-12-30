@@ -1,0 +1,79 @@
+<pre data-lang="ascii"><code>███████╗██╗   ██╗██╗     ███████╗██╗   ██╗██████╗
+██╔════╝██║   ██║██║     ██╔════╝██║   ██║██╔══██╗
+███████╗██║   ██║██║     █████╗  ██║   ██║██████╔╝
+╚════██║██║   ██║██║     ██╔══╝  ██║   ██║██╔══██╗
+███████║╚██████╔╝███████╗██║     ╚██████╔╝██║  ██║
+╚══════╝ ╚═════╝ ╚══════╝╚═╝      ╚═════╝ ╚═╝  ╚═╝
+
+       by RemLam (@RemiH06)          version 2.0
+</code></pre>
+
+<h2 id="l-resumen">Resumen</h2>
+<h3 id="l-descripción-general">Descripción general</h3>
+<p>Sulfur convierte texto en color de forma determinista: el mismo texto siempre da el mismo color. Sobre esa idea está construyendo un gestor de contraseñas de línea de comandos, donde cada entrada se reconoce de un vistazo por su color.</p>
+<p>El proyecto yace en dos capas. La <strong>huella visual</strong> es pública: un color OKLCH derivado del SHA-256 del nombre de la entrada, sin ningún secreto de por medio. La <strong>bóveda</strong> es un cifrado: la clave se deriva de la contraseña maestra con Argon2id y cada entrada (nombre y secreto) se sella con XChaCha20-Poly1305 y un nonce aleatorio propio, así que el archivo no revela ni siquiera en qué servicios hay cuenta.</p>
+<p>La versión 1.0 era un experimento en Kotlin sin valor de seguridad. Se conserva como referencia en <code>legacy/kotlin/</code>.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> La bóveda no ha tenido revisión externa. No aconsejo el uso con contraseñas reales todavía.</span>
+<span class="pl-md"><span class="pl-md">-</span> La huella visual no protege nada: cualquiera puede calcular el color de un nombre. Sirve para reconocer, no para autenticar.</span>
+<span class="pl-md"><span class="pl-md">-</span> Avisa si el archivo completo se regresó a una versión anterior, pero quien controle tu usuario de Windows puede borrar el registro que lo permite.</span></pre>
+<p>Documentación con ejemplos de cada comando: <a href="https://docs.remlam.dev/Sulfur/">docs.remlam.dev/Sulfur</a>. El diseño criptográfico, los adversarios considerados y las limitaciones conocidas están en <a href="https://github.com/RemiH06/Sulfur/blob/main/docs/modelo-de-amenazas.md">docs/modelo-de-amenazas.md</a>.</p>
+<h2 id="l-installation">Installation</h2>
+<ol>
+<li>Instala la toolchain de Haskell con <a href="https://www.haskell.org/ghcup/">GHCup</a> (GHC 9.10 y cabal 3.16 o posteriores).</li>
+<li>Compila y corre las pruebas:
+<pre data-lang="shell">cabal build
+cabal <span class="pl-c1">test</span></pre>
+</li>
+<li>Instala el ejecutable en el <code>installdir</code> de cabal:
+<pre data-lang="shell">cabal install exe:sulfur</pre>
+</li>
+</ol>
+<h2 id="l-launch-arguments">Launch arguments</h2>
+<ul>
+<li><code>sulfur color "&lt;texto&gt;"</code> huella visual de cualquier texto, en hex y OKLCH.</li>
+<li><code>sulfur init</code> crea la bóveda; pide una contraseña maestra de al menos 12 caracteres.</li>
+<li><code>sulfur add "&lt;nombre&gt;"</code> agrega una entrada con un secreto tecleado.</li>
+<li><code>sulfur gen "&lt;nombre&gt;" [longitud]</code> genera el secreto (24 caracteres por default, de 12 a 128). Si la entrada existe, lo reemplaza tras confirmar.</li>
+<li><code>sulfur copy "&lt;nombre&gt;"</code> copia el secreto al portapapeles por 30 segundos, marcado para que Windows no lo guarde en el historial (Win+V) ni lo suba a la nube, y lo vacía al terminar o con Ctrl+C. Si copiaste otra cosa en ese tiempo, no la toca. Solo en Windows.</li>
+<li><code>sulfur get "&lt;nombre&gt;"</code> muestra el secreto. Solo escribe a una terminal (también la de Git Bash), nunca a un archivo o pipe.</li>
+<li><code>sulfur edit "&lt;nombre&gt;"</code> cambia el secreto por uno tecleado.</li>
+<li><code>sulfur mv "&lt;nombre&gt;" "&lt;nuevo&gt;"</code> renombra una entrada; su color cambia con el nombre.</li>
+<li><code>sulfur rm "&lt;nombre&gt;"</code> borra una entrada tras confirmar.</li>
+<li><code>sulfur list [categoría]</code> lista las entradas con su huella, categoría y usuario, agrupadas por categoría. Con una categoría, filtra (sin distinguir mayúsculas).</li>
+<li><code>sulfur set "&lt;nombre&gt;" usuario "&lt;valor&gt;"</code> y <code>sulfur set "&lt;nombre&gt;" categoria "&lt;valor&gt;"</code> cambian el correo o usuario y la categoría de una entrada; <code>""</code> los borra. <code>add</code> y <code>gen</code> los preguntan al crear una entrada, y se pueden dejar vacíos.</li>
+<li><code>sulfur passwd</code> cambia la contraseña maestra y vuelve a cifrar todas las entradas.</li>
+<li><code>sulfur import "&lt;archivo&gt;"</code> carga muchas entradas de un archivo con una línea <code>nombre=secreto</code> por entrada (el secreto se toma literal, sin comillas). Un encabezado <code>[categoría | correo]</code> aplica a las entradas de abajo hasta el siguiente. Importa todas o ninguna y al final ofrece borrar el archivo, que tiene los secretos en claro. Escríbelo fuera de carpetas sincronizadas o respaldadas, y no lo edites en VS Code (su historial local guarda copias).
+<pre><code>[personal | hex@gmail.com]
+Gmail=mi contraseña
+Spotify=otra
+
+[trabajo | hex@empresa.com]
+Slack=abc123
+</code></pre>
+</li>
+</ul>
+<p><code>copy</code>, <code>get</code>, <code>edit</code>, <code>set</code>, <code>rm</code> y <code>mv</code> no necesitan el nombre exacto: primero buscan el nombre tal cual, después sin distinguir mayúsculas ni acentos, y al final cualquier entrada que lo contenga (<code>sulfur copy gmail</code> encuentra "Gmail personal"). Si hay varias coincidencias, piden elegir por número. <code>add</code> y <code>gen</code> siempre usan el nombre exacto, porque un nombre nuevo crea una entrada.</p>
+<p>La bóveda vive en <code>%APPDATA%\sulfur\vault.json</code> en Windows (el directorio de datos del usuario en otros sistemas). La variable de entorno <code>SULFUR_VAULT</code> apunta a otra ruta.</p>
+<p>Para respaldarla en otra máquina, <code>scripts/respaldar.ps1</code> la copia por SSH con fecha en el nombre, verifica el SHA-256 en el destino, conserva las últimas 30 copias y no sube nada si no cambió. <code>scripts/programar-respaldo.ps1</code> lo registra como tarea programada de Windows (al iniciar sesión y cada 4 horas). El destino es un alias de <code>~/.ssh/config</code> con PowerShell como shell remoto (<code>-Destino</code>, por default <code>pixilate</code>).</p>
+<h2 id="l-features">Features</h2>
+<ul>
+<li>Huella determinista en OKLCH: el texto se normaliza a NFC, la luminosidad se mantiene entre 0.45 y 0.85 (nunca negro ni blanco puros) y el croma se recorta lo justo para caber en sRGB.</li>
+<li>Argon2id con los parámetros recomendados por RFC 9106 (3 pasadas, 64 MiB, 4 carriles), guardados en el archivo y acotados al leerlo.</li>
+<li>XChaCha20-Poly1305 por entrada: cualquier byte alterado se detecta y una entrada no puede moverse ni hacerse pasar por otra.</li>
+<li>Índice sellado: borrar, reordenar o reinsertar entradas viejas en el archivo se detecta.</li>
+<li>Relleno a bloques de 256 bytes: en disco, todas las entradas comunes miden lo mismo.</li>
+<li>Categoría y correo o usuario por entrada, cifrados junto con el secreto.</li>
+<li>Generador de contraseñas sin sesgo de módulo, con al menos un carácter de cada clase.</li>
+<li>Guardado atómico: un corte a medio guardar no deja la bóveda truncada.</li>
+<li>Copia de la versión anterior en <code>.bak</code> para deshacer el último cambio; <code>passwd</code> la borra.</li>
+<li>Aviso si la bóveda está en la carpeta temporal, que Windows vacía por su cuenta.</li>
+<li>Aviso si la bóveda cambió fuera de Sulfur (por ejemplo, regresada a una versión vieja), con un registro del último archivo guardado fuera de su carpeta.</li>
+<li>Contraseñas leídas sin eco y sin historial; Unicode correcto en la consola de Windows.</li>
+<li>Pruebas de propiedades con QuickCheck sobre la huella y la bóveda.</li>
+</ul>
+<h2 id="l-future-features">Future Features</h2>
+<ul>
+<li>Interfaz web, si se decide.</li>
+</ul>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>

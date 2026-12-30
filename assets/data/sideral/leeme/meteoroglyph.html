@@ -1,0 +1,207 @@
+<div>
+<pre><code> ███╗   ███╗███████╗████████╗███████╗ ██████╗ ██████╗  ██████╗ ██╗  ██╗   ██╗██████╗ ██╗  ██╗
+ ████╗ ████║██╔════╝╚══██╔══╝██╔════╝██╔═══██╗██╔══██╗██╔═══██╗██║  ╚██╗ ██╔╝██╔══██╗██║  ██║
+ ██╔████╔██║█████╗     ██║   █████╗  ██║   ██║██████╔╝██║   ██║██║   ╚████╔╝ ██████╔╝███████║
+ ██║╚██╔╝██║██╔══╝     ██║   ██╔══╝  ██║   ██║██╔══██╗██║   ██║██║    ╚██╔╝  ██╔═══╝ ██╔══██║
+ ██║ ╚═╝ ██║███████╗   ██║   ███████╗╚██████╔╝██║  ██║╚██████╔╝███████╗██║   ██║     ██║  ██║
+ ╚═╝     ╚═╝╚══════╝   ╚═╝   ╚══════╝ ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝   ╚═╝     ╚═╝  ╚═╝
+        by RemLam (@RemiH06) · iroFactory          version 2.0
+</code></pre>
+
+<h2 id="l-️">🌦️</h2>
+<h3 id="l-general-description">General Description</h3>
+<p><strong>meteoroglyph</strong> is a personal weather + outfit assistant for the Nothing Phone 3a. It reads your calendar and current weather to recommend what to wear each day, when to take an umbrella, and whether to use public transit or call an Uber. All rendered in a custom dot-matrix aesthetic built on top of <a href="https://irofactory.remlam.dev/metro/">metro_theme</a> and Nothing's Ndot-57 typeface.</p>
+<p>Designed exclusively for the <strong>Nothing Phone 3a</strong> for it integrates with the Glyph SDK to run fluid simulations and weather patterns on the physical LED arcs.</p>
+<pre data-lang="diff"><span class="pl-mi1"><span class="pl-mi1">+</span> Requires Android 16 (Nothing OS 4.0) or higher</span>
+<span class="pl-mi1"><span class="pl-mi1">+</span> Glyph features require Nothing Phone 3a (A059 / DEVICE_24111)</span>
+<span class="pl-md"><span class="pl-md">-</span> Not available on the Play Store · personal project, sideload only</span>
+<span class="pl-md"><span class="pl-md">-</span> Nothing API key required for distribution (uses "test" key for development)</span></pre>
+<hr>
+<h2 id="l-screenshots">Screenshots</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th align="center">Home Screen</th>
+<th align="center">Widget Circle</th>
+<th align="center">Widget Info</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><img src="https://raw.githubusercontent.com/RemiH06/Meteoroglyph/main/docs/mg_ss1.png" width="220" loading="lazy" decoding="async"></td>
+<td align="center"><img src="https://raw.githubusercontent.com/RemiH06/Meteoroglyph/main/docs/mg_ss3.png" width="220" loading="lazy" decoding="async"></td>
+<td align="center"><img src="https://raw.githubusercontent.com/RemiH06/Meteoroglyph/main/docs/mg_ss4.png" width="220" loading="lazy" decoding="async"></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="l-settings--fluid-simulation">Settings &amp; Fluid Simulation</h3>
+<p><a href="https://raw.githubusercontent.com/RemiH06/Meteoroglyph/main/docs/mg_ss2.mp4">https://raw.githubusercontent.com/RemiH06/Meteoroglyph/main/docs/mg_ss2.mp4</a></p>
+<hr>
+<h2 id="l-requirements">Requirements</h2>
+<ul>
+<li>Nothing Phone 3a running Nothing OS 4.0 (Android 16)</li>
+<li>Android Studio Meerkat or later</li>
+<li>JDK 21</li>
+<li>Google Calendar (optional · for event-based notifications)</li>
+<li>Internet connection (weather data via Open-Meteo)</li>
+</ul>
+<hr>
+<h2 id="l-installation">Installation</h2>
+<ol>
+<li>
+<p>Clone this repository:</p>
+<pre data-lang="shell">git clone https://github.com/RemiH06/meteoroglyph.git
+<span class="pl-c1">cd</span> meteoroglyph</pre>
+</li>
+<li>
+<p>Open the project in <strong>Android Studio</strong> (<code>File → Open</code>)</p>
+</li>
+<li>
+<p>Download the <strong>Nothing Glyph SDK</strong> (v2.0) from the <a href="https://github.com/Nothing-Developer-Programme/Glyph-Developer-Kit">Nothing Developer Programme</a> and place the <code>.aar</code> file at:</p>
+<pre><code>app/libs/glyph-matrix-sdk-2.0.aar
+</code></pre>
+</li>
+<li>
+<p>Download the <strong>Ndot-57</strong> fonts from <a href="https://github.com/xeji01/nothingfont">nothingfont</a> and place them in <code>app/src/main/res/font/</code>:</p>
+<pre><code>ndot57_regular.otf
+ndot57caps_regular.otf
+</code></pre>
+</li>
+<li>
+<p>Connect your Nothing Phone 3a via USB with <strong>Developer Options → USB Debugging</strong> enabled</p>
+</li>
+<li>
+<p>Run the project from Android Studio (<code>▶ Run</code>)</p>
+</li>
+<li>
+<p>On first launch, grant the requested permissions:</p>
+<ul>
+<li>Calendar access (for event-based notifications)</li>
+<li>Location (for automatic GPS weather)</li>
+<li>Notifications</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="l-configuration">Configuration</h2>
+<p>Open the app and navigate to <strong>Settings</strong> (gear-like icon in the top right):</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Location</strong></td>
+<td>Toggle GPS or set manual coordinates for home</td>
+</tr>
+<tr>
+<td><strong>Workplaces / Schools</strong></td>
+<td>Up to 3 of each · used to resolve calendar event locations</td>
+</tr>
+<tr>
+<td><strong>Calendar Keywords</strong></td>
+<td>Map event title keywords to specific locations (e.g. "Chambeanding" → Trabajo 1)</td>
+</tr>
+<tr>
+<td><strong>Weather Thresholds</strong></td>
+<td>Customize at what temperature, rain %, or wind speed alerts trigger</td>
+</tr>
+<tr>
+<td><strong>Daily Notification</strong></td>
+<td>Set the time for your morning outfit briefing</td>
+</tr>
+<tr>
+<td><strong>Theme</strong></td>
+<td>System / Dark / Light</td>
+</tr>
+<tr>
+<td><strong>Fluid Simulation</strong></td>
+<td>Tune the SPH fluid parameters: fill ratio, viscosity, stiffness, restitution, smoothing radius, particle count</td>
+</tr>
+<tr>
+<td><strong>Test Glyph</strong></td>
+<td>Test each weather LED pattern on the physical arcs</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="l-features">Features</h2>
+<ul>
+<li>Real-time weather via <strong>Open-Meteo</strong> (no API key required)</li>
+<li>Dynamic outfit recommendations based on weather + configured thresholds</li>
+<li>Google Calendar integration with keyword-to-location mapping</li>
+<li>Event color detection (purple = social event)</li>
+<li>GPS automatic location or manual coordinates</li>
+<li>Daily morning notification with outfit summary (custom RemoteViews, Ndot-57 font, glyph bitmaps)</li>
+<li>Event notifications 1 hour before each calendar event</li>
+<li>Dynamic app icon that changes with the weather condition (11 states, light/dark variants)</li>
+<li>Custom dot-matrix icon system via <strong>GlyphFactory</strong> (JSON-based glyph library)</li>
+<li>Nothing Ndot-57 typeface throughout the UI</li>
+<li>Full <strong>metro_theme</strong> aesthetic · dark/light mode with semantic color tokens</li>
+<li>Home screen widgets (rectangular info + circular glyph)</li>
+<li><strong>Glyph LED patterns</strong> · 9 weather-specific animations on the physical arcs</li>
+<li><strong>SPH fluid simulation</strong> · real-time physics on the 25×25 dot matrix (screen) and Glyph arcs, responding to the accelerometer</li>
+</ul>
+<hr>
+<h2 id="l-project-structure">Project Structure</h2>
+<pre><code>app/src/main/
+├── java/com/irofactory/meteoroglyph/
+│   ├── MainActivity.kt
+│   ├── data/
+│   │   ├── calendar/          CalendarRepository, CalendarModels
+│   │   ├── glyph/             GlyphRepository, GlyphModels
+│   │   ├── location/          LocationRepository
+│   │   ├── outfit/            OutfitEngine
+│   │   ├── settings/          AppSettings, SettingsRepository
+│   │   └── weather/           WeatherRepository, WeatherModels
+│   ├── fluid/
+│   │   ├── FluidSimulation.kt     SPH physics engine
+│   │   ├── FluidGlyphController.kt Glyph LED bridge
+│   │   └── FluidMatrixView.kt     25×25 Compose canvas
+│   ├── glyph/
+│   │   └── GlyphController.kt     Weather LED patterns
+│   ├── icon/
+│   │   └── IconUpdater.kt         Dynamic app icon
+│   ├── ui/
+│   │   ├── components/        GlyphRenderer, WeatherStrip, OutfitChips...
+│   │   ├── screens/           HomeScreen, SettingsScreen
+│   │   ├── navigation/        NavGraph
+│   │   └── theme/             Color, Type, Theme (metro_theme)
+│   ├── viewmodel/             HomeViewModel, SettingsViewModel
+│   ├── widget/                WeatherInfoWidget, WeatherCircleWidget
+│   └── worker/                WeatherCheckWorker, EventAlarmScheduler...
+└── assets/
+    └── glyphs/
+        ├── weather.json       17 weather glyphs (12×12)
+        ├── ui.json            9 UI glyphs (7×7)
+        ├── accessories.json   8 accessory glyphs (9×9)
+        ├── transport.json     4 transport glyphs (9×9)
+        └── clothes.json       15 clothing glyphs (9×9)
+</code></pre>
+<hr>
+<h2 id="l-related-projects">Related Projects</h2>
+<ul>
+<li><strong><a href="https://github.com/RemiH06/GlyphFactory">GlyphFactory</a></strong>: the dot-matrix glyph editor used to create all icons in this project</li>
+<li><strong><a href="https://github.com/RemiH06/iroFactory">metro_theme</a></strong>: the CSS/design system this app's aesthetic is based on</li>
+</ul>
+<hr>
+<h2 id="l-glyph-sdk-notice">Glyph SDK Notice</h2>
+<p>This project uses the <strong>Nothing Glyph SDK</strong> under the Nothing Developer Programme terms. The <code>NothingKey</code> is set to <code>"test"</code> for development purposes. Distribution requires a valid API key from Nothing.</p>
+<p>Fonts (Ndot-57, NType82) are property of <strong>Nothing Technology Limited</strong>. Used with credit per repository terms at <a href="https://github.com/xeji01/nothingfont">nothingfont</a>.</p>
+<hr>
+<h2 id="l-future-features-if-i-get-a-new-phone">Future Features (if I get a new phone)</h2>
+<ul>
+<li>Migrate to Nothing OS with Glyph Matrix (Phone 3 / 3+ support)</li>
+<li>Full 25×25 Glyph Matrix fluid simulation when hardware is available</li>
+<li>Gallery image → dot matrix widget</li>
+<li>Outfit history and learning</li>
+<li>Apple Watch–style complication widgets</li>
+</ul>
+<hr>
+<h2 id="l-license">License</h2>
+<p>AGPL-3.0 © RemLam (@RemiH06) · iroFactory</p>
+<p>This project's documentation is built on top of <a href="https://github.com/RemiH06/metro_theme">metro_theme</a> (AGPL-3.0).</p>
+</div>

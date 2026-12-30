@@ -1,0 +1,6 @@
+/* sideral · nombres sobre el cielo y mira */
+.rotulos { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.rot { position: absolute; left: 0; top: 0; white-space: nowrap; font: 15px/18px var(--letra); color: var(--text); will-change: transform, opacity; -webkit-text-stroke: 3px var(--orla); paint-order: stroke fill; }
+.rot.area { font-size: 21px; line-height: 24px; } .rot.mundo { font-style: italic; } .rot.foco { color: var(--accent); }
+.mira { position: absolute; left: 0; top: 0; width: var(--d, 40px); height: var(--d, 40px); margin: calc(var(--d, 40px) / -2); will-change: transform, opacity; opacity: 0; overflow: visible; }
+.mira path { fill: none; stroke: var(--accent); stroke-width: 1.4px; vector-effect: non-scaling-stroke; stroke-linecap: round; }

@@ -1,0 +1,129 @@
+<div><h1 id="l-acceso-remoto-a-pixilate">Acceso remoto a Pixilate</h1>
+<p>Scripts por plataforma: <a href="https://github.com/RemiH06/Bakery/blob/main/remote/windows/"><code>windows/</code></a> (Pixilate: <code>pixilate-setup.ps1</code>, <code>job.ps1</code>) y <a href="https://github.com/RemiH06/Bakery/blob/main/remote/debian/"><code>debian/</code></a> (las Pi: <code>pi-setup.sh</code>, <code>agente-setup.sh</code> y <code>ntfy-setup.sh</code>). <code>aerilate.pub</code> es común.</p>
+<p>Aerilate entra a Pixilate por SSH dentro de Tailscale: sin abrir puertos en el router, funciona con CGNAT, en redes ajenas (escuela, cafeterías) y también en casa (en la misma red Tailscale conecta directo por la LAN, sin dar la vuelta por internet).</p>
+<pre><code>Aerilate ──Tailscale + SSH :22──▶ Pixilate (RTX 3060)
+</code></pre>
+<p>Más adelante (opcional): una Raspberry siempre encendida despierta a Pixilate por Wake-on-LAN si está apagada.</p>
+<h2 id="l-1-pixilate-una-vez">1. Pixilate (una vez)</h2>
+<ol>
+<li>Clonar este repo en Pixilate. <code>remote/aerilate.pub</code> es la llave pública de Aerilate (pública por diseño: sin ella no se puede entrar a nada).</li>
+<li>PowerShell como administrador, desde la raíz del repo:
+<pre data-lang="powershell">powershell <span class="pl-k">-</span>ExecutionPolicy Bypass <span class="pl-k">-</span>File .\remote\windows\pixilate<span class="pl-k">-</span>setup.ps1</pre>
+Abre la URL que imprime Tailscale e inicia sesión. Anota el usuario SSH del resumen.</li>
+</ol>
+<h2 id="l-2-aerilate">2. Aerilate</h2>
+<pre data-lang="powershell">winget install <span class="pl-k">--</span>id Tailscale.Tailscale <span class="pl-k">-</span>e</pre>
+<p>Inicia sesión con la misma cuenta de Tailscale y agrega a <code>~/.ssh/config</code> (fuera del repo):</p>
+<pre><code>Host pixilate
+    HostName &lt;nombre de Pixilate en Tailscale&gt;
+    User &lt;usuario que imprimió el script&gt;
+</code></pre>
+<p>Prueba: <code>ssh pixilate nvidia-smi</code>.</p>
+<h2 id="l-trabajos-largos">Trabajos largos</h2>
+<p>Cerrar SSH mata lo que se lanzó en la sesión. <code>job.ps1</code> (corre en Pixilate) lo lanza como tarea programada que sigue aunque Aerilate se apague:</p>
+<pre data-lang="powershell">powershell <span class="pl-k">-</span>NoProfile <span class="pl-k">-</span>ExecutionPolicy Bypass <span class="pl-k">-</span>File .\remote\windows\job.ps1 start <span class="pl-k">&lt;</span>nombre<span class="pl-k">&gt;</span> <span class="pl-k">&lt;</span>carpeta<span class="pl-k">&gt;</span> <span class="pl-s"><span class="pl-pds">"</span>&lt;comando&gt;<span class="pl-pds">"</span></span>
+<span class="pl-c"><span class="pl-c">#</span> -AtStartup: además al arrancar Windows · -Diario HH:mm: cada día a esa hora, sin lanzarlo ahora · -Cada &lt;min&gt;</span>
+<span class="pl-c"><span class="pl-c">#</span> -Proyecto mapo -Proceso respaldo (con -Diario o -Cada): deja un latido al terminar (ver "Procesos y latidos")</span>
+<span class="pl-c"><span class="pl-c">#</span> list · log &lt;nombre&gt; -Tail 50 · stop &lt;nombre&gt; (la borra) · kill &lt;nombre&gt; (la detiene y la deja registrada)</span></pre>
+<p>Logs en <code>~\bakery-jobs\&lt;nombre&gt;.log</code>. Si el comando lanza un error, queda en el log y la tarea termina con código 1 (antes el log se quedaba en «inicio»).</p>
+<h3 id="l-paso-de-windows-al-wsl">Paso de Windows al WSL</h3>
+<p>Lo que <code>tailscale serve</code> publica del WSL pasa por <code>wslrelay.exe</code>, que nace con la máquina virtual. En un arranque muy cargado puede no iniciar: los contenedores quedan sanos y lo del túnel de Cloudflare sigue (vive dentro del WSL), pero todo lo del WSL da 502 por Tailscale. <code>windows-a-wsl.ps1</code> lo revisa cada 10 min y, si falla durante unos 4 min, llega el aviso por ntfy. Alta, desde el clon:</p>
+<pre data-lang="powershell">powershell <span class="pl-k">-</span>NoProfile <span class="pl-k">-</span>ExecutionPolicy Bypass <span class="pl-k">-</span>File .\remote\windows\job.ps1 start windows<span class="pl-k">-</span>a<span class="pl-k">-</span>wsl <span class="pl-c1">$PWD</span> <span class="pl-s"><span class="pl-pds">"</span>&amp; .\remote\windows\windows-a-wsl.ps1<span class="pl-pds">"</span></span> <span class="pl-k">-</span>Cada <span class="pl-c1">10</span> <span class="pl-k">-</span>Proyecto bakery <span class="pl-k">-</span>Proceso windows<span class="pl-k">-</span>a<span class="pl-k">-</span>wsl <span class="pl-k">-</span>Usa bakery.wsl<span class="pl-k">-</span>debian</pre>
+<ul>
+<li><strong>Confirmar:</strong> <code>Get-Process wslrelay</code> no da nada, y el puerto contesta dentro del WSL pero no desde Windows.</li>
+<li><strong>Arreglar:</strong> reiniciar el WSL, que corta un par de minutos todos sus servicios. Docker primero, para que las bases cierren bien:</li>
+</ul>
+<pre data-lang="powershell">wsl <span class="pl-k">-</span>d Debian <span class="pl-k">-</span>u root <span class="pl-k">--</span> systemctl stop docker.socket docker
+wsl <span class="pl-k">--</span>shutdown
+<span class="pl-c1">Start-ScheduledTask</span> bakery<span class="pl-k">-</span>wsl<span class="pl-k">-</span>debian</pre>
+<h2 id="l-3-wake-on-lan-opcional-cuando-el-clúster-esté-armado">3. Wake-on-LAN (opcional, cuando el clúster esté armado)</h2>
+<p>El script ya deja lista la tarjeta de red si Pixilate tiene cable. Falta el BIOS (Asus B550, <code>Supr</code> al arrancar): <code>Advanced &gt; APM Configuration</code>: <code>ErP Ready = Disabled</code>, <code>Power On By PCI-E = Enabled</code>. En la Pi:</p>
+<pre data-lang="shell">remote/debian/pi-setup.sh AA:BB:CC:DD:EE:FF   <span class="pl-c"><span class="pl-c">#</span> la MAC del resumen</span></pre>
+<p>Desde Aerilate: <code>ssh &lt;pi&gt; wake-pixilate</code>, esperar ~1 min, <code>ssh pixilate</code>. Apagar al terminar: <code>ssh pixilate "shutdown /s /t 0"</code>.</p>
+<h2 id="l-4-agente-de-máquina-cada-pi">4. Agente de máquina (cada Pi)</h2>
+<p>Para la hoja "Máquinas" del panel de los Bakers. En la Pi, con <code>agente.py</code> y este script en la misma carpeta (o desde un clon):</p>
+<pre data-lang="shell">sudo remote/debian/agente-setup.sh   <span class="pl-c"><span class="pl-c">#</span> la primera vez deja /etc/bakery-agente.toml: llénalo y vuelve a correrlo</span></pre>
+<p>Crea el usuario <code>bakery-agente</code> (sin shell ni home, en <code>systemd-journal</code> para leer logs), copia el agente a <code>/opt/bakery-agente</code> (de root: el usuario de siempre no puede cambiar el código del servicio), genera la regla de polkit que solo le deja iniciar, detener y reiniciar las unidades de <code>acciones</code>, instala la unidad <code>bakery-agente</code> endurecida (<code>NoNewPrivileges</code>, <code>ProtectSystem=strict</code>, <code>ProtectHome</code>, 128 MB) y la publica solo al tailnet en el 8094. Volver a correrlo al actualizar el agente o cambiar <code>acciones</code>. Verificar: <code>sudo -u bakery-agente systemctl --no-ask-password restart ssh</code> debe dar <code>Access denied</code>. Apagar: <code>sudo tailscale serve --https=8094 off &amp;&amp; sudo systemctl disable --now bakery-agente</code>.</p>
+<h3 id="l-el-panel-desde-una-pi">El panel desde una Pi</h3>
+<p>Con <code>pagina = "/opt/bakery-agente/web"</code> y <code>panel = "https://&lt;pixilate&gt;.&lt;tailnet&gt;.ts.net:8093"</code> en <code>/etc/bakery-agente.toml</code>, el agente sirve también la página del panel en <code>https://&lt;pi&gt;.&lt;tailnet&gt;.ts.net:8094</code>: con Pixilate apagada sigue mostrando las máquinas y el botón para despertarla. Lo de cada máquina sale de su agente; la cola, las notas, Doll y Wicker se los pide el navegador al panel de Pixilate, así que esas hojas necesitan que esté encendida. Hacen falta tres cosas:</p>
+<ul>
+<li>En la Pi, <code>[agentes]</code> con Pixilate: <code>pixilate = "https://&lt;pixilate&gt;.&lt;tailnet&gt;.ts.net:8093"</code>.</li>
+<li>En <code>~\.bakers\agente.toml</code> de Pixilate, <code>origenes = ["https://&lt;pi&gt;.&lt;tailnet&gt;.ts.net:8094"]</code>: sin eso el panel no contesta a otra página. Reiniciar <code>panel</code>.</li>
+<li>Correr <code>agente-setup.sh</code> desde un clon o con <code>web/</code> junto a <code>agente.py</code>. La página es una copia: al cambiar <code>bakers/src/bakers/web/</code>, volver a correrlo.</li>
+</ul>
+<h3 id="l-procesos-y-latidos">Procesos y latidos</h3>
+<p>El panel ordena todo en cuatro niveles: Bakery (la opción «Bakery (todas)» del menú de máquinas) &gt; máquina &gt; proyecto &gt; proceso. Un <strong>proceso</strong> es un trabajo programado que deja un latido al terminar: un JSON en <code>/var/lib/bakery/latidos/</code> (Linux) o <code>~\.bakers\latidos\</code> (Windows) con su proyecto, proceso, código de salida y cada cuánto debe correr. El agente lo marca <code>bien</code>, <code>falló</code> o <code>atrasado</code> (pasó medio periodo de más, y al menos una hora) y avisa por ntfy una vez por cambio, también cuando vuelve a terminar bien. Durante 30 min tras arrancar no avisa atrasos: los timers se están poniendo al día.</p>
+<p>Cada latido suma su corrida (inicio, fin, código y un resumen de hasta 200 caracteres) a <code>&lt;proyecto&gt;.&lt;proceso&gt;.jsonl</code> en la misma carpeta, con tope de 1000 por proceso; el botón «Corridas» del panel muestra las últimas 100 con su duración. En systemd el inicio sale de <code>systemctl show</code> de la propia unidad (funciona aislada, si deja <code>AF_UNIX</code>) y el resumen de una falla es el resultado de systemd (<code>timeout</code>, <code>oom-kill</code>); en <code>job.ps1</code>, el resumen es el último renglón del comando o el mensaje de su excepción: nada de secretos en ese renglón.</p>
+<ul>
+<li>Unidad de systemd (de sistema o de usuario): <code>ExecStopPost=/usr/bin/python3 -I /opt/bakery-agente/agente.py latido PROYECTO PROCESO --cada 1d --unidad %N</code>. Corre aunque la unidad falle y toma el código de <code>SERVICE_RESULT</code> y <code>EXIT_STATUS</code>. Con <code>ProtectSystem=strict</code>, sumar <code>-/var/lib/bakery/latidos</code> a <code>ReadWritePaths</code>. <code>--sin-aviso-falla</code> si el proyecto ya avisa sus fallas (solo se avisan atrasos).</li>
+<li>Unidad de otro proyecto, sin tocar su repo: la misma línea en un drop-in, p. ej. <code>~/.config/systemd/user/&lt;unidad&gt;.service.d/bakery-latido.conf</code> con <code>[Service]</code>, <code>ReadWritePaths=</code> y <code>ExecStopPost=</code>. El despliegue del proyecto reescribe la unidad pero no el drop-in.</li>
+<li>Tarea de Windows: <code>job.ps1 start ... -Diario 04:00 -Proyecto tabularium -Proceso respaldo</code>.</li>
+<li>Servicio que corre siempre (un compose del WSL) y no deja latido: <code>remote/debian/salud.sh PROYECTO</code> corre cada 5 min el comando <code>SALUD</code> de <code>~/.config/bakery-cd/PROYECTO.conf</code> (la misma configuración que <code>cd.sh</code>) y deja <code>PROYECTO.salud</code> con su último renglón como resumen, al cambiar y si no una vez por hora. Alta: <code>cd-setup.sh AGENTE LATIDOS --salud PROYECTO</code>.</li>
+<li>De qué depende: <code>--usa PROYECTO.PROCESO</code> en el latido (se repite) o <code>-Usa 'bakery.cola,bakery.bakers'</code> en <code>job.ps1</code> (entre comillas: sin ellas PowerShell parte la coma). También vale un servicio sin latido, como <code>bakery.bakers</code>. Son las flechas del botón «Grafo» de «Bakery (todas)»: cada ficha se arrastra o se mueve con el teclado, y su lugar se guarda en ese navegador. Si nadie reporta lo declarado, sale como ficha hueca («no se ve»). «Correr ya» aparece en los procesos que están en <code>acciones</code> de su máquina.</li>
+<li>Cron u otro: <code>agente.py latido PROYECTO PROCESO --cada 1d --codigo $?</code> (con <code>--inicio</code> como <code>date +%s</code> para que tenga duración, <code>--resumen</code> si hay algo que decir, y <code>--carpeta</code> si escribe en otra máquina, como el WSL a <code>/mnt/c/Users/&lt;usuario&gt;/.bakers/latidos</code>).</li>
+</ul>
+<p><code>agente-setup.sh</code> crea la carpeta (grupo <code>bakery-latidos</code>, setgid) y mete ahí a quien corrió sudo. Sus unidades de usuario lo ven tras reiniciar su manager. Los servicios sin latido toman su proyecto de <code>[proyecto]</code> en la configuración del agente (patrones de fnmatch, p. ej. <code>"mapo-*" = "mapo"</code>); el resto es de Bakery. Un latido sin servicio en la lista (una unidad de usuario) aparece igual, con su log del journal.</p>
+<h3 id="l-cuentas-para-bakerland">Cuentas para Bakerland</h3>
+<p>Algunas salas enseñan lo que solo se sabe por dentro de un servicio. <a href="https://github.com/RemiH06/Bakery/blob/main/remote/debian/cuentas.py"><code>cuentas.py</code></a> lo resume en <code>LATIDOS/cuentas/&lt;cuál&gt;.json</code> y el agente lo sirve en <code>/api/cuentas</code>. Solo lee, y de cada servicio saca lo mínimo:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Cuenta</th>
+<th>De dónde</th>
+<th>Qué deja</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>avisos</code></td>
+<td>la caché de ntfy</td>
+<td>cuántos por tema en un día y en tres, y la hora del último; nunca su título ni su texto</td>
+</tr>
+<tr>
+<td><code>ryoko</code></td>
+<td>su SQLite</td>
+<td>el viaje vigente más barato de cada ruta activa</td>
+</tr>
+<tr>
+<td><code>proun</code></td>
+<td><code>docker exec</code> en su contenedor</td>
+<td>cuántos fondos hay entre todos y la hora del último; nunca de quién ni cómo se llaman</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>En una Pi con ntfy</strong> lo instala <code>agente-setup.sh</code> como <code>bakery-cuentas.timer</code>, cada 10 min. Corre como el usuario <code>ntfy</code>, el único que puede abrir esa caché, sin red y sin ver sus llaves: el agente sigue sin poder leer un solo aviso.</li>
+<li><strong>En el WSL de Pixilate</strong> va en el cron: <code>*/10 * * * * python3 -I &lt;clon&gt;/remote/debian/cuentas.py --carpeta /mnt/c/Users/&lt;usuario&gt;/.bakers/latidos/cuentas ryoko=$HOME/srv/ryoko/data/ryoko.db proun=proun-proun-1 2&gt;/dev/null</code>.</li>
+<li><strong>Si una falla</strong>, las demás siguen y su archivo se queda con la hora vieja: la sala lo dice. No deja latido porque nadie depende de estos números.</li>
+</ul>
+<h3 id="l-despliegue-continuo-cd-por-jalado">Despliegue continuo (CD por jalado)</h3>
+<p>El CI de cada proyecto (GitHub Actions, sin secretos ni runner propio) adelanta la rama <code>verde</code> solo cuando las pruebas pasan en ese commit. Cada máquina la jala: <code>remote/debian/cd.sh PROYECTO</code> corre cada 5 min por cron (<code>cd-setup.sh AGENTE LATIDOS PROYECTO</code>), con su configuración en <code>~/.config/bakery-cd/PROYECTO.conf</code> (cabecera de <code>cd.sh</code>). Pasos: candado, fetch, freno y modo, respaldo, checkout, desplegar, salud; si algo falla, regresa al commit anterior y no reintenta el malo.</p>
+<ul>
+<li><strong>Modo:</strong> <code>manual</code> por defecto: el commit nuevo queda esperando y el agente avisa por ntfy una vez. <code>auto</code>: se despliega solo, salvo que toque las rutas de <code>FRENO</code>. Se cambia con <code>cd.sh PROYECTO --modo auto|manual</code>; <code>--aprobar</code> despliega lo que espera (también un commit que falló, para reintentarlo).</li>
+<li><strong>Panel:</strong> el proceso <code>despliegue</code> del proyecto trae «Desplegar ya», el botón «Automático» y «En vivo» (su log mientras corre). Las acciones con pregunta piden un segundo clic: el botón cambia a «Confirmar» por 8 s y la pregunta, y luego el resultado, salen en el renglón del proceso. Ya confirmado, se sombrea y dice «Desplegando…» hasta que la máquina reporta que terminó. No usa <code>confirm()</code>: un navegador que bloquea los diálogos lo regresa falso sin mostrar nada. Para eso el agente de la máquina necesita el comando en <code>[despliegues]</code> de su configuración, p. ej. en Pixilate <code>senku = ["wsl", "-d", "Debian", "-e", "/home/&lt;usuario&gt;/.local/lib/bakery-cd/cd.sh", "senku"]</code>. El agente solo agrega <code>--aprobar</code> o <code>--modo auto|manual</code>: nada de la petición llega al comando. En una Pi el agente corre como <code>bakery-agente</code> y el clon es de otro usuario: ahí va <code>proyecto = ["systemd"]</code> en <code>[despliegues]</code> de <code>/etc/bakery-agente.toml</code> y <code>sudo agente-setup.sh</code> instala <code>bakery-cd-desplegar@</code>, <code>bakery-cd-auto@</code> y <code>bakery-cd-manual@</code> (con el usuario que corrió sudo, salida al log del despliegue) y deja al agente solo arrancarlas por polkit. El cron de <code>cd-setup.sh</code> va en ese usuario, con <code>AGENTE=/opt/bakery-agente/agente.py</code> y <code>LATIDOS=/var/lib/bakery/latidos</code>.</li>
+<li><strong>Estado y log:</strong> <code>cd.sh</code> los deja en <code>LATIDOS/cd/PROYECTO.json</code> (con <code>agente.py despliegue</code>) y <code>LATIDOS/cd/PROYECTO.log</code>, para que el agente los lea aunque <code>cd.sh</code> corra en el WSL. El log se recorta solo pasados 512 KB.</li>
+<li><strong>En vivo:</strong> el agente abre <code>/api/eventos</code> (Server-Sent Events, hasta 8 pestañas a la vez): avisa al panel cuando cambia un latido o un despliegue, y con <code>?log=PROYECTO</code> manda el log renglón por renglón.</li>
+</ul>
+<h3 id="l-respaldos-con-copia-en-otra-máquina">Respaldos con copia en otra máquina</h3>
+<p><code>remote/debian/respaldo.sh PROYECTO</code> vuelca, verifica, manda la copia por SSH y deja el latido <code>PROYECTO.respaldo</code>: si falla o deja de correr, llega el aviso. Qué se vuelca va en <code>~/.config/bakery-cd/PROYECTO.respaldo</code> (<code>VOLCAR</code>, <code>VERIFICAR</code>, <code>CADA</code>; ver la cabecera del script), así que sirve para cualquier base que sepa escribir su respaldo en la salida estándar.</p>
+<pre data-lang="shell">./respaldo-setup.sh emisor PROYECTO HOST <span class="pl-s"><span class="pl-pds">'</span>45 4 * * *<span class="pl-pds">'</span></span>              <span class="pl-c"><span class="pl-c">#</span> donde corre el proyecto; imprime la llave pública</span>
+sudo ./respaldo-setup.sh receptor PROYECTO 7 <span class="pl-s"><span class="pl-pds">'</span>ssh-ed25519 AAAA...<span class="pl-pds">'</span></span>  <span class="pl-c"><span class="pl-c">#</span> donde queda la copia; 7 = cuántas guarda</span></pre>
+<ul>
+<li>Una llave por proyecto, que en el destino solo puede correr <code>recibir-respaldo</code> para ese proyecto: no abre terminal, ni lee, ni borra. El sha256 se manda antes que el archivo, así que una conexión cortada no desplaza a una copia buena.</li>
+<li>El destino rechaza lo que lo dejaría con menos de 20 GB libres. Lo que no cambió no se vuelve a mandar.</li>
+<li>La copia no va cifrada: queda en <code>/srv/respaldos/PROYECTO</code>, legible solo para el usuario <code>respaldos</code> y root.</li>
+<li>Restaurar: <code>sudo cat /srv/respaldos/PROYECTO/&lt;la más nueva&gt;</code> hacia el <code>pg_restore</code> (o lo que use el proyecto). Un respaldo sin restaurar una vez no cuenta.</li>
+</ul>
+<h3 id="l-una-máquina-entera-sin-conexión">Una máquina entera sin conexión</h3>
+<p>Cada agente puede vigilar a otras con <code>vigila = ["&lt;nombre en el tailnet&gt;"]</code> en su configuración: cada 5 min lee <code>tailscale status</code> y avisa si una lleva 10 min sin conexión, y otra vez cuando regresa. No pide permisos ni puertos entre máquinas. Si quien no tiene red es la propia máquina, no avisa de nadie. Límite: ntfy vive en <code>frambuesa-yi</code>, así que si cae ella, el aviso de Pixilate sale cuando ntfy vuelva a responder.</p>
+<h2 id="l-5-avisos-con-ntfy-frambuesa-yi">5. Avisos con ntfy (frambuesa-yi)</h2>
+<p>Notificaciones al teléfono para los proyectos que corren en la Pi. Un tema por proyecto:</p>
+<pre data-lang="shell">sudo remote/debian/ntfy-setup.sh tabularium   <span class="pl-c"><span class="pl-c">#</span> se puede volver a correr; no cambia contraseñas ni tokens que ya existen</span></pre>
+<p>Instala ntfy del repositorio oficial (verifica la huella de la llave antes de confiar en ella), lo deja en <code>127.0.0.1:8095</code> con <code>auth-default-access: deny-all</code> y lo publica solo al tailnet. Cada tema recibe un usuario de ntfy que solo puede escribir en él y un token en <code>~/.config/ntfy/TEMA.env</code> (600) del usuario que corrió sudo. El usuario <code>remi</code> solo lee; su contraseña queda en <code>/etc/ntfy/remi.txt</code> (de root). En el teléfono: app de ntfy (con Tailscale activo), servidor <code>https://frambuesa-yi.&lt;tailnet&gt;.ts.net:8095</code>, usuario <code>remi</code>, suscribirse al tema. Verificar: publicar sin token da 403. Los procesos de cada máquina avisan en el tema <code>bakery</code>: <code>sudo remote/debian/ntfy-setup.sh bakery</code> antes de <code>agente-setup.sh</code>, que copia el token a <code>/etc/bakery-agente.ntfy</code> (640, solo el agente); en Pixilate, el mismo archivo con la URL del tailnet y su ruta en <code>ntfy</code> de <code>~\.bakers\agente.toml</code>. Límite: si la Pi se apaga, nadie avisa. Apagar: <code>sudo tailscale serve --https=8095 off &amp;&amp; sudo systemctl disable --now ntfy</code>.</p>
+<p>Desde el 2026-11-14 las unidades de <code>frambuesa-yi</code> respetan <code>MemoryMax</code>: <code>cgroup_enable=memory</code> al final de <code>/boot/firmware/cmdline.txt</code> (original en <code>cmdline.txt.antes-cgroup</code>). Verificar: <code>cat /sys/fs/cgroup/cgroup.controllers</code> incluye <code>memory</code>.</p>
+<h2 id="l-seguridad">Seguridad</h2>
+<ul>
+<li>sshd solo acepta llave (sin contraseña) y el firewall solo deja pasar 100.64.0.0/10 (Tailscale): desde la LAN por IP normal o desde internet no responde.</li>
+<li>Si Aerilate se pierde: quitarla del panel de Tailscale y borrar su línea en <code>C:\ProgramData\ssh\administrators_authorized_keys</code> de Pixilate.</li>
+</ul>
+</div>

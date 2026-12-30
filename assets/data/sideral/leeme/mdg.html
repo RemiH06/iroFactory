@@ -1,0 +1,149 @@
+<div>
+<pre data-lang="ascii"><code> ███╗   ███╗██╗███╗   ██╗███████╗██████╗ ██╗ █████╗     ██████╗ ███████╗
+ ████╗ ████║██║████╗  ██║██╔════╝██╔══██╗██║██╔══██╗    ██╔══██╗██╔════╝
+ ██╔████╔██║██║██╔██╗ ██║█████╗  ██████╔╝██║███████║    ██║  ██║█████╗  
+ ██║╚██╔╝██║██║██║╚██╗██║██╔══╝  ██╔══██╗██║██╔══██║    ██║  ██║██╔══╝  
+ ██║ ╚═╝ ██║██║██║ ╚████║███████╗██║  ██║██║██║  ██║    ██████╔╝███████╗
+ ╚═╝     ╚═╝╚═╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═╝    ╚═════╝ ╚══════╝
+  ██████╗ ██████╗  █████╗ ███████╗ ██████╗ ███████╗
+ ██╔════╝ ██╔══██╗██╔══██╗██╔════╝██╔═══██╗██╔════╝
+ ██║  ███╗██████╔╝███████║█████╗  ██║   ██║███████╗
+ ██║   ██║██╔══██╗██╔══██║██╔══╝  ██║   ██║╚════██║
+ ╚██████╔╝██║  ██║██║  ██║██║     ╚██████╔╝███████║
+  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝      ╚═════╝ ╚══════╝
+
+        by Remi (@RemiH06) · ITESO · 5to Semestre · P2026
+</code></pre>
+<hr>
+<h2 id="l-descripción">Descripción</h2>
+<p>Repositorio de apuntes, prácticas, tareas y proyectos de la materia <strong>Minería de Grafos (MdG)</strong> cursada en el 5to semestre del ITESO (Primavera 2026). Incluye código Cypher, notebooks de Python y documentos de análisis sobre bases de datos de grafos con Neo4j.</p>
+<hr>
+<h2 id="l-temas-vistos-en-el-semestre">Temas vistos en el semestre</h2>
+<h3 id="l-fundamentos-teóricos">Fundamentos teóricos</h3>
+<ul>
+<li>Diferencias entre bases de datos <strong>SQL y NoSQL</strong> (ACID vs CAP, escalamiento vertical vs horizontal)</li>
+<li>Teoría de grafos: definición formal <code>G = (V, E)</code>, matriz de adyacencia, lista de adyacencia, pares ordenados</li>
+<li>Grafos dirigidos, no dirigidos y homogéneos</li>
+</ul>
+<h3 id="l-neo4j-y-cypher">Neo4j y Cypher</h3>
+<ul>
+<li>Instalación y configuración del entorno</li>
+<li>Sintaxis básica: nodos <code>()</code>, relaciones <code>--&gt;</code>, propiedades <code>{}</code></li>
+<li>Operaciones CRUD: <code>CREATE</code>, <code>MATCH</code>, <code>SET</code>, <code>REMOVE</code>, <code>RETURN</code></li>
+<li>Comparación con SQL: <code>SELECT → RETURN</code>, <code>FROM → MATCH</code>, <code>WHERE → WHERE</code></li>
+<li>Importación de datos con archivos CSV</li>
+<li>Creación y gestión de subgrafos con <code>gds.graph.project()</code></li>
+</ul>
+<h3 id="l-algoritmos-de-centralidad">Algoritmos de centralidad</h3>
+<ul>
+<li><strong>Degree Centrality</strong> (in-degree, out-degree)</li>
+<li><strong>PageRank</strong> (con factor de amortiguación y número de iteraciones)</li>
+<li><strong>Betweenness Centrality</strong></li>
+<li><strong>Closeness Centrality</strong></li>
+<li><strong>Articulation Points</strong></li>
+</ul>
+<h3 id="l-detección-de-comunidades">Detección de comunidades</h3>
+<ul>
+<li><strong>Louvain</strong> (con comunidades intermedias y semillas)</li>
+<li><strong>Weakly Connected Components (WCC)</strong></li>
+<li><strong>Strongly Connected Components (SCC)</strong></li>
+<li><strong>Label Propagation</strong> (con y sin semilla)</li>
+<li><strong>K-1 Coloring</strong></li>
+</ul>
+<h3 id="l-algoritmos-de-similitud">Algoritmos de similitud</h3>
+<ul>
+<li><strong>Node Similarity</strong> (basada en relaciones compartidas)</li>
+<li><strong>K-Nearest Neighbors (KNN)</strong> (basada en atributos de nodos)</li>
+</ul>
+<h3 id="l-algoritmos-de-búsqueda-de-caminos">Algoritmos de búsqueda de caminos</h3>
+<ul>
+<li><strong>Shortest Path</strong> con Dijkstra (dirigido y no dirigido)</li>
+<li><strong>All Shortest Paths</strong> con Delta-Stepping</li>
+<li><strong>Minimum Weight Spanning Tree (MWST)</strong></li>
+<li>Análisis de saltos con <code>r*1..n</code></li>
+</ul>
+<h3 id="l-sistemas-de-recomendación">Sistemas de recomendación</h3>
+<ul>
+<li>Recomendación basada en co-ocurrencia en órdenes (dataset Northwind)</li>
+<li>Filtrado por categoría, proveedor y cliente</li>
+<li>Recomendación colaborativa con Node Similarity y KNN</li>
+</ul>
+<h3 id="l-datasets-trabajados">Datasets trabajados</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Red social (Personas / Amigos / Pasatiempos)</td>
+<td>Grafo social básico para consultas Cypher</td>
+</tr>
+<tr>
+<td>Marvel (SuperHeroes &amp; Villains)</td>
+<td>Centralidad, comunidades y caminos</td>
+</tr>
+<tr>
+<td>Neo4j Movies</td>
+<td>Exploración y consultas sobre actores y películas</td>
+</tr>
+<tr>
+<td>Northwind (Neo4j)</td>
+<td>Recomendaciones en base a órdenes de productos</td>
+</tr>
+<tr>
+<td>Game of Thrones (S1–S8)</td>
+<td>Proyecto final de análisis de red de personajes</td>
+</tr>
+<tr>
+<td>Estados de México</td>
+<td>Coloración de grafos y mapas con geojson</td>
+</tr>
+<tr>
+<td>Papelería (dataset propio)</td>
+<td>Operaciones, clientes y productos</td>
+</tr>
+<tr>
+<td>Aeropuertos</td>
+<td>Algoritmos de caminos</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="l-estructura-del-repositorio">Estructura del repositorio</h2>
+<pre><code>MdG/
+├── Apuntes/          # Notas de clase (.md) y código de sesiones (.cql)
+├── Examenes/         # Exámenes aplicados y datos de apoyo
+├── Material/         # Datasets CSV, guías de prácticas y material del profesor
+└── Tarea/
+    ├── Semana 1-4    # Fundamentos Neo4j, Cypher y modelado
+    ├── Semana 5-8    # Algoritmos de centralidad y comunidades
+    ├── Semana 9-12   # Proyecto 1: Game of Thrones
+    └── Semana 13-16  # Caminos, recomendaciones y Proyecto 2
+</code></pre>
+<hr>
+<h2 id="l-setup">Setup</h2>
+<ol>
+<li>
+<p>Instalar dependencias de Python:</p>
+<pre data-lang="shell">pip install -r Material/env_setup/requirements.txt</pre>
+</li>
+<li>
+<p>Tener Neo4j Desktop o Neo4j AuraDB activo con el plugin <strong>Graph Data Science (GDS)</strong> habilitado.</p>
+</li>
+<li>
+<p>Para los notebooks de análisis, abrir con Jupyter:</p>
+<pre data-lang="shell">jupyter notebook</pre>
+</li>
+</ol>
+<hr>
+<h2 id="l-tecnologías">Tecnologías</h2>
+<ul>
+<li><a href="https://neo4j.com/">Neo4j</a> + Graph Data Science (GDS)</li>
+<li>Cypher Query Language</li>
+<li>Python (driver <code>neo4j</code>, <code>pandas</code>, <code>geopandas</code>, <code>matplotlib</code>)</li>
+<li>Neo4j Bloom (visualización)</li>
+</ul>
+</div>

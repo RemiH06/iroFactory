@@ -1,0 +1,60 @@
+<pre data-lang="ascii"><code>██████╗ ██╗   ██╗ ██████╗ ██╗  ██╗ ██████╗ 
+██╔══██╗╚██╗ ██╔╝██╔═══██╗██║ ██╔╝██╔═══██╗
+██████╔╝ ╚████╔╝ ██║   ██║█████╔╝ ██║   ██║
+██╔══██╗  ╚██╔╝  ██║   ██║██╔═██╗ ██║   ██║
+██║  ██║   ██║   ╚██████╔╝██║  ██╗╚██████╔╝
+╚═╝  ╚═╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ 
+
+       by RemLam (@RemiH06)          version 2.0
+</code></pre>
+
+<h3 id="l-general-description">General Description</h3>
+<p>Ryoko (旅行, "trip") tracks Google Flights prices every day and answers one question: when is it cheapest to buy a given trip?</p>
+<p>A supervised Elixir process queries Google Flights in the background, without a browser, and stores every observation in SQLite: the same trip (route, departure and return dates) is observed again and again, so the dataset shows how its price moves as the departure gets closer. A Phoenix LiveView dashboard shows the statistics per route and lets you add new destinations.</p>
+<p>Version 1 (Python + Playwright, 2024–2025) lives in <code>legacy/</code>; its Excel datasets were imported as history.</p>
+<h2 id="l-how-it-works">How it works</h2>
+<ul>
+<li><strong>No browser.</strong> The search URL carries a protobuf (<code>tfs</code>) that Ryoko encodes itself (<code>app/lib/ryoko/google/tfs.ex</code>). The response page embeds the flight data as JSON, which is parsed directly instead of scraping CSS classes. One query takes about one second.</li>
+<li><strong>What gets queried.</strong> Each active route generates one trip per departure day within its horizon (up to 330 days) and per stay length in nights; stay 0 means one way and can be combined with the others (<code>0,15,22</code>). A trip is queried again when its last observation is older than its freshness: daily up to 60 days ahead, every 3 days up to 180, weekly beyond that.</li>
+<li><strong>Concurrency.</strong> Queries run in parallel processes (<code>Task.async_stream</code>) with random pauses, because the real limit is how much Google tolerates, not the machine. If Google blocks, the collector pauses itself (1 h, doubling up to 12 h).</li>
+<li><strong>One way and round trip never mix.</strong> Every statistic is computed for one of the two: the home page has a row for each and the route page switches between them (<code>?viaje=ida</code>).</li>
+<li><strong>Dashboard.</strong> Cheapest current price per route compared with Google's typical range, price by departure date, daily evolution, how far in advance to buy, departure weekday, airlines and the 10 cheapest trips. It updates live while the collector works.</li>
+</ul>
+<h2 id="l-layout">Layout</h2>
+<pre><code>app/        Phoenix app: collector (lib/ryoko), dashboard (lib/ryoko_web), tests
+analisis/   notebooks (predict, analysis, Quarto in R), genetic algorithm, Excel importer
+legacy/     the v1 Python scraper
+ops/        deploy and import scripts for Pixilate
+compose.yml production (Docker)
+data/       SQLite database and Excel files (not versioned)
+</code></pre>
+<h2 id="l-installation">Installation</h2>
+<p>Development runs in Docker (no local Elixir needed):</p>
+<pre data-lang="shell"><span class="pl-c1">cd</span> app
+docker run --rm -it -v <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$PWD</span>:/app<span class="pl-pds">"</span></span> -w /app -p 127.0.0.1:4000:4000 elixir:1.18 \
+  bash -c <span class="pl-s"><span class="pl-pds">"</span>mix local.hex --force &amp;&amp; mix setup &amp;&amp; mix phx.server<span class="pl-pds">"</span></span></pre>
+<p>The collector only queries Google in development if <code>RYOKO_RECOLECTOR=1</code>. Tests: <code>MIX_ENV=test mix test</code>.</p>
+<p>Production (on the server, with a <code>.env</code> based on <code>.env.example</code>):</p>
+<pre data-lang="shell">bash ops/desplegar.sh</pre>
+<p>It listens only on <code>127.0.0.1:8007</code> and is meant to be published privately (for example with <code>tailscale serve</code>); <code>RYOKO_USUARIOS</code> restricts it to the listed Tailscale logins. The database is backed up daily to <code>data/respaldos/</code> (last 7 days).</p>
+<h3 id="l-continuous-deployment">Continuous deployment</h3>
+<p>Pull-based, with Bakery's <code>cd.sh</code>: GitHub never reaches the server. <code>.github/workflows/ci.yml</code> compiles without warnings, checks formatting and runs the tests on every push; when they pass on <code>main</code>, a second job fast-forwards the <code>verde</code> branch. Every 5 minutes the server fetches <code>verde</code> and, in manual mode, waits for «Desplegar ya» in the Bakery panel (in automatic mode it deploys on its own). New migrations always wait for approval and get a backup first. If the deploy or its health check fails, it goes back to the previous commit.</p>
+<p><code>ops/salud.sh</code> is the health check for both: after a deploy it only checks the web and the container; every 5 minutes it also checks <code>/salud/recolector</code>, which answers 503 if the collector is down, paused (by hand or because Google blocked it) or has saved nothing for 3 hours while trips are pending. Bakery's agent sends a ntfy notification when that changes.</p>
+<p><code>ops/desplegar.sh</code> is only for the first install: after that the clone stays on a detached commit and deploys go through <code>cd.sh ryoko --aprobar</code>.</p>
+<h3 id="l-backups">Backups</h3>
+<p>The app writes a consistent copy every day with <code>VACUUM INTO</code> to <code>data/respaldos/</code>, on the same disk as the database. <code>ops/respaldo-remoto.sh</code> sends the newest one, gzipped, to another machine over SSH and checks the sha256 it answers. On the receiving side the key is limited to <code>ops/recibir-respaldo-ryoko</code>:</p>
+<pre><code>restrict,command="/usr/local/bin/recibir-respaldo-ryoko" ssh-ed25519 AAAA... respaldo-ryoko@server
+</code></pre>
+<p>The receiver gets the expected sha256 as the SSH command, stores stdin only if it matches (a cut connection leaves nothing behind), keeps the last 14 and has a 2 GiB cap. Whoever takes the server and its key gets no shell and cannot read or delete older copies. Cron on the server, with an <code>@reboot</code> line in case the machine was off:</p>
+<pre><code>30 4 * * * bash $HOME/srv/ryoko/ops/respaldo-remoto.sh &gt;&gt; $HOME/srv/ryoko-respaldo.log 2&gt;&amp;1
+@reboot sleep 900; bash $HOME/srv/ryoko/ops/respaldo-remoto.sh --si-falta &gt;&gt; $HOME/srv/ryoko-respaldo.log 2&gt;&amp;1
+</code></pre>
+<p>Restore: <code>gunzip -c ryoko-*.db.gz &gt; data/ryoko.db</code> with the service stopped, owned by 65534; check it first with <code>pragma integrity_check</code> and by starting the image on a copy with <code>RYOKO_RECOLECTOR=0</code> and <code>--network none</code>.</p>
+<h2 id="l-features">Features</h2>
+<ul>
+<li>Background price collection for any number of routes, with several airports per side (<code>MEX,NLU</code>) or a whole city (<code>/m/07dfk</code> is Tokyo), round trip, one way or both.</li>
+<li>Dashboard with statistics per destination and a form to add routes.</li>
+<li>History imported from the v1 Excel datasets (Guadalajara to Tokyo and to Mexico City, 2025).</li>
+<li><code>analisis/precios.ipynb</code>: reads the SQLite database (<code>data/ryoko.db</code> or <code>RYOKO_DB</code>) and trains price models with days before departure as a feature, on the flights and on Google's daily price history (<code>pip install -r analisis/requirements.txt</code>).</li>
+<li><code>analisis/predict.ipynb</code>: the v1 models on the 2025 Tokyo dataset, kept as a record.</li>
+</ul>

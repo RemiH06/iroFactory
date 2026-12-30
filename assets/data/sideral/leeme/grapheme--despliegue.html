@@ -1,0 +1,80 @@
+<div><h1 id="l-hospedar-grapheme-en-una-raspberry-pi">Hospedar Grapheme en una Raspberry Pi</h1>
+<p>Corren dos procesos del mismo código (FastAPI, web y API):</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>Puerto</th>
+<th>Quién llega</th>
+<th>Qué incluye</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>grapheme</code></td>
+<td><code>127.0.0.1:8055</code></td>
+<td>Solo la tailnet, con <code>tailscale serve</code></td>
+<td>Todo, con notas y repasos</td>
+</tr>
+<tr>
+<td><code>grapheme-publico</code></td>
+<td><code>127.0.0.1:8155</code></td>
+<td>Internet, por un túnel de Cloudflare</td>
+<td>Grafo e identificador</td>
+</tr>
+</tbody>
+</table></div>
+<p>No hay login, así que <strong>nunca publiques el 8055</strong>: cualquiera podría leer
+y borrar las notas. La versión pública (<code>GRAPHEME_PUBLIC=1</code>) no registra
+esas rutas ni abre la base, y systemd le impide leer <code>datos/</code> y
+<code>respaldos/</code>.</p>
+<h2 id="l-qué-queda-en-la-pi">Qué queda en la Pi</h2>
+<pre><code>~/grapheme/versiones/FECHA/   cada despliegue (se conservan 3)
+~/grapheme/actual             enlace a la versión vigente
+~/grapheme/venv/              entorno de Python
+~/grapheme/datos/notes.db     notas y repasos; ningún despliegue la toca
+~/grapheme/respaldos/         una copia diaria, 14 días
+</code></pre>
+<h2 id="l-desplegar">Desplegar</h2>
+<p>Desde Git Bash, en la compu de desarrollo:</p>
+<pre data-lang="shell">./despliegue/desplegar.sh            <span class="pl-c"><span class="pl-c">#</span> o ./despliegue/desplegar.sh otro-host</span></pre>
+<p>Corre las pruebas, compila, copia y reinicia. Si la versión nueva no
+responde, regresa sola a la anterior.</p>
+<p>Solo la primera vez, para que arranque sin sesión abierta y publicarlo:</p>
+<pre data-lang="shell">ssh frambuesa-yi <span class="pl-s"><span class="pl-pds">'</span>loginctl enable-linger<span class="pl-pds">'</span></span>
+ssh frambuesa-yi <span class="pl-s"><span class="pl-pds">'</span>sudo tailscale serve --bg --https=8055 http://127.0.0.1:8055<span class="pl-pds">'</span></span></pre>
+<h2 id="l-publicar-en-internet">Publicar en internet</h2>
+<p>La web pública sale por un túnel saliente, sin abrir puertos. En
+Cloudflare, el túnel de la Pi (<code>tabularium-frambuesa</code>, compartido con
+Tabularium) lleva esta ruta:</p>
+<ul>
+<li>Nombre: <code>grapheme.remlam.dev</code></li>
+<li>Servicio: <code>http://127.0.0.1:8155</code></li>
+</ul>
+<p>Para cortar el acceso: <code>systemctl --user disable --now grapheme-publico</code>.
+El siguiente despliegue la vuelve a prender; para quitarla de verdad,
+borra también la ruta del túnel.</p>
+<h2 id="l-sincronizar-la-app-de-android">Sincronizar la app de Android</h2>
+<p>En la app, en "Sincronizar", se escribe la dirección de la versión
+personal (<code>https://HOST.TAILNET.ts.net:8055</code>), con Tailscale activo en el
+teléfono. La pública no sirve para esto: no tiene notas ni repasos.</p>
+<h2 id="l-copia-en-otra-máquina">Copia en otra máquina</h2>
+<p><code>respaldo-local.ps1</code> baja el respaldo más nuevo a
+<code>~/respaldos/grapheme</code> en Windows y comprueba que se pueda leer. Está
+pensado para una tarea programada diaria (<code>Grapheme respaldo</code>).</p>
+<h2 id="l-operar">Operar</h2>
+<pre data-lang="shell">systemctl --user status grapheme                    <span class="pl-c"><span class="pl-c">#</span> estado</span>
+journalctl --user -u grapheme -n 50                 <span class="pl-c"><span class="pl-c">#</span> registro</span>
+sudo tailscale serve --https=8055 off               <span class="pl-c"><span class="pl-c">#</span> dejar de publicarlo</span>
+systemctl --user stop grapheme                      <span class="pl-c"><span class="pl-c">#</span> apagarlo</span>
+systemctl --user start grapheme-respaldo.service    <span class="pl-c"><span class="pl-c">#</span> respaldar ahora</span></pre>
+<p>Regresar a una versión anterior: <code>ln -sfn versiones/FECHA ~/grapheme/actual</code>
+y <code>systemctl --user restart grapheme</code>.</p>
+<h2 id="l-restaurar-un-respaldo">Restaurar un respaldo</h2>
+<pre data-lang="shell">systemctl --user stop grapheme
+cp <span class="pl-k">~</span>/grapheme/datos/notes.db <span class="pl-k">~</span>/grapheme/datos/notes.antes-de-restaurar.db
+cp <span class="pl-k">~</span>/grapheme/respaldos/notes-FECHA.db <span class="pl-k">~</span>/grapheme/datos/notes.db
+systemctl --user start grapheme</pre>
+<p>Si un teléfono tiene cambios más recientes que el respaldo, los vuelve a
+subir al sincronizar: gana lo último que se cambió.</p>
+</div>

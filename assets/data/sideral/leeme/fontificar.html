@@ -1,0 +1,52 @@
+<pre data-lang="ascii"><code>███████╗ ██████╗ ███╗   ██╗████████╗██╗███████╗██╗ ██████╗ █████╗ ██████╗ 
+██╔════╝██╔═══██╗████╗  ██║╚══██╔══╝██║██╔════╝██║██╔════╝██╔══██╗██╔══██╗
+█████╗  ██║   ██║██╔██╗ ██║   ██║   ██║█████╗  ██║██║     ███████║██████╔╝
+██╔══╝  ██║   ██║██║╚██╗██║   ██║   ██║██╔══╝  ██║██║     ██╔══██║██╔══██╗
+██║     ╚██████╔╝██║ ╚████║   ██║   ██║██║     ██║╚██████╗██║  ██║██║  ██║
+╚═╝      ╚═════╝ ╚═╝  ╚═══╝   ╚═╝   ╚═╝╚═╝     ╚═╝ ╚═════╝╚═╝  ╚═╝╚═╝  ╚═╝
+       by RemLam (@RemiH06)          version 0.6.0
+</code></pre>
+
+<h2 id="l-fontificar">Fontificar</h2>
+<h3 id="l-descripción-general">Descripción general</h3>
+<p>Fontificar amplía la cobertura de una fuente TTF u OTF: genera una copia con ñ, acentos, ¡ ¿, las letras de Latin-1 y Latin Extended-A, y los símbolos de Windows-1252 (comillas, rayas, « », ª º, ½, €, ©, ±…). No dibuja nada nuevo: arma cada caracter que falta con los glifos que la fuente ya trae, midiendo sus letras en vez de suponer su forma.</p>
+<p>Los glifos originales quedan idénticos. Lo que no se puede derivar se omite y se reporta con su motivo; el proceso nunca se detiene por un faltante. La <a href="https://github.com/RemiH06/Fontificar/blob/master/docs/index.html">documentación</a> compara en vivo Y2KBUG de Ray Larabie, original contra ampliada.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> Lee la licencia de la fuente antes de generar: hay fuentes que prohíben modificarlas o compartir derivadas.</span>
+<span class="pl-md"><span class="pl-md">-</span> Revisa la muestra a ojo: según la fuente, un acento derivado puede salir chico o grande y un símbolo armado puede verse forzado.</span>
+<span class="pl-md"><span class="pl-md">-</span> La licencia MIT cubre el código. Las fuentes de ejemplo en docs/fuentes/ conservan la licencia de Larabie Fonts.</span></pre>
+<h2 id="l-instalación">Instalación</h2>
+<ol>
+<li>Instala Python 3.10 o posterior.</li>
+<li>Clona el repositorio e instala el comando en modo editable (el comando busca <code>fonts/in/</code> y <code>fonts/out/</code> junto al paquete):</li>
+</ol>
+<pre data-lang="shell">git clone https://github.com/RemiH06/Fontificar.git
+<span class="pl-c1">cd</span> Fontificar
+pip install -e <span class="pl-c1">.</span></pre>
+<ol start="3">
+<li>Deja las fuentes (<code>.ttf</code>, <code>.otf</code> o <code>.zip</code>) en <code>fonts/in/</code> y corre:</li>
+</ol>
+<pre data-lang="shell">fontificar --revisar   <span class="pl-c"><span class="pl-c">#</span> qué falta y qué se puede derivar, sin escribir nada</span>
+fontificar             <span class="pl-c"><span class="pl-c">#</span> genera las fuentes ampliadas en fonts/out/</span></pre>
+<p>Sin instalar, <code>python -I fontificar</code> desde la raíz hace lo mismo.</p>
+<h2 id="l-argumentos">Argumentos</h2>
+<ul>
+<li><code>entradas</code> <code>.ttf</code>, <code>.otf</code>, <code>.zip</code> (se lee en memoria, una salida por fuente) o carpeta. Una ruta que no existe tal cual se busca en <code>fonts/in/</code>. Sin argumentos se procesa el nivel superior de <code>fonts/in/</code>, no sus subcarpetas.</li>
+<li><code>--idioma</code> Qué caracteres agregar: <code>es</code>, <code>latin1</code>, <code>latinext</code> o <code>fontificata</code> (por omisión, el más completo).</li>
+<li><code>-o/--salida</code> Ruta de la fuente nueva, solo con una entrada. Por omisión, <code>fonts/out/&lt;nombre&gt;-&lt;idioma&gt;.&lt;ext&gt;</code>.</li>
+<li><code>--revisar</code> Dice qué se agregaría y qué se omitiría, sin escribir nada.</li>
+<li><code>--abrir</code> Abre en el navegador la muestra de cada fuente generada.</li>
+</ul>
+<h2 id="l-funciones">Funciones</h2>
+<ul>
+<li>Cuatro idiomas acumulativos: <code>es</code> (18 caracteres), <code>latin1</code> (66), <code>latinext</code> (195) y <code>fontificata</code> (239).</li>
+<li>TrueType (<code>glyf</code>) y OpenType CFF. Rechaza con un error claro CFF2 y CFF con CID.</li>
+<li>Acentos con cadena de respaldos: el de la fuente si tiene forma de acento, el modificador, el que viene en una letra acentuada (é menos e) o uno derivado (el agudo como espejo del grave, la tilde con la <code>s</code> acostada, el caron con el circunflejo volteado…).</li>
+<li>Letras especiales medidas en la fuente: ß como <code>B</code> volteada solo si su forma lo permite, Đ Ł tachadas del lado donde la letra tiene el asta, í sin el punto de la <code>i</code> cuando lo tiene.</li>
+<li>Símbolos armados con la puntuación, los dígitos y las letras de la fuente, con respaldos hechos con el guion cuando faltan <code>+ | &lt; &gt;</code>.</li>
+<li>Nombre de familia aumentado, no reemplazado (<code>!Y2KBUG Fontificata</code>), métricas ajustadas a los glifos nuevos y licencia copiada junto a la salida.</li>
+<li>Lotes: varias fuentes o zips en una corrida; una que falla no detiene a las demás y al final hay un resumen.</li>
+<li>Página HTML de muestra por cada salida, con la original contra la nueva.</li>
+<li>Sin dependencias fuera de <code>fontTools</code> y la biblioteca estándar.</li>
+</ul>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>

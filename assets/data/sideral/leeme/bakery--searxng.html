@@ -1,0 +1,102 @@
+<div><h1 id="l-searxng-en-bakery">SearXNG en Bakery</h1>
+<p>Búsqueda web propia, con API JSON, para los proyectos que corren en Bakery. SearXNG le pregunta a varios buscadores y junta los resultados; ninguno de los motores activos genera respuestas con IA.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Categoría</th>
+<th>Motores</th>
+<th>Estado al 2026-12-25</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>general</code></td>
+<td>Yahoo, Wikipedia</td>
+<td>responden</td>
+</tr>
+<tr>
+<td><code>general</code></td>
+<td>DuckDuckGo</td>
+<td>bueno, pero pide CAPTCHA por un rato si recibe varias consultas a la vez</td>
+</tr>
+<tr>
+<td><code>general</code></td>
+<td>Brave</td>
+<td>429 (<code>too many requests</code>) desde la primera consulta</td>
+</tr>
+<tr>
+<td><code>images</code></td>
+<td>Bing Images, Wikimedia Commons</td>
+<td>responden</td>
+</tr>
+<tr>
+<td><code>images</code></td>
+<td>DuckDuckGo Images</td>
+<td>contesta con un reto anti-bots; sale como <code>parsing error</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Los que fallan se quedan activos: SearXNG los suspende solo unos minutos, los lista en <code>unresponsive_engines</code> y no estorban a los demás. No se rodean sus bloqueos; si vuelven, vuelven solos o al subir de versión.</p>
+<p>Descartados para <code>general</code> (2026-12-25): <strong>Bing</strong> contesta 10 resultados completos de otro tema (la NFL para una noticia de música); <strong>Mojeek</strong> y <strong>Startpage</strong> piden resolver un captcha y la imagen los trae inactivos; <strong>Qwant</strong> niega el acceso; <strong>Yep</strong> da error y <strong>Mwmbl</strong> no contestó a tiempo.</p>
+<p>Al probar un motor, contar cuántos resultados son <strong>del tema</strong>, no solo cuántos vienen completos, y hacerlo en un contenedor aparte que cargue solo ese motor: uno que no existe en la instancia no da error, la consulta se va a todos los demás.</p>
+<h2 id="l-dónde-y-cómo">Dónde y cómo</h2>
+<p>En el Debian del WSL de Pixilate, solo en el tailnet (<code>127.0.0.1:8096</code> y <code>tailscale serve --http=8096</code>; el tráfico ya va cifrado por WireGuard).</p>
+<pre data-lang="shell">mkdir -p <span class="pl-k">~</span>/srv/searxng <span class="pl-k">&amp;&amp;</span> cp <span class="pl-k">&lt;</span>clon<span class="pl-k">&gt;</span>/searxng/{compose,settings}.yml <span class="pl-k">~</span>/srv/searxng/ <span class="pl-k">&amp;&amp;</span> <span class="pl-c1">cd</span> <span class="pl-k">~</span>/srv/searxng
+<span class="pl-c1">umask</span> 077<span class="pl-k">;</span> <span class="pl-c1">printf</span> <span class="pl-s"><span class="pl-pds">'</span>SEARXNG_SECRET=%s\n<span class="pl-pds">'</span></span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>openssl rand -hex 32<span class="pl-pds">)</span></span><span class="pl-pds">"</span></span> <span class="pl-k">&gt;</span> .env<span class="pl-k">;</span> chmod 644 settings.yml
+docker compose up -d</pre>
+<p>En Windows: <code>tailscale serve --bg --http=8096 http://127.0.0.1:8096</code>. <code>settings.yml</code> tiene que poder leerlo el usuario 977 del contenedor (644). Tras editarlo: <code>docker compose up -d --force-recreate</code>.</p>
+<h2 id="l-usarlo-desde-un-proyecto">Usarlo desde un proyecto</h2>
+<pre><code>GET http://&lt;host del tailnet&gt;:8096/search?q=...&amp;format=json&amp;categories=general   # results[]: url, title, content, engines
+GET http://&lt;host del tailnet&gt;:8096/search?q=...&amp;format=json&amp;categories=images    # results[]: img_src, url, thumbnail_src, resolution
+</code></pre>
+<ul>
+<li>También acepta <code>language</code> (<code>es</code>, <code>en</code>, <code>all</code>), <code>pageno</code> y <code>safesearch</code> (1, moderado, por defecto).</li>
+<li>Los buscadores ven la IP de casa y bloquean a quien pide de más: guardar en caché cada búsqueda y no lanzar lotes.</li>
+<li>Una lista vacía con <code>unresponsive_engines</code> lleno es un bloqueo, no «no hay resultados».</li>
+<li>Las URL de los resultados son contenido ajeno: quien las descargue filtra direcciones privadas y del tailnet (SSRF).</li>
+</ul>
+<h2 id="l-seguridad">Seguridad</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Qué</th>
+<th>Amenaza que evita</th>
+<th>Cómo se verifica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Solo <code>127.0.0.1</code> y tailnet, sin túnel ni Funnel</td>
+<td>Que un tercero use la instancia y los buscadores bloqueen la IP de casa</td>
+<td><code>ss -ltn | grep 8096</code> da solo <code>127.0.0.1</code>; por la IP de la LAN no responde</td>
+</tr>
+<tr>
+<td>Imagen con versión y huella fijas</td>
+<td>Que una etiqueta reescrita meta otra cosa</td>
+<td><code>docker inspect searxng-searxng-1</code></td>
+</tr>
+<tr>
+<td>Usuario 977, raíz de solo lectura, <code>cap_drop: ALL</code>, <code>no-new-privileges</code>, 512 MB</td>
+<td>Que una falla al leer una página ajena escale al WSL</td>
+<td><code>docker inspect searxng-searxng-1</code></td>
+</tr>
+<tr>
+<td><code>SEARXNG_SECRET</code> en <code>.env</code> 600, fuera del repo</td>
+<td>Firmar peticiones con la llave de ejemplo</td>
+<td><code>stat -c %a .env</code> da <code>600</code></td>
+</tr>
+<tr>
+<td>Lista cerrada de motores (<code>keep_only</code>)</td>
+<td>Que una imagen nueva active motores no revisados</td>
+<td><code>/config</code> lista solo los siete</td>
+</tr>
+</tbody>
+</table></div>
+<p>No tiene login: cualquier dispositivo que la ACL del tailnet deje entrar a Pixilate puede buscar. El limitador está apagado porque es para instancias públicas. Wikipedia exige un contacto y lo manda a Wikimedia; va uno genérico, sin datos de nadie (<code>general.contact_url</code>).</p>
+<h2 id="l-respaldo-y-apagado">Respaldo y apagado</h2>
+<ul>
+<li>No guarda datos: no hay qué respaldar. El <code>.env</code> se vuelve a generar.</li>
+<li>Apagar: <code>tailscale serve --http=8096 off</code> en Windows y <code>docker compose -f ~/srv/searxng/compose.yml down</code> en el WSL.</li>
+<li>Subir de versión: elegir una etiqueta fechada en Docker Hub, cambiar etiqueta y huella en <code>compose.yml</code>, <code>docker compose up -d</code> y repetir las dos consultas de arriba.</li>
+</ul>
+</div>

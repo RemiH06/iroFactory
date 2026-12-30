@@ -1,0 +1,203 @@
+<pre data-lang="ascii"><code>     ██╗███████╗██████╗
+     ██║██╔════╝██╔══██╗
+     ██║███████╗██████╔╝
+██   ██║╚════██║██╔═══╝
+╚█████╔╝███████║██║
+ ╚════╝ ╚══════╝╚═╝
+   by RemLam (@RemiH06)
+</code></pre>
+
+<hr>
+<p><strong><a href="https://remih06.github.io/Joule-Shadow-Price/">Verlo en una página, con 25 modelos en 3D</a></strong> (español e inglés)</p>
+<h2 id="l-qué-es-jsp">Qué es JSP</h2>
+<p><strong>JSP (Joule Shadow Price)</strong> es un criterio de selección de modelos que pondera el
+riesgo predictivo de un modelo contra la energía real (en Joules) que cuesta entrenarlo
+y usarlo. Responde a la misma pregunta que AIC y BIC, pero no es un criterio de
+información: no penaliza parámetros, le pone precio a cada Joule. Ese precio es μ, el
+precio sombra del presupuesto de energía, y de ahí viene el nombre: JSP es el criterio
+completo y μ es el precio.</p>
+<pre><code>JSP(m) = r̂(m) + μ·C(m)
+C(m)   = E_train + N_inf·e_inf
+μ      = dual de  min Σ wᵢ r̂ᵢ  s.a.  Σ wᵢ Cᵢ ≤ B, Σ wᵢ = 1, w ≥ 0
+</code></pre>
+<ul>
+<li><code>r̂</code>: riesgo por ejemplo fuera de muestra (deviance media, en nats por ejemplo).
+Por ejemplo, no total, para que μ no dependa del tamaño de validación. La deviance es 2 veces
+la entropía cruzada: se puede usar cualquiera de las dos, que la elección es la misma y μ y la
+brecha cambian por ese factor, pero hay que decir cuál.</li>
+<li><code>JSP</code> está en las mismas unidades que <code>r̂</code>: nats por ejemplo.</li>
+<li><code>C</code>: costo energético del ciclo de vida, en Joules. <code>N_inf</code> son las predicciones esperadas:
+con <code>N_inf = 0</code> el análisis es solo de entrenamiento.</li>
+<li><code>μ</code> (nats por ejemplo por Joule): el precio sombra de un presupuesto de energía <code>B</code>. No se elige a
+mano: es la variable dual de la restricción de presupuesto de un LP sobre los
+modelos ya medidos. Si el presupuesto no se agota, μ = 0 (holgura complementaria).</li>
+</ul>
+<p>Consecuencias útiles: solo los modelos de la envolvente convexa inferior de
+(costo, riesgo) pueden ganar para algún μ, y elegir un solo modelo en vez de la mezcla
+óptima del LP abre una brecha de dualidad que la librería reporta.</p>
+<p>La energía se mide, no se supone: dos modelos pueden tener los mismos FLOPs y gastar
+distinta energía (el caso de FlashAttention, que reduce el tráfico a memoria). Un
+criterio basado solo en FLOPs no lo distingue; JSP sí.</p>
+<p>Es un trabajo de tesis en curso. El marco (historia de FIC a JSP, derivación desde MDL
+con recursos y resultados sobre la envolvente) está en <a href="https://github.com/RemiH06/Joule-Shadow-Price/blob/main/docs/i3_marco.md">docs/i3_marco.md</a>,
+y una versión recorrible con gráficas en <a href="https://github.com/RemiH06/Joule-Shadow-Price/blob/main/concept.ipynb">concept.ipynb</a>.</p>
+<h3 id="l-de-fic-a-jsp">De FIC a JSP</h3>
+<p>El proyecto arrancó como FIC (FLOPs Information Criterion), que penalizaba FLOPs con
+una constante de normalización elegida a mano. Una auditoría encontró que el nombre
+choca con el Focused Information Criterion, que esa constante rompía el ranking al
+cambiar de unidades y que el término de parámetros dominaba la fórmula. Una primera
+versión de JSP (<code>D + log(FLOPs) + μ·E + 2k</code>) arregló las unidades, pero <code>2k</code> contaba
+doble con deviance de validación, <code>log(FLOPs)</code> no pesaba y μ dependía de <code>n</code>; la v2
+de arriba quita ambos términos y saca μ de un LP. FIC sigue disponible como caso
+límite (<code>fic_as_special_case</code>: energía proporcional a FLOPs).</p>
+<p>Entre septiembre y diciembre de 2026 el criterio se llamó JIC (Joule Information
+Criterion). Se renombró porque ese acrónimo ya es el del <em>jump information criterion</em> (Xia
+y Qiu, 2015) y porque la v2 ya no es un criterio de información. La fórmula no cambió.</p>
+<hr>
+<h2 id="l-instalación">Instalación</h2>
+<pre data-lang="shell">git clone https://github.com/RemiH06/Joule-Shadow-Price.git
+<span class="pl-c1">cd</span> Joule-Shadow-Price
+pip install -e <span class="pl-c1">.</span>               <span class="pl-c"><span class="pl-c">#</span> numpy y scipy</span>
+pip install -e <span class="pl-s"><span class="pl-pds">"</span>.[energy]<span class="pl-pds">"</span></span>     <span class="pl-c"><span class="pl-c">#</span> psutil y nvidia-ml-py: medir energía en GPU NVIDIA</span>
+pip install -e <span class="pl-s"><span class="pl-pds">"</span>.[torch]<span class="pl-pds">"</span></span>      <span class="pl-c"><span class="pl-c">#</span> torch: contar FLOPs</span>
+pip install -e <span class="pl-s"><span class="pl-pds">"</span>.[dev]<span class="pl-pds">"</span></span>        <span class="pl-c"><span class="pl-c">#</span> pytest</span>
+pip install -e <span class="pl-s"><span class="pl-pds">"</span>.[notebook]<span class="pl-pds">"</span></span>   <span class="pl-c"><span class="pl-c">#</span> plotly, kaleido, jupyter y pandas: los notebooks</span></pre>
+<hr>
+<h2 id="l-uso">Uso</h2>
+<h3 id="l-riesgo-costo-y-precio-sombra">Riesgo, costo y precio sombra</h3>
+<pre data-lang="python"><span class="pl-k">from</span> <span class="pl-s1">jsp</span> <span class="pl-k">import</span> <span class="pl-v">Candidate</span>, <span class="pl-s1">binary_risk</span>, <span class="pl-s1">compare</span>, <span class="pl-s1">lifecycle_cost</span>, <span class="pl-s1">shadow_price</span>
+
+<span class="pl-s1">candidatos</span> <span class="pl-c1">=</span> [
+    <span class="pl-en">Candidate</span>(<span class="pl-s">"logistica"</span>, <span class="pl-s1">risk</span><span class="pl-c1">=</span><span class="pl-en">binary_risk</span>(<span class="pl-s1">y_val</span>, <span class="pl-s1">p_log</span>), <span class="pl-s1">cost_joules</span><span class="pl-c1">=</span><span class="pl-en">lifecycle_cost</span>(<span class="pl-c1">40.0</span>, <span class="pl-c1">2e-6</span>, <span class="pl-s1">n_inf</span><span class="pl-c1">=</span><span class="pl-c1">0</span>)),
+    <span class="pl-en">Candidate</span>(<span class="pl-s">"mlp"</span>,       <span class="pl-s1">risk</span><span class="pl-c1">=</span><span class="pl-en">binary_risk</span>(<span class="pl-s1">y_val</span>, <span class="pl-s1">p_mlp</span>), <span class="pl-s1">cost_joules</span><span class="pl-c1">=</span><span class="pl-en">lifecycle_cost</span>(<span class="pl-c1">300.0</span>, <span class="pl-c1">1e-5</span>, <span class="pl-s1">n_inf</span><span class="pl-c1">=</span><span class="pl-c1">0</span>)),
+    <span class="pl-c"># ...</span>
+]
+
+<span class="pl-s1">sp</span> <span class="pl-c1">=</span> <span class="pl-en">shadow_price</span>(<span class="pl-s1">candidatos</span>, <span class="pl-s1">budget_joules</span><span class="pl-c1">=</span><span class="pl-c1">2000</span>)
+<span class="pl-s1">sp</span>.<span class="pl-c1">mu</span>             <span class="pl-c"># nats por ejemplo por Joule; 0 si el presupuesto sobra</span>
+<span class="pl-s1">sp</span>.<span class="pl-c1">weights</span>        <span class="pl-c"># mezcla óptima del LP</span>
+<span class="pl-s1">sp</span>.<span class="pl-c1">best_single</span>    <span class="pl-c"># mejor modelo único que cabe en el presupuesto</span>
+<span class="pl-s1">sp</span>.<span class="pl-c1">duality_gap</span>    <span class="pl-c"># riesgo de best_single menos el valor del LP</span>
+<span class="pl-s1">sp</span>.<span class="pl-c1">budget_active</span>  <span class="pl-c"># si la restricción se agota</span>
+
+<span class="pl-s1">ranking</span> <span class="pl-c1">=</span> <span class="pl-en">compare</span>(<span class="pl-s1">candidatos</span>, <span class="pl-s1">sp</span>.<span class="pl-c1">mu</span>)</pre>
+<p>Si solo hay deviance de entrenamiento (p. ej. una logística con lasso),
+<code>aic_risk(D_train, df, n) = (D_train + 2·df)/n</code> estima el riesgo fuera de muestra.</p>
+<h3 id="l-varios-recursos-un-precio-sombra-por-cada-uno">Varios recursos, un precio sombra por cada uno</h3>
+<pre data-lang="python"><span class="pl-k">from</span> <span class="pl-s1">jsp</span> <span class="pl-k">import</span> <span class="pl-v">ResourceCandidate</span>, <span class="pl-s1">compare_resources</span>, <span class="pl-s1">shadow_prices</span>
+
+<span class="pl-c"># costos: (J de entrenamiento, J de inferencia por millón de predicciones)</span>
+<span class="pl-s1">modelos</span> <span class="pl-c1">=</span> [
+    <span class="pl-en">ResourceCandidate</span>(<span class="pl-s">"logistica"</span>, <span class="pl-c1">0.62</span>, (<span class="pl-c1">40.0</span>, <span class="pl-c1">2.0</span>)),
+    <span class="pl-en">ResourceCandidate</span>(<span class="pl-s">"mlp"</span>,       <span class="pl-c1">0.55</span>, (<span class="pl-c1">300.0</span>, <span class="pl-c1">10.0</span>)),
+]
+<span class="pl-s1">sp</span> <span class="pl-c1">=</span> <span class="pl-en">shadow_prices</span>(<span class="pl-s1">modelos</span>, <span class="pl-s1">budgets</span><span class="pl-c1">=</span>(<span class="pl-c1">200.0</span>, <span class="pl-c1">50.0</span>))
+<span class="pl-s1">sp</span>.<span class="pl-c1">mu</span>              <span class="pl-c"># (nats/ejemplo por J de entrenamiento, por J de inferencia); 0 en el recurso que sobra</span>
+<span class="pl-en">compare_resources</span>(<span class="pl-s1">modelos</span>, <span class="pl-s1">sp</span>.<span class="pl-c1">mu</span>)</pre>
+<p><code>JSP = r̂ + Σ_k μ_k·C_k</code>. Cada recurso conserva sus unidades, así que no hace falta
+convertir uno en otro. <code>shadow_price</code> es el caso de un solo recurso.</p>
+<h3 id="l-análisis-sobre-la-envolvente">Análisis sobre la envolvente</h3>
+<pre data-lang="python"><span class="pl-k">from</span> <span class="pl-s1">jsp</span> <span class="pl-k">import</span> <span class="pl-v">LifecycleCandidate</span>, <span class="pl-s1">budget_route</span>, <span class="pl-s1">extremes</span>, <span class="pl-s1">hypervolume</span>, <span class="pl-s1">mu_ranges</span>, <span class="pl-s1">n_inf_crossing</span>
+
+<span class="pl-s1">vida</span> <span class="pl-c1">=</span> [<span class="pl-en">LifecycleCandidate</span>(<span class="pl-s">"logistica"</span>, <span class="pl-c1">0.62</span>, <span class="pl-s1">e_train</span><span class="pl-c1">=</span><span class="pl-c1">60.0</span>, <span class="pl-s1">e_inf</span><span class="pl-c1">=</span><span class="pl-c1">1e-7</span>),
+        <span class="pl-en">LifecycleCandidate</span>(<span class="pl-s">"mlp"</span>,       <span class="pl-c1">0.55</span>, <span class="pl-s1">e_train</span><span class="pl-c1">=</span><span class="pl-c1">40.0</span>, <span class="pl-s1">e_inf</span><span class="pl-c1">=</span><span class="pl-c1">2e-6</span>)]
+
+<span class="pl-en">n_inf_crossing</span>(<span class="pl-c1">*</span><span class="pl-s1">vida</span>)              <span class="pl-c"># N_inf en que sus costos empatan: ΔE_train / Δe_inf</span>
+<span class="pl-en">n_inf_crossing</span>(<span class="pl-c1">*</span><span class="pl-s1">vida</span>, <span class="pl-s1">mu</span><span class="pl-c1">=</span><span class="pl-c1">0.002</span>)    <span class="pl-c"># N_inf en que empata su JSP</span>
+<span class="pl-k">for</span> <span class="pl-s1">tramo</span> <span class="pl-c1">in</span> <span class="pl-en">budget_route</span>(<span class="pl-s1">vida</span>, <span class="pl-s1">budget_joules</span><span class="pl-c1">=</span><span class="pl-c1">150</span>):
+    <span class="pl-s1">tramo</span>.<span class="pl-c1">n_low</span>, <span class="pl-s1">tramo</span>.<span class="pl-c1">n_high</span>, <span class="pl-s1">tramo</span>.<span class="pl-c1">candidate</span>.<span class="pl-c1">name</span>   <span class="pl-c"># qué modelo cabe y gana en cada tramo de N_inf</span>
+
+<span class="pl-s1">candidatos</span> <span class="pl-c1">=</span> [<span class="pl-s1">c</span>.<span class="pl-c1">at</span>(<span class="pl-s1">n_inf</span><span class="pl-c1">=</span><span class="pl-c1">1e8</span>) <span class="pl-k">for</span> <span class="pl-s1">c</span> <span class="pl-c1">in</span> <span class="pl-s1">vida</span>]          <span class="pl-c"># Candidate con C = E_train + N_inf·e_inf</span>
+<span class="pl-en">mu_ranges</span>(<span class="pl-s1">candidatos</span>)              <span class="pl-c"># por vértice de la envolvente: μ en que JSP lo elige</span>
+<span class="pl-en">hypervolume</span>(<span class="pl-s1">candidatos</span>, <span class="pl-s1">reference</span><span class="pl-c1">=</span>(<span class="pl-c1">1e3</span>, <span class="pl-c1">1.0</span>))         <span class="pl-c"># área dominada en (log10 C, r̂)</span>
+<span class="pl-en">extremes</span>(<span class="pl-s1">candidatos</span>, <span class="pl-s1">mu</span><span class="pl-c1">=</span><span class="pl-c1">0.002</span>)     <span class="pl-c"># menor riesgo, JSP, más barato de la frontera, peor riesgo</span></pre>
+<p><code>budget_route</code> es exacta: un modelo cabe mientras <code>N_inf ≤ (B − E_train) / e_inf</code>, así
+que la elección solo cambia en esos umbrales. El rango de μ de un vértice dice cuánto
+puede moverse el presupuesto antes de que cambie la elección: con <code>B</code> entre dos vértices
+vecinos, el μ del LP es la frontera común de sus intervalos.</p>
+<h3 id="l-incertidumbre">Incertidumbre</h3>
+<p>r̂ es una media de deviances por ejemplo, así que su error sale de esas deviances. Dos
+modelos evaluados en los mismos ejemplos se comparan con la diferencia pareada, que tiene
+mucho menos error que cada r̂ por separado.</p>
+<pre data-lang="python"><span class="pl-k">from</span> <span class="pl-s1">jsp</span> <span class="pl-k">import</span> <span class="pl-s1">bootstrap_selection</span>, <span class="pl-s1">cheapest_tied</span>, <span class="pl-s1">jsp_ties</span>, <span class="pl-s1">n_inf_decisions</span>, <span class="pl-s1">perfect_information</span>
+
+<span class="pl-c"># dev: (ejemplos de validación, modelos), deviance de cada ejemplo; costos en J</span>
+<span class="pl-s1">empates</span> <span class="pl-c1">=</span> <span class="pl-en">jsp_ties</span>(<span class="pl-s1">dev</span>, <span class="pl-s1">costos</span>, <span class="pl-s1">mu</span><span class="pl-c1">=</span><span class="pl-c1">0.0012</span>, <span class="pl-s1">names</span><span class="pl-c1">=</span><span class="pl-s1">nombres</span>, <span class="pl-s1">cost_se</span><span class="pl-c1">=</span><span class="pl-s1">ee_costos</span>)  <span class="pl-c"># z = 1 por defecto</span>
+<span class="pl-en">cheapest_tied</span>(<span class="pl-s1">empates</span>)             <span class="pl-c"># regla de un error estándar: el más barato de los que empatan</span>
+<span class="pl-s1">boot</span> <span class="pl-c1">=</span> <span class="pl-en">bootstrap_selection</span>(<span class="pl-s1">dev</span>, <span class="pl-s1">costos</span>, <span class="pl-s1">budget_joules</span><span class="pl-c1">=</span><span class="pl-c1">20</span>, <span class="pl-s1">names</span><span class="pl-c1">=</span><span class="pl-s1">nombres</span>, <span class="pl-s1">cost_cv</span><span class="pl-c1">=</span><span class="pl-c1">0.06</span>)
+<span class="pl-s1">boot</span>.<span class="pl-c1">p_best</span>, <span class="pl-s1">boot</span>.<span class="pl-c1">p_hull</span>, <span class="pl-s1">boot</span>.<span class="pl-c1">mu_interval</span>(<span class="pl-c1">0.9</span>)   <span class="pl-c"># qué tan seguido gana cada uno; μ con intervalo</span>
+
+<span class="pl-k">for</span> <span class="pl-s1">regla</span> <span class="pl-c1">in</span> <span class="pl-en">n_inf_decisions</span>(<span class="pl-s1">vida</span>, <span class="pl-s1">budget_joules</span><span class="pl-c1">=</span><span class="pl-c1">300</span>, <span class="pl-s1">n_inf_samples</span><span class="pl-c1">=</span><span class="pl-s1">muestras_de_n</span>, <span class="pl-s1">alpha</span><span class="pl-c1">=</span><span class="pl-c1">0.05</span>):
+    <span class="pl-s1">regla</span>.<span class="pl-c1">rule</span>, <span class="pl-s1">regla</span>.<span class="pl-c1">n_inf</span>, <span class="pl-s1">regla</span>.<span class="pl-c1">choice</span>, <span class="pl-s1">regla</span>.<span class="pl-c1">violation</span>   <span class="pl-c"># esperado, probabilístico, robusto</span>
+<span class="pl-en">perfect_information</span>(<span class="pl-s1">vida</span>, <span class="pl-c1">300</span>, <span class="pl-s1">muestras_de_n</span>).<span class="pl-c1">risk</span>         <span class="pl-c"># r̂ si se conociera N_inf</span></pre>
+<p>C es lineal y creciente en N_inf, así que cada regla se reduce a evaluar en un N
+efectivo: la media, el cuantil 1 − α o el máximo. Con N_inf determinista coinciden.</p>
+<h3 id="l-medir-energía-en-la-gpu">Medir energía en la GPU</h3>
+<pre data-lang="python"><span class="pl-k">from</span> <span class="pl-s1">jsp</span> <span class="pl-k">import</span> <span class="pl-s1">idle_power</span>, <span class="pl-s1">measure_gpu_energy</span>, <span class="pl-s1">dynamic_joules</span>
+
+<span class="pl-s1">reposo</span> <span class="pl-c1">=</span> <span class="pl-en">idle_power</span>(<span class="pl-c1">30</span>)                 <span class="pl-c"># P_idle = reposo.mean_watts</span>
+<span class="pl-k">with</span> <span class="pl-en">measure_gpu_energy</span>() <span class="pl-k">as</span> <span class="pl-s1">m</span>:
+    <span class="pl-en">entrenar</span>(<span class="pl-s1">modelo</span>)
+<span class="pl-s1">m</span>.<span class="pl-c1">result</span>.<span class="pl-c1">joules</span>, <span class="pl-s1">m</span>.<span class="pl-c1">result</span>.<span class="pl-c1">seconds</span>, <span class="pl-s1">m</span>.<span class="pl-c1">result</span>.<span class="pl-c1">method</span>
+<span class="pl-en">dynamic_joules</span>(<span class="pl-s1">m</span>.<span class="pl-c1">result</span>, <span class="pl-s1">reposo</span>.<span class="pl-c1">mean_watts</span>)   <span class="pl-c"># energía por encima del reposo</span></pre>
+<p>Usa el contador acumulado de NVML (<code>nvmlDeviceGetTotalEnergyConsumption</code>). Si el
+driver no lo soporta, integra la potencia muestreada a 10 Hz; <code>method</code> dice cuál se
+usó. Solo mide la GPU: en Windows no hay RAPL para CPU y memoria.</p>
+<p>Para tareas cortas, <code>measure_repeated</code> repite la tarea dentro de una ventana de al
+menos 2 s y divide entre las repeticiones. El contador se actualiza cada ~100 ms, así
+que medir una sola ejecución corta da casi puro ruido:</p>
+<pre data-lang="python"><span class="pl-k">from</span> <span class="pl-s1">jsp</span> <span class="pl-k">import</span> <span class="pl-s1">measure_repeated</span>, <span class="pl-s1">torch_gpu_warmup</span>
+
+<span class="pl-s1">m</span>, <span class="pl-s1">salida</span> <span class="pl-c1">=</span> <span class="pl-en">measure_repeated</span>(<span class="pl-k">lambda</span>: <span class="pl-en">entrenar</span>(<span class="pl-s1">modelo</span>), <span class="pl-s1">min_seconds</span><span class="pl-c1">=</span><span class="pl-c1">2.0</span>, <span class="pl-s1">warmup</span><span class="pl-c1">=</span><span class="pl-s1">torch_gpu_warmup</span>)
+<span class="pl-s1">m</span>.<span class="pl-c1">joules</span>, <span class="pl-s1">m</span>.<span class="pl-c1">seconds</span>, <span class="pl-s1">m</span>.<span class="pl-c1">runs</span>   <span class="pl-c"># por ejecución</span></pre>
+<h3 id="l-contar-flops">Contar FLOPs</h3>
+<pre data-lang="python"><span class="pl-k">from</span> <span class="pl-s1">jsp</span> <span class="pl-k">import</span> <span class="pl-s1">count_torch_bytes</span>, <span class="pl-s1">count_torch_flops</span>, <span class="pl-s1">sparse_linear_flops</span>
+
+<span class="pl-en">count_torch_flops</span>(<span class="pl-s1">modelo</span>, <span class="pl-s1">x</span>).<span class="pl-c1">total</span>        <span class="pl-c"># torch.utils.flop_counter.FlopCounterMode</span>
+<span class="pl-en">sparse_linear_flops</span>(<span class="pl-v">X_csr</span>.<span class="pl-c1">nnz</span>)            <span class="pl-c"># 2·nnz: lineal sobre entradas dispersas (TF-IDF)</span>
+<span class="pl-s1">b</span> <span class="pl-c1">=</span> <span class="pl-en">count_torch_bytes</span>(<span class="pl-s1">modelo</span>, <span class="pl-s1">x</span>)          <span class="pl-c"># tráfico sin fusionar: cada operación lee entradas y escribe salida</span>
+<span class="pl-s1">b</span>.<span class="pl-c1">total</span>, <span class="pl-s1">b</span>.<span class="pl-c1">operations</span>                     <span class="pl-c"># bytes y operaciones (≈ lanzamientos de kernel) para el modelo físico</span></pre>
+<h3 id="l-proponer-un-presupuesto-desde-el-hardware">Proponer un presupuesto desde el hardware</h3>
+<pre data-lang="python"><span class="pl-k">from</span> <span class="pl-s1">jsp</span> <span class="pl-k">import</span> <span class="pl-s1">detect_hardware</span>, <span class="pl-s1">estimate_energy_budget</span>
+
+<span class="pl-c1">B</span> <span class="pl-c1">=</span> <span class="pl-en">estimate_energy_budget</span>(<span class="pl-en">detect_hardware</span>(), <span class="pl-s1">duration_seconds</span><span class="pl-c1">=</span><span class="pl-c1">600</span>)  <span class="pl-c"># límite de potencia de la GPU × tiempo</span></pre>
+<p>Ejemplo completo sin GPU: <code>python jsp/examples/basic_usage.py</code>. Recorrido con datos medidos
+(precio sombra, rangos de μ, ruta de N_inf, dos presupuestos, TPE contra NSGA-II y la
+ejecución como candidato): <a href="https://github.com/RemiH06/Joule-Shadow-Price/blob/main/tutorial.ipynb">tutorial.ipynb</a>.</p>
+<hr>
+<h2 id="l-estructura-del-proyecto">Estructura del proyecto</h2>
+<pre><code>jsp/
+  joule_shadow_price.py  # la fórmula, la geometría y el dual (única fuente de verdad)
+  analysis.py                     # ruta de N_inf, rangos de μ, hipervolumen y extremos
+  uncertainty.py                  # empates con error estándar, bootstrap de la decisión, N_inf incierto
+  risk.py                         # riesgo por ejemplo y AIC/n
+  energy.py                       # medición de energía por NVML
+  flops.py                        # FLOPs nativos de PyTorch y bytes sin fusionar
+  hardware.py                     # detección de hardware y presupuesto
+  examples/
+  tests/
+concept.ipynb                     # marco conceptual con datos sintéticos (sin GPU)
+tutorial.ipynb                    # la librería sobre energía medida (EO e I2), sin GPU
+concepto.py                       # datos sintéticos y gráficas de los dos notebooks
+tutorial/                         # resultados medidos de EO y su carga
+docs/                             # un texto por iteración: i1_e3, i2_ejecucion, i3_marco, i4_incertidumbre
+</code></pre>
+<pre data-lang="shell">pytest jsp/tests</pre>
+<hr>
+<h2 id="l-estado-y-siguientes-pasos">Estado y siguientes pasos</h2>
+<p>Primer uso real (terminado): un proyecto de Estimación Óptima que eligió
+hiperparámetros de logística, MLP y transformers con energía medida en una RTX 3060.
+JSP cedió de 0.8 a 2.7 puntos de accuracy en prueba a cambio de 9 a ~2,900 veces menos
+energía, y ningún transformer entró a la envolvente convexa.</p>
+<p>Medido después en la misma GPU: FlashAttention gasta de 66 a 82 % menos energía que la
+atención sin fusionar con los mismos FLOPs (<a href="https://github.com/RemiH06/Joule-Shadow-Price/blob/main/docs/i1_e3.md">docs/i1_e3.md</a>), y un tope
+de potencia baja 28 a 31 % la energía de inferencia de bert-mini sin cambiar FLOPs ni
+salida (<a href="https://github.com/RemiH06/Joule-Shadow-Price/blob/main/docs/i2_ejecucion.md">docs/i2_ejecucion.md</a>). Un modelo físico con FLOPs,
+bytes y operaciones predice la energía con 17 % de error, contra 49 % con FLOPs solos.
+Con barras de error (<a href="https://github.com/RemiH06/Joule-Shadow-Price/blob/main/docs/i4_incertidumbre.md">docs/i4_incertidumbre.md</a>): tres
+distilbert empatan en riesgo con el mejor MLP dentro del error estándar, y la regla de un
+error estándar elige el MLP, 130 veces más barato; con N_inf incierto, presupuestar con
+su media se pasa del presupuesto 7 a 23 % de las veces. Siguiente: un LLM chico.</p>
+<hr>
+<h2 id="l-licencia">Licencia</h2>
+<p>GNU Affero GPL v3.0, ver <a href="https://github.com/RemiH06/Joule-Shadow-Price/blob/main/LICENSE">LICENSE</a>.</p>

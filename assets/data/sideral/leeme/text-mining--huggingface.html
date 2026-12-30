@@ -1,0 +1,25 @@
+<h1 id="l-hugging-face-transformers-ecosistema-y-tokenización">Hugging Face Transformers: ecosistema y tokenización</h1>
+<p>Tarea 3 (equipo 3): presentación de las Partes 1 y 2 de la librería de Hugging Face.
+Enunciado: <code>Hw-3 - HuggingFace.pdf</code>.</p>
+<h2 id="l-estructura">Estructura</h2>
+<pre><code>HuggingFace/
+├── notebooks/
+│   ├── 01_ecosistema.ipynb     # Parte 1: librerías, instalación CPU/GPU, pipelines, anatomía de un modelo
+│   └── 02_tokenizacion.ipynb   # Parte 2: WordPiece/BPE/SentencePiece, AutoTokenizer, padding, map()
+├── hfdemo/
+│   ├── config.py               # Rutas, semilla, dispositivo y silencio de logs
+│   ├── tokens.py               # Entrenar tokenizers de juguete y tablas de comparación
+│   └── plots.py                # Plantilla de Plotly y gráficas
+├── requirements.txt
+└── outputs/                    # Modelo guardado por el notebook 01 (ignorado por git)
+</code></pre>
+<h2 id="l-instalación">Instalación</h2>
+<pre data-lang="shell">python -m venv .venv
+.venv/Scripts/activate        <span class="pl-c"><span class="pl-c">#</span> Windows; en Linux/macOS: source .venv/bin/activate</span>
+pip install -r requirements.txt
+python -m ipykernel install --user --name hf-mdt --display-name <span class="pl-s"><span class="pl-pds">"</span>Python (HuggingFace MdT)<span class="pl-pds">"</span></span></pre>
+<p>Todo corre en CPU. La primera ejecución descarga unos 1.2 GB de modelos a la caché de Hugging Face (<code>~/.cache/huggingface</code>); después funciona sin internet con <code>HF_HUB_OFFLINE=1</code>.</p>
+<h2 id="l-uso">Uso</h2>
+<p>Abrir los notebooks en VS Code o JupyterLab con el kernel <code>Python (HuggingFace MdT)</code> y ejecutar de arriba abajo. Cada uno tarda menos de 2 minutos en una laptop sin GPU, contando las descargas ya en caché.</p>
+<p>Las gráficas son de Plotly: se ven en VS Code y JupyterLab, pero no en la vista previa de GitHub.</p>
+<p>Versiones con las que se ejecutaron: transformers 5.20, datasets 5.1, tokenizers 0.23, torch 2.14 (CPU). Transformers 5 quitó varios pipelines (<code>question-answering</code>, <code>summarization</code>, <code>translation</code>), así que muchos tutoriales viejos fallan con esta versión.</p>

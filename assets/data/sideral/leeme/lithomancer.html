@@ -1,0 +1,49 @@
+<pre data-lang="ascii"><code>██╗     ██╗████████╗██╗  ██╗ ██████╗ ███╗   ███╗ █████╗ ███╗   ██╗ ██████╗███████╗██████╗ 
+██║     ██║╚══██╔══╝██║  ██║██╔═══██╗████╗ ████║██╔══██╗████╗  ██║██╔════╝██╔════╝██╔══██╗
+██║     ██║   ██║   ███████║██║   ██║██╔████╔██║███████║██╔██╗ ██║██║     █████╗  ██████╔╝
+██║     ██║   ██║   ██╔══██║██║   ██║██║╚██╔╝██║██╔══██║██║╚██╗██║██║     ██╔══╝  ██╔══██╗
+███████╗██║   ██║   ██║  ██║╚██████╔╝██║ ╚═╝ ██║██║  ██║██║ ╚████║╚██████╗███████╗██║  ██║
+╚══════╝╚═╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝ ╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝╚══════╝╚═╝  ╚═╝
+       by RemLam (@RemiH06)          version 1.2
+</code></pre>
+<h3 id="l-general-description">General Description</h3>
+<p>My approach for earthquake prediction using ML models (Random Forest, SVM, CNN 1D) trained on Mexico's historical seismic data from the SSN/UNAM catalog. Includes geospatial clustering, feature engineering, and forward projections.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> This is not concluded and due to stochasticity most likely be inaccurate.</span>
+<span class="pl-md"><span class="pl-md">-</span> Predicting earthquakes is one of the hardest problems in geophysics. This is a demo pipeline, not an early-warning system.</span></pre>
+<h2 id="l-installation">Installation</h2>
+<ol>
+<li>Clone the repo and navigate to the project folder</li>
+<li>Install requirements:
+<pre data-lang="shell">pip install -r requirements.txt</pre>
+</li>
+<li>Place <code>groudon.xlsx</code> (SSN/UNAM seismic catalog) in the root directory</li>
+<li>Run the notebook:
+<pre data-lang="shell">jupyter notebook earthquake_pipeline.ipynb</pre>
+<blockquote>
+<p>To convert the <code>.py</code> to <code>.ipynb</code>: <code>pip install jupytext &amp;&amp; jupytext --to notebook earthquake_pipeline.py</code></p>
+</blockquote>
+</li>
+</ol>
+<h2 id="l-features">Features</h2>
+<ul>
+<li><strong>Interactive maps</strong> · historical seismic events visualized with Plotly + Mapbox (magnitude, depth, clustering)</li>
+<li><strong>KMeans zoning</strong> · groups earthquake locations into seismic zones automatically</li>
+<li><strong>Feature engineering</strong> · temporal lags, rolling averages, and trigonometric month encoding per zone</li>
+<li><strong>Multiple models</strong> · Random Forest, SVM, and optional CNN 1D for time-series prediction</li>
+<li><strong>Model persistence</strong> · models are saved to <code>models/</code> on first run and reloaded automatically on subsequent runs</li>
+<li><strong>Future projections</strong> · 90-day forward predictions per seismic zone, plotted on a map</li>
+<li><strong>Evaluation dashboard</strong> · MAE, RMSE, R², scatter plots and geospatial error maps</li>
+</ul>
+<h2 id="l-project-structure">Project Structure</h2>
+<pre><code>lithomancer/
+├── earthquake_pipeline.ipynb   # Main notebook (convert to .ipynb)
+├── funky.py                 # Utility functions (cleaning, models, metrics)
+├── groudon.xlsx             # Seismic dataset (SSN/UNAM)
+├── models/                  # Saved models (auto-generated on first run)
+│   ├── rf_model.joblib
+│   ├── svm_model.joblib
+│   └── cnn_model.keras
+└── requirements.txt
+</code></pre>
+<h2 id="l-data-source">Data Source</h2>
+<p>Catalog from Mexico's <a href="http://www.ssn.unam.mx/">Servicio Sismológico Nacional (SSN)</a> · UNAM.</p>

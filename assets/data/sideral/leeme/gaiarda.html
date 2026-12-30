@@ -1,0 +1,110 @@
+<div>
+<pre data-lang="ascii"><code> ██████╗  █████╗ ██╗ █████╗ ██████╗ ██████╗  █████╗
+██╔════╝ ██╔══██╗██║██╔══██╗██╔══██╗██╔══██╗██╔══██╗
+██║  ███╗███████║██║███████║██████╔╝██║  ██║███████║
+██║   ██║██╔══██║██║██╔══██║██╔══██╗██║  ██║██╔══██║
+╚██████╔╝██║  ██║██║██║  ██║██║  ██║██████╔╝██║  ██║
+ ╚═════╝ ╚═╝  ╚═╝╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═════╝ ╚═╝  ╚═╝
+        by RemLam (@RemiH06)          version 0.3.0
+</code></pre>
+
+<h2 id="l-earth_americas-qué-es-gaiarda">🌎 ¿Qué es Gaiarda?</h2>
+<p>Gaiarda descarga y organiza los datos abiertos oficiales de México
+(INEGI, CRE, SESNSP) en una base de datos SQLite propia, y los pone en
+un dashboard interactivo para explorarlos en un mapa, sin depender de
+Excel ni de portales de consulta que se caen. Un solo repo, dos
+piezas: un backend en Python que descarga y un frontend en React que
+visualiza.</p>
+<p>Es el preludio de <strong>Mapo</strong>, un sistema de gestión geoestadística más
+grande (dónde poner un negocio, en qué colonias buscar cierto perfil
+de gente, dónde le faltan servicios públicos al gobierno) que se
+construirá encima de todo lo que Gaiarda ya deja armado.</p>
+<p><strong>¿Por qué "Gaiarda"?</strong> Fusión de dos cosas:</p>
+<ul>
+<li><strong>Gaia</strong>: el subdominio real que expone el API geoestadístico de
+INEGI (<code>gaia.inegi.org.mx</code>). No es un nombre arbitrario, apunta
+directo a la fuente de los datos.</li>
+<li><strong>Gallarda</strong> (de "gallardo/a": garboso, con estilo, vistoso): le da
+un tono ligero a un proyecto que, seamos honestos, trata de
+catálogos geoestadísticos gubernamentales.</li>
+</ul>
+<h2 id="l-compass-lo-que-ya-trae">🧭 Lo que ya trae</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>8 fuentes de datos</strong></td>
+<td>Marco Geoestadístico (estados/municipios/localidades/AGEBs con polígonos reales), DENUE, CRE, Censo de Población, SESNSP, ENIGH (17 tablas), ENOE (5 tablas), Casetas (tarifas CAPUFE + geocodificación vía OSM)</td>
+</tr>
+<tr>
+<td><strong>Mapa interactivo</strong></td>
+<td>Leaflet sobre un mapa base propio (sin servicios de teselas ni API keys), con choropleth del censo, clustering de puntos, selección de municipios/AGEBs con clic directo, barra lateral con ancho ajustable</td>
+</tr>
+<tr>
+<td><strong>Rutas de turismo</strong></td>
+<td>TSP entre municipios con ruteo <strong>real por carretera</strong> (motor OSRM, con fallback honesto a línea recta si el servicio no responde), presupuesto de gasolina + casetas de cuota, gasto diario estimado por parada (ENIGH), contexto de seguridad por municipio</td>
+</tr>
+<tr>
+<td><strong>Consola de descargas</strong></td>
+<td>lanza cualquier fuente desde el navegador, sin tocar la terminal</td>
+</tr>
+<tr>
+<td><strong><code>gaiarda status</code></strong></td>
+<td>qué tienes descargado ahora mismo, de un vistazo, en terminal o en el dashboard</td>
+</tr>
+<tr>
+<td><strong><code>gaiarda log</code></strong></td>
+<td>historial de cada corrida: cuándo, cuánto tardó, cuántos registros, si falló y por qué</td>
+</tr>
+<tr>
+<td><strong>Checkpoints</strong></td>
+<td>cualquier descarga larga se puede interrumpir con Ctrl+C y retomar después, sin repetir trabajo ya hecho</td>
+</tr>
+<tr>
+<td><strong>220 tests</strong></td>
+<td>backend y frontend, corriendo solos en cada push vía GitHub Actions</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="l-estructura-de-este-repositorio">Estructura de este repositorio</h2>
+<pre><code>.
+├── gaiarda/              → backend (Python). Descarga y organiza los
+│                            datos en módulos independientes, uno por
+│                            fuente. Ver su README para el detalle técnico.
+└── gaiarda-dashboard/    → frontend (React + Vite). Visualiza lo que
+                             el backend va descargando. Ver su README.
+</code></pre>
+<h2 id="l-arranque-rápido">Arranque rápido</h2>
+<pre data-lang="shell"><span class="pl-c"><span class="pl-c">#</span> backend</span>
+<span class="pl-c1">cd</span> gaiarda
+pip install -e <span class="pl-s"><span class="pl-pds">"</span>.[api]<span class="pl-pds">"</span></span>
+uvicorn gaiarda.server:app --reload --port 8420
+
+<span class="pl-c"><span class="pl-c">#</span> frontend, en otra terminal</span>
+<span class="pl-c1">cd</span> gaiarda-dashboard
+npm install
+npm run dev</pre>
+<p>Abre <code>http://localhost:5173</code>. El detalle de cada parte (instalación
+completa, variables de entorno, arquitectura de fuentes, endpoints,
+esquema de base de datos, cómo agregar una fuente nueva) está en el
+README de cada subcarpeta:</p>
+<ul>
+<li><a href="https://github.com/RemiH06/Gaiarda/blob/main/gaiarda/README.md"><code>gaiarda/README.md</code></a>: backend</li>
+<li><a href="https://github.com/RemiH06/Gaiarda/blob/main/gaiarda-dashboard/README.md"><code>gaiarda-dashboard/README.md</code></a>: frontend</li>
+</ul>
+<h2 id="l-lo-que-falta-a-propósito">Lo que falta, a propósito</h2>
+<ul>
+<li><strong>Censos Económicos</strong>: pendiente indefinido. El SAIC de INEGI no
+tiene descarga directa confirmada (es un formulario interactivo, no
+un endpoint con parámetros predecibles), y DENUE ya cubre la mayor
+parte de lo que le serviría a Mapo de todas formas.</li>
+<li><strong>Mapo</strong>: el siguiente proyecto, repo aparte.</li>
+</ul>
+<h2 id="l-licencia">Licencia</h2>
+<p>MIT (ver <a href="https://github.com/RemiH06/Gaiarda/blob/main/LICENSE"><code>LICENSE</code></a>).</p>
+</div>

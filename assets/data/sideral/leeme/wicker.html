@@ -1,0 +1,83 @@
+<pre data-lang="ascii"><code>██╗    ██╗██╗ ██████╗██╗  ██╗███████╗██████╗
+██║    ██║██║██╔════╝██║ ██╔╝██╔════╝██╔══██╗
+██║ █╗ ██║██║██║     █████╔╝ █████╗  ██████╔╝
+██║███╗██║██║██║     ██╔═██╗ ██╔══╝  ██╔══██╗
+╚███╔███╔╝██║╚██████╗██║  ██╗███████╗██║  ██║
+ ╚══╝╚══╝ ╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝
+
+       by RemLam (@RemiH06)          version 0.1.0
+</code></pre>
+
+<h3 id="l-descripción-general">Descripción general</h3>
+<p><strong>Wicker</strong> es una API compatible con OpenAI que se pone delante de <a href="https://github.com/mostlygeek/llama-swap">llama-swap</a> para repartir una sola GPU entre varios clientes: cada uno con su llave, su nivel de prioridad y sus cuotas, y un registro de uso que nunca guarda el contenido de los mensajes. Sirve para ofrecer modelos libres bajo demanda a usuarios comunes, por una interfaz de chat o por API, sin que su tráfico estorbe al del dueño de la máquina. El nombre viene de las canastas de mimbre que llevan el pan del horno: es la pieza que reparte lo que sale de <a href="https://github.com/RemiH06/Bakery">Bakery</a>.</p>
+<p>Supone un servidor que atiende una respuesta a la vez (llama-server con <code>-np 1</code>). Por eso Wicker no reparte velocidad, reparte turnos: quién entra cuando se libera la GPU, cuánto puede ocupar y cuánto puede esperar.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> El puerto de administración (8066) nunca se publica: ni al tailnet, ni por un túnel, ni fuera de loopback.</span>
+<span class="pl-md"><span class="pl-md">-</span> Cancelar del lado del cliente no libera al servidor: Wicker suelta el turno cuando llama-swap termina, no cuando el cliente se va.</span></pre>
+<h2 id="l-instalación">Instalación</h2>
+<ol>
+<li>Clonar el repositorio. Elixir no hace falta en la máquina: todo corre en Docker.</li>
+</ol>
+<pre data-lang="shell">git clone https://github.com/RemiH06/Wicker.git
+<span class="pl-c1">cd</span> Wicker</pre>
+<ol start="2">
+<li>Correr las pruebas (levantan un llama-swap falso; no hace falta GPU).</li>
+</ol>
+<pre data-lang="shell">docker compose run --rm dev mix <span class="pl-c1">test</span></pre>
+<ol start="3">
+<li>Crear el archivo de clientes fuera del repo. Guarda el SHA-256 de cada llave, nunca la llave. Una llave nueva a mano:</li>
+</ol>
+<pre data-lang="shell">mkdir -m 700 <span class="pl-k">~</span>/.config/wicker-clientes
+k=<span class="pl-s"><span class="pl-pds">$(</span>openssl rand -hex 32<span class="pl-pds">)</span></span><span class="pl-k">;</span> <span class="pl-c1">printf</span> %s <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$k</span><span class="pl-pds">"</span></span> <span class="pl-k">|</span> sha256sum   <span class="pl-c"><span class="pl-c">#</span> guarda $k para el cliente; el hash va al archivo</span></pre>
+<pre data-lang="json">[{<span class="pl-ent">"nombre"</span>: <span class="pl-s"><span class="pl-pds">"</span>yo<span class="pl-pds">"</span></span>, <span class="pl-ent">"nivel"</span>: <span class="pl-s"><span class="pl-pds">"</span>alto<span class="pl-pds">"</span></span>, <span class="pl-ent">"sha256"</span>: <span class="pl-s"><span class="pl-pds">"</span>&lt;64 hex&gt;<span class="pl-pds">"</span></span>},
+ {<span class="pl-ent">"nombre"</span>: <span class="pl-s"><span class="pl-pds">"</span>webui<span class="pl-pds">"</span></span>, <span class="pl-ent">"nivel"</span>: <span class="pl-s"><span class="pl-pds">"</span>bajo<span class="pl-pds">"</span></span>, <span class="pl-ent">"sha256"</span>: <span class="pl-s"><span class="pl-pds">"</span>&lt;64 hex&gt;<span class="pl-pds">"</span></span>, <span class="pl-ent">"por_minuto"</span>: <span class="pl-c1">20</span>, <span class="pl-ent">"fichas_dia"</span>: <span class="pl-c1">200000</span>}]</pre>
+<p>Con <code>"floppy": "&lt;nombre&gt;"</code>, la llave de ese cliente queda atada a esa colección de documentos (ver <a href="#l-funcionalidades">Funcionalidades</a>).</p>
+<ol start="4">
+<li>Poner la configuración en <code>~/.config/wicker.env</code> (ver <a href="#l-argumentos-de-ejecuci%C3%B3n">Argumentos de ejecución</a>) y levantar la versión de producción. Publica 8063, 8064, 8066 y 8067 solo en <code>127.0.0.1</code>.</li>
+</ol>
+<pre data-lang="shell">docker compose -f compose.prod.yaml up -d --build</pre>
+<ol start="5">
+<li>Opcional: el Open WebUI para clientes de nivel bajo, que solo habla con la entrada baja.</li>
+</ol>
+<pre data-lang="shell">docker compose -f externos/compose.yaml up -d</pre>
+<h2 id="l-argumentos-de-ejecución">Argumentos de ejecución</h2>
+<p>Wicker se configura con variables de entorno.</p>
+<ul>
+<li><code>WICKER_LLAMA_SWAP</code> URL de llama-swap (por defecto <code>http://127.0.0.1:8090</code>).</li>
+<li><code>WICKER_LLAMA_SWAP_LLAVE</code> llave de llama-swap. Va junto con <code>WICKER_CLIENTES</code>: con una y sin la otra, Wicker no arranca.</li>
+<li><code>WICKER_CLIENTES</code> ruta del archivo de clientes. Sin él, el nivel lo da solo el puerto de entrada.</li>
+<li><code>WICKER_ADMIN_LLAVE</code> secreto del puerto de administración, de 32 caracteres o más. Sin él, ese puerto no se abre.</li>
+<li><code>WICKER_ENTREGA_EQUIPO</code>, <code>WICKER_ENTREGA_AUD</code> y <code>WICKER_ENTREGA_API</code> abren la página de entrega (8067): el dominio del equipo de Cloudflare Access, el AUD de la app de Access que la protege y la base de la API que se le da al cliente. Van las tres o ninguna, y piden <code>WICKER_CLIENTES</code>.</li>
+<li><code>WICKER_TELEGRAM_TOKEN</code> token del bot de Telegram. Sin él, el adaptador no arranca. Con él pide <code>WICKER_TELEGRAM_LLAVE</code> (llave de un cliente de <code>WICKER_CLIENTES</code>, de preferencia bajo y solo para el bot) y <code>WICKER_TELEGRAM_PERMITIDOS</code> (IDs de usuario de Telegram separados por comas).</li>
+<li><code>WICKER_TELEGRAM_MODELO</code> modelo que usa el bot (por defecto <code>principal</code>) y <code>WICKER_TELEGRAM_API</code> la API de Wicker a la que llama (por defecto la entrada baja del mismo contenedor, <code>http://127.0.0.1:8064/v1</code>).</li>
+<li><code>WICKER_DOLL</code> URL del servicio de <a href="https://github.com/RemiH06/Doll">Doll</a> (<code>doll servir</code>) para los clientes con floppy. Sin ella, esos clientes reciben 503. Ese servicio no pide llave: va en loopback o en una red interna, nunca publicado.</li>
+<li><code>WICKER_REGISTRO</code> ruta del registro de uso (por defecto <code>log/uso.jsonl</code>).</li>
+<li><code>WICKER_GRACIA_MS</code> cuánto se guarda el turno para un nivel alto que acaba de terminar (por defecto 300; 0 la apaga).</li>
+<li><code>WICKER_PACIENCIA_S</code> cuánto espera un bajo antes de que un nivel medio sin pausas le ceda un turno (por defecto 20). Sumado a lo que dura un turno medio, debe caber en <code>WICKER_ESPERA_BAJO_S</code>.</li>
+<li><code>WICKER_TOPE_BAJO</code> tope de fichas de salida por respuesta del nivel bajo (por defecto 1024).</li>
+<li><code>WICKER_MODELOS_BAJO</code> modelos que puede pedir el nivel bajo, separados por comas (por defecto <code>principal,polymath</code>).</li>
+<li><code>WICKER_RELEVO_BAJO</code> modelos que atienden al nivel bajo si ya están cargados en lugar del que pidió, como <code>marcha:modelo=relevo</code> separados por comas (por defecto <code>alta:principal=qwen,alta:principal=vision</code>; vacío los apaga).</li>
+<li><code>WICKER_ESPERA_BAJO_S</code> lo más que espera un bajo en la fila antes de un 503 (por defecto 120). Detrás de Cloudflare, menos de 90: ver el latido en Funcionalidades.</li>
+</ul>
+<h2 id="l-funcionalidades">Funcionalidades</h2>
+<ul>
+<li><code>POST /v1/chat/completions</code> (con y sin streaming) y <code>GET /v1/models</code>, reenviados tal cual a llama-swap. Wicker suma alrededor de 1 ms a la primera ficha.</li>
+<li>Latido detrás de Cloudflare, que corta con 524 si pasan 125 s sin recibir nada: tras 90 s de silencio (fila, carga del modelo, una respuesta larga), Wicker manda un comentario SSE (<code>: esperando</code>) o, sin streaming, una línea vacía antes del JSON. Los clientes ignoran los dos. El primer latido ya salió con 200, así que una falla posterior llega en el cuerpo, como <code>{"error": {"message": ..., "type": "wicker", "code": 503}}</code>. Solo pasa con lo que trae <code>cf-ray</code>; un cliente directo recibe los códigos de siempre.</li>
+<li>Un turno a la vez con prioridad por nivel (<code>alto</code>, <code>medio</code>, <code>bajo</code>): al liberarse la GPU entra el nivel más alto y, dentro del nivel, el más viejo. Lo que ya corre no se interrumpe.</li>
+<li>Ventana de gracia: tras un turno alto, el turno se guarda unos milisegundos para que una conversación de varios pasos no pierda su lugar frente a un bajo.</li>
+<li>Paciencia: un trabajo por lotes en nivel medio no deja fuera a los bajos. Si al soltarse un turno medio el bajo más viejo ya esperó 20 s, entra él antes que el siguiente medio; a lo más uno por cada turno medio. El nivel alto no cede.</li>
+<li>Llaves por cliente con hash. El nivel de una petición es el menor entre el de su llave y el de su puerto de entrada: el puerto es un techo, así que una llave alta filtrada no sirve como alta por la entrada pública.</li>
+<li>Cuotas por cliente: peticiones por minuto y fichas de salida por día (día de Guadalajara), con 429 y <code>Retry-After</code>. Las fichas del día se reconstruyen del registro al reiniciar.</li>
+<li>Reglas del nivel bajo: lista blanca de modelos, tope de fichas, espera acotada en la fila, y nunca saca un modelo cargado de la GPU (lee la marcha y lo cargado en llama-swap antes de formarse y otra vez al tomar el turno). Un modelo que corre solo en CPU (<code>--device none</code> en su comando) no cuenta como cargado. Si lo cargado es el relevo de lo que pidió, lo atiende ese modelo en vez de recibir 503, y el registro lo anota.</li>
+<li>Clientes con floppy: una llave atada a una colección de <a href="https://github.com/RemiH06/Doll">Doll</a>. La respuesta son solo citas textuales de esa colección, comprobadas y con su ubicación, o «No encontrado»: lo que redacta el modelo no sale, y si Doll falla no hay chat normal de respaldo. De cada petición se toma solo el último mensaje del usuario; modelo, <code>system</code> y herramientas del cliente se ignoran. Doll busca, arma el prompt y verifica las citas; Wicker pone el turno, el nivel y las cuotas. Si Doll falla o no conoce el floppy, 503. Con <code>stream: true</code> el texto llega en un solo evento, ya verificado. Una cita comprobada prueba que el texto existe en la colección, no que conteste bien la pregunta.</li>
+<li>Registro de uso en JSON por línea, solo con etiquetas y números: cliente, nivel, modelo, tiempos, fichas y motivo de rechazo. El contenido de los mensajes nunca se escribe.</li>
+<li>Administración en un puerto aparte, solo loopback y con su propio secreto: estado del turno y la fila, marcha de llama-swap, uso por cliente (hoy y 7 días), y alta, cambio (nivel, cuotas y floppy) y baja de clientes sin reiniciar. La llave de un cliente nuevo se entrega una sola vez. El panel de Bakery la usa para su hoja "Wicker".</li>
+<li>Entrega única tras iniciar sesión: la administración aparta un cliente para un correo y nadie ve su llave. Esa persona entra a <code>/entrega</code> detrás de Cloudflare Access; Wicker verifica la firma del JWT de Access, crea el cliente en ese momento y le muestra una sola vez la base de la API y la llave (y, si la orden trae token de servicio de Access, los archivos de Qwen Code listos). La orden puede llevar floppy: la página explica entonces que esa llave solo contesta con citas y, en vez de Qwen Code, da los dos encabezados de Access. La orden se borra al entregarse o a las 72 h. La llave nunca queda guardada en claro.</li>
+<li>Adaptador de Telegram: un cliente más, con su propia llave, cuota y nivel. Le pregunta a Telegram por mensajes nuevos (long polling), así que no abre puertos. Solo contesta en chats privados de una lista de IDs; a los demás no les responde. Cada chat es una conversación cuyo historial vive solo en memoria, con tope, y se borra con <code>/nuevo</code>, tras 6 horas sin mensajes o al reiniciar. Si el adaptador cae, el supervisor lo levanta.</li>
+<li>Contenedor de solo lectura, sin capacidades, sin distribución de Erlang y con tope de 200 MB de memoria.</li>
+</ul>
+<h2 id="l-funcionalidades-futuras">Funcionalidades futuras</h2>
+<ul>
+<li>Adaptador de Matrix.</li>
+</ul>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>

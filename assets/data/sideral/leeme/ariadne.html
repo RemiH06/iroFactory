@@ -1,0 +1,153 @@
+<div>
+<pre><code> █████╗ ██████╗ ██╗ █████╗ ██████╗ ███╗   ██╗███████╗
+██╔══██╗██╔══██╗██║██╔══██╗██╔══██╗████╗  ██║██╔════╝
+███████║██████╔╝██║███████║██║  ██║██╔██╗ ██║█████╗  
+██╔══██║██╔══██╗██║██╔══██║██║  ██║██║╚██╗██║██╔══╝  
+██║  ██║██║  ██║██║██║  ██║██████╔╝██║ ╚████║███████╗
+╚═╝  ╚═╝╚═╝  ╚═╝╚═╝╚═╝  ╚═╝╚═════╝ ╚═╝  ╚═══╝╚══════╝
+
+        Diagrama y documentación de proyectos          by RemLam (@RemiH06)          version 0.1.0
+</code></pre>
+
+<hr>
+<h2 id="l--descripción-general">🧵 Descripción general</h2>
+<p><strong>Ariadne</strong> analiza un proyecto de código y genera un diagrama HTML
+interactivo (árbol de archivos, dependencias entre ellos, clases, métodos y
+atributos, historial de git) además de documentación exportable a PDF,
+LaTeX, RTF y XML. El nombre viene del hilo de Ariadna del mito griego, la
+guía que deja seguir el camino de vuelta a través de un laberinto. En este
+caso, el laberinto de un codebase que no es tuyo, o que ya no recuerdas.</p>
+<p>Usa heurística de texto en vez de un parser AST real, así que soporta 15
+lenguajes sin depender de una gramática distinta por cada uno, a costa de
+romperse con macros o metaprogramación poco convencional. Consulta
+<a href="https://github.com/RemiH06/Ariadne/blob/master/docs/architecture.html"><code>docs/architecture.html</code></a> para el porqué completo
+de esa decisión. Ese mismo sitio (<code>docs/</code>) es la documentación completa de
+Ariadne, con su propio diagrama incrustado como forma de navegar.</p>
+<pre data-lang="diff"><span class="pl-mi1"><span class="pl-mi1">+</span> Diagrama HTML interactivo y autocontenido, funciona con file:// o subido tal cual a GitHub Pages</span>
+<span class="pl-mi1"><span class="pl-mi1">+</span> 15 lenguajes: referencias entre archivos, clases/métodos/atributos, dependencias declaradas</span>
+<span class="pl-mi1"><span class="pl-mi1">+</span> Autor y fecha de git por archivo, colorear por antigüedad, "ver historial", link a documentación propia</span>
+<span class="pl-mi1"><span class="pl-mi1">+</span> Exporta a PDF/LaTeX/RTF/XML vía Pandoc, desde el mismo grafo</span>
+<span class="pl-mi1"><span class="pl-mi1">+</span> Se viste con la paleta de la página que lo embebe, en claro u oscuro</span>
+<span class="pl-md"><span class="pl-md">-</span> No es un parser AST real: es heurística de texto, se rompe con macros o metaprogramación poco convencional</span>
+<span class="pl-md"><span class="pl-md">-</span> No hace blame línea por línea todavía: usa "ver historial" o abre el archivo directo</span></pre>
+<hr>
+<h2 id="l-️-arquitectura">⚙️ Arquitectura</h2>
+<pre><code>46.Ariadne/
+├── src/
+│   ├── cli/            # subcomandos (generate, ...)
+│   ├── config/          # parseo de conf.ariadne
+│   ├── extractor/        # walk → classify → imports/classes/git_blame → build_graph
+│   ├── render/
+│   │   ├── html/         # diagrama interactivo (embebe el bundle de client/)
+│   │   └── docs/          # Markdown canónico a Pandoc, y valida [[docs.pages]] (redirect, no embebe nada)
+│   ├── schema/           # el Graph (nodes/edges) que viaja entre extractor y render
+│   └── assets/           # bundle de JS, sprite de íconos, logo, skill de agente, todo embebido en el binario
+├── client/               # TypeScript + D3, compilado a un solo bundle con esbuild
+├── docs/                 # sitio de documentación propio (GitHub Pages), index.html incrusta el diagrama como navegación
+│   └── ariadne-docs.css  # piel compartida de las páginas: tokens de Ariadne + componentes del tema shui de iroFactory
+├── conf.ariadne          # config de Ariadne documentándose a sí misma
+└── conf.ariadne.example  # referencia comentada de cada sección
+</code></pre>
+<p>Pipeline completo, con el porqué de cada decisión: <a href="https://github.com/RemiH06/Ariadne/blob/master/docs/architecture.html"><code>docs/architecture.html</code></a>.
+Cómo agregar un lenguaje nuevo: <a href="https://github.com/RemiH06/Ariadne/blob/master/docs/extending-languages.html"><code>docs/extending-languages.html</code></a>.</p>
+<hr>
+<h2 id="l--instalación-y-quickstart">🚀 Instalación y quickstart</h2>
+<pre data-lang="shell">git clone <span class="pl-k">&lt;</span>este-repo<span class="pl-k">&gt;</span>
+<span class="pl-c1">cd</span> 46.Ariadne
+cargo install --path <span class="pl-c1">.</span>
+
+<span class="pl-c"><span class="pl-c">#</span> genera el diagrama de cualquier proyecto</span>
+ariadne generate ruta/al/proyecto --out salida --title <span class="pl-s"><span class="pl-pds">"</span>Mi Proyecto<span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> o de este mismo repo, usando su propio conf.ariadne</span>
+ariadne generate <span class="pl-c1">.</span></pre>
+<p>Sin <code>--config</code>, Ariadne busca <code>conf.ariadne</code> en el directorio actual. Si no
+existe, usa defaults razonables. Los flags de la CLI pisan <code>conf.ariadne</code>,
+que a su vez pisa los defaults.</p>
+<p>El <code>conf.ariadne</code> de este repo genera el diagrama directo en <code>docs/</code> (no en
+<code>output/</code>, que está en <code>.gitignore</code>), así queda versionado junto al resto
+del sitio, listo para servirse con GitHub Pages apuntando a <code>docs/</code>.</p>
+<hr>
+<h2 id="l--configuración">🔧 Configuración</h2>
+<p>Todo vive en <code>conf.ariadne</code>. Consulta
+<a href="https://github.com/RemiH06/Ariadne/blob/master/conf.ariadne.example"><code>conf.ariadne.example</code></a> para la referencia completa
+y comentada de cada sección (<code>[project]</code>, <code>[output]</code>,
+<code>[output.html.colors]</code>, <code>[filters]</code>, <code>[ignore]</code>, <code>[[docs.pages]]</code>). Lo más
+relevante:</p>
+<ul>
+<li><strong><code>[output.html] theme</code></strong>: <code>"auto"</code> (default) toma la paleta de la
+página que embebe el diagrama en un <code>&lt;iframe&gt;</code> (fondo, texto y acento) y
+la sigue si esa página cambia de tema; suelto, sigue el claro/oscuro del
+sistema. Los colores de categoría se derivan del acento. Lo que fijes a
+mano en <code>[output.html]</code>/<code>[output.html.colors]</code> siempre gana. <code>"dark"</code> y
+<code>"light"</code> dejan un preset fijo.</li>
+<li><strong><code>[filters]</code></strong>: qué se oculta por defecto (generados, extensiones,
+rutas), también ajustable en vivo desde el panel del diagrama.</li>
+<li><strong><code>[[docs.pages]]</code></strong>: conecta un nodo del grafo a una URL propia. El nodo
+se marca con una estrella y gana un link "Ir a documentación". Ariadne
+no renderiza nada de esa página, solo redirige. Ver
+<a href="https://github.com/RemiH06/Ariadne/blob/master/docs/docs-linking.html"><code>docs/docs-linking.html</code></a>.</li>
+</ul>
+<hr>
+<h2 id="l--para-agentes-de-ia">🤖 Para agentes de IA</h2>
+<p>Ariadne está pensada para que un agente también la use, no solo un humano
+mirando el dibujo. El HTML generado embebe el grafo completo como JSON
+(<code>&lt;script type="application/json" id="ariadne-graph-data"&gt;</code>), así que un
+agente puede leer <code>nodes</code>/<code>edges</code> estructurados en vez de interpretar una
+imagen.</p>
+<p>Dos skills de Claude Code, para dos audiencias distintas:</p>
+<ul>
+<li><strong>Trabajar en este repo</strong>: <code>.claude/skills/ariadne-dev/</code> (ya incluida
+aquí, no se distribuye).</li>
+<li><strong>Usar Ariadne desde cualquier otro proyecto</strong>: corre
+<code>ariadne init-agent-skill</code> en la raíz de ese proyecto para copiar la guía
+a <code>.claude/skills/ariadne/SKILL.md</code>, de modo que cualquier sesión de
+Claude Code ahí sepa cómo invocar Ariadne e interpretar su salida.</li>
+</ul>
+<hr>
+<h2 id="l-️-stack-tecnológico">🏗️ Stack tecnológico</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Capa</th>
+<th>Herramienta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Núcleo</td>
+<td>Rust (<code>clap</code>, <code>rayon</code>, <code>serde</code>, <code>toml</code>, <code>chrono</code>)</td>
+</tr>
+<tr>
+<td>Export PDF/LaTeX/RTF/XML</td>
+<td>Pandoc (opcional, solo si pides esos formatos)</td>
+</tr>
+<tr>
+<td>Diagrama interactivo</td>
+<td>TypeScript + D3 (<code>d3-hierarchy</code>, <code>d3-selection</code>, <code>d3-shape</code>, <code>d3-zoom</code>, <code>d3-transition</code>), compilado con esbuild</td>
+</tr>
+<tr>
+<td>Íconos</td>
+<td>Devicon (sprite SVG embebido)</td>
+</tr>
+<tr>
+<td>Sitio de documentación (<code>docs/</code>)</td>
+<td>HTML/CSS sin librerías de estilo, <code>motion@11</code> vía CDN para las animaciones. Degrada a contenido estático si el import falla.</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="l--tests">🧪 Tests</h2>
+<pre data-lang="shell">cargo <span class="pl-c1">test</span></pre>
+<p>Heurística por lenguaje con 1 a 3 tests unitarios cada uno, más tests de
+integración contra <code>fixtures/sample-project</code>.</p>
+<hr>
+<h2 id="l--licencia">📄 Licencia</h2>
+<p>Distribuido bajo <a href="https://github.com/RemiH06/Ariadne/blob/master/LICENSE">AGPL-3.0</a>. Cualquier fork o versión
+modificada, incluso si corre solo como servicio web sin distribuir el
+binario, tiene que seguir siendo de código abierto bajo la misma
+licencia.</p>
+<hr>
+<h2 id="l--autoría">👤 Autoría</h2>
+<p>by RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>
+</div>

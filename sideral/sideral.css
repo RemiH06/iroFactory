@@ -1,0 +1,24 @@
+/* sideral · documentación de ecosistemas. Noche (default): foto de un telescopio de espejo. Día (body.light): placa de
+   vidrio de 1888 en negativo, con la tinta de quien la midió. Aquí van los tokens y lo que no es de ningún componente. */
+body {
+  --bg: #06070a; --text: #ece9e1; --dim: #b0ada4; --line: #4a4a4e; --accent: #ff7a62; --suelo: #0b0c10; --papel2: #15161b; --orla: #06070ab8;
+  --letra: 'Old Standard TT', 'Times New Roman', serif; --texto: 'STIX Two Text', 'Times New Roman', serif; --mono: 'Fira Code', ui-monospace, Consolas, monospace;
+  --cielo-noche: #050609; --placa-papel: #e6dfcd; --placa-tinta: #17161b; /* con estos tres se revela el cielo, en cualquier modo */
+  --doc-ink: var(--text); --doc-muted: var(--dim); --doc-accent: var(--accent); --doc-line: var(--line); --doc-surface: var(--papel2); --doc-head: var(--letra); --doc-mono: var(--mono); --doc-radius: 0px;
+}
+body.light { --bg: #e6dfcd; --text: #1b1c26; --dim: #4d4b50; --line: #a79f8a; --accent: #a3211a; --suelo: #ebe5d5; --papel2: #ded6c1; --orla: #e6dfcdc4; }
+
+html, body { height: 100%; overflow: hidden; } html { scroll-behavior: auto; }
+body { background: var(--bg); color: var(--text); font: 15px/1.5 var(--texto); }
+[hidden] { display: none !important; }
+button { font: inherit; color: var(--text); background: none; border: 0; min-height: 28px; cursor: pointer; } button:hover { text-decoration: underline; text-underline-offset: 3px; } :focus-visible { border-radius: 0; }
+
+#cielo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; } #cielo.arrastra { cursor: grabbing; } #cielo.apunta { cursor: pointer; } #cielo:focus-visible { outline-offset: -3px; }
+#ruta { position: fixed; z-index: 3; left: 28px; top: 20px; display: flex; flex-wrap: wrap; align-items: center; max-width: calc(100vw - 56px); font: 16px/1.3 var(--letra); -webkit-text-stroke: 3px var(--orla); paint-order: stroke fill; }
+#ruta button { color: var(--dim); padding: 4px 0; } #ruta button:last-child { color: var(--text); } #ruta button + button::before { content: '›'; margin: 0 10px; color: var(--dim); }
+#modo { position: fixed; z-index: 3; right: 28px; bottom: 26px; min-height: 36px; min-width: 64px; padding: 5px 12px; border: 1px solid var(--line); background: var(--suelo); font: 15px var(--texto); } body.leyendo #modo { visibility: hidden; }
+#aviso { position: fixed; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; font: 22px var(--letra); color: var(--dim); pointer-events: none; }
+@media (max-width: 760px) {
+  #ruta { left: 16px; top: 10px; font-size: 15px; flex-wrap: nowrap; max-width: calc(100vw - 32px); } #ruta button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #ruta button:first-child { flex-shrink: 0; } #ruta button + button::before { margin: 0 6px; }
+  #modo { right: 16px; bottom: 14px; }
+}

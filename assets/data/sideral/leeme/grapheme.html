@@ -1,0 +1,122 @@
+<pre data-lang="ascii"><code> ██████╗ ██████╗  █████╗ ██████╗ ██╗  ██╗███████╗███╗   ███╗███████╗
+██╔════╝ ██╔══██╗██╔══██╗██╔══██╗██║  ██║██╔════╝████╗ ████║██╔════╝
+██║  ███╗██████╔╝███████║██████╔╝███████║█████╗  ██╔████╔██║█████╗  
+██║   ██║██╔══██╗██╔══██║██╔═══╝ ██╔══██║██╔══╝  ██║╚██╔╝██║██╔══╝  
+╚██████╔╝██║  ██║██║  ██║██║     ██║  ██║███████╗██║ ╚═╝ ██║███████╗
+ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝     ╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝╚══════╝
+        by RemLam (@RemiH06)          version 0.3
+</code></pre>
+
+<h2 id="l-overview">Overview</h2>
+<h3 id="l-general-description">General Description</h3>
+<p><strong>Grapheme</strong> conecta 240 radicales con los 2136 kanji jōyō y los 3000
+hanzi del HSK 3.0 en un solo grafo, para estudiar japonés y chino viendo
+qué componentes comparten los caracteres. También sirve al revés: dibujas
+un carácter, o solo la parte que recuerdas, y te dice cuál es.</p>
+<p>Se puede usar en <a href="https://grapheme.remlam.dev">grapheme.remlam.dev</a>, sin
+cuenta. Esa versión trae el grafo y el identificador; las notas y los
+repasos están en la versión que corres tú y en la app de Android, que
+funciona sin conexión.</p>
+<p>El grafo va del componente al carácter que lo contiene y distingue si
+aporta significado o sonido. La mayoría de los hanzi combinan ambos, y
+confundir "suena igual" con "significa algo relacionado" es un error común
+al aprender. Todo empezó con una clasificación de radicales que hice a
+mano en Excel hace años; varios datasets abiertos le agregaron lecturas,
+frecuencia real de uso, descomposición y trazos. De dónde sale cada dato
+está en <a href="https://github.com/RemiH06/Grapheme/blob/main/docs/METODOLOGIA.md">docs/METODOLOGIA.md</a>.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> La versión que corres tú no tiene login: no la publiques en internet, porque cualquiera podría leer y borrar tus notas.</span>
+<span class="pl-md"><span class="pl-md">-</span> Los significados están en inglés, como vienen en las fuentes.</span></pre>
+<h2 id="l-installation">Installation</h2>
+<h3 id="l-web">Web</h3>
+<p>Los datos ya vienen en el repo. Hace falta Python 3 y Node.js.</p>
+<ol>
+<li>Clonar y levantar el backend (puerto 8055):
+<pre data-lang="shell">git clone https://github.com/RemiH06/Grapheme.git
+<span class="pl-c1">cd</span> Grapheme/backend
+pip install -r requirements.txt
+uvicorn app.main:app --port 8055</pre>
+</li>
+<li>En otra terminal, desde <code>Grapheme/</code>, levantar el frontend (puerto 5190):
+<pre data-lang="shell"><span class="pl-c1">cd</span> frontend
+npm install
+npm run dev</pre>
+</li>
+<li>Abrir <code>http://localhost:5190</code>.</li>
+</ol>
+<p>Para tenerlo siempre prendido en un servidor propio, ver
+<a href="https://github.com/RemiH06/Grapheme/blob/main/despliegue/README.md">despliegue/README.md</a>.</p>
+<h3 id="l-android">Android</h3>
+<p>Pide Android 13 o posterior. No hay APK publicado, así que se compila con
+el SDK de Android, desde Android Studio (abriendo <code>android/</code>) o desde la
+terminal con un teléfono conectado:</p>
+<pre data-lang="shell"><span class="pl-c1">cd</span> android
+./gradlew installDebug</pre>
+<p>Para compartir notas y repasos con la web, escribe en "Sincronizar" la
+dirección HTTPS de tu servidor.</p>
+<h3 id="l-regenerar-los-datos">Regenerar los datos</h3>
+<p>Solo si cambias los scripts de <code>data/</code>. <code>build_dataset.py</code> lee además
+<code>docs/Pictograms.xlsx</code>, el Excel original, que no está en el repo; los
+otros dos parten del grafo ya generado.</p>
+<pre data-lang="shell"><span class="pl-c1">cd</span> data
+pip install openpyxl
+python fetch_sources.py
+python build_dataset.py
+python build_strokes.py
+python build_recognizer.py</pre>
+<h2 id="l-launch-arguments">Launch arguments</h2>
+<p>El backend se configura con variables de entorno:</p>
+<ul>
+<li><code>GRAPHEME_DB</code> ruta de la base de notas y repasos.</li>
+<li><code>GRAPHEME_PUBLIC=1</code> versión para internet: sin notas ni repasos, y sin
+abrir la base.</li>
+<li><code>GRAPHEME_ADMIN=1</code> activa la herramienta de curación
+(<code>/?curate=radicals</code>) y la documentación de la API (<code>/docs</code>). Solo para
+desarrollo; no se combina con <code>GRAPHEME_PUBLIC</code>.</li>
+</ul>
+<h2 id="l-features">Features</h2>
+<p><strong>Grafo (web)</strong></p>
+<ul>
+<li>240 radicales, 3668 caracteres, 323 componentes auxiliares y 9080
+conexiones, con línea sólida para las semánticas y punteada para las
+fonéticas.</li>
+<li>Filtros por idioma, por nivel (de inicio, JLPT N5 a N3 y HSK 1 a 6) y por
+9 dominios semánticos. Cada carácter hereda el dominio de su radical.</li>
+<li>Búsqueda por glifo, lectura o significado.</li>
+<li>Ficha con lecturas, significado, qué tan común es según corpus reales, de
+qué se compone y en qué caracteres aparece.</li>
+</ul>
+<p><strong>Identificador a mano (web y Android)</strong></p>
+<ul>
+<li>Reconoce el carácter sin importar el orden de los trazos ni si se
+escriben ligados, y permite pedir los que contienen cierta pieza.</li>
+<li>Corre en el dispositivo: el dibujo no sale de ahí.</li>
+<li>Acierta a la primera entre 97 y 98 % con dibujos japoneses reales que no
+se usaron para ajustarlo. Cómo se midió está en la sección 8.1 de la
+metodología.</li>
+</ul>
+<p><strong>Estudio (versión propia y Android)</strong></p>
+<ul>
+<li>Repetición espaciada (SM-2 simplificado) con tres técnicas: ver la
+respuesta, escribir el significado o trazar el carácter.</li>
+<li>El trazado se compara con los trazos reales y su orden, disponibles para
+el 99.9 % del catálogo.</li>
+<li>Notas personales por carácter y lectura en voz alta.</li>
+</ul>
+<p><strong>App de Android</strong></p>
+<ul>
+<li>Diccionario sin conexión, con índice de radicales por número de trazos.</li>
+<li>Sincroniza notas y repasos solo con tu propio servidor, y solo si pones
+su dirección. Si algo cambió en los dos lados, gana lo más reciente.</li>
+</ul>
+<p><strong>Fuentes de datos</strong></p>
+<ul>
+<li><a href="https://github.com/KanjiVG/kanjivg">KanjiVG</a>: CC BY-SA 3.0.</li>
+<li><a href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a>: LGPL-3.0 o
+posterior (descomposición) y Arphic Public License (trazos).</li>
+<li><a href="https://github.com/davidluzgouveia/kanji-data">kanji-data</a>: MIT; sus
+datos vienen de KANJIDIC, © EDRDG, CC BY-SA 4.0.</li>
+<li><a href="https://github.com/alyssabedard/chinese-hsk-and-frequency-lists">chinese-hsk-and-frequency-lists</a>:
+MIT y CC BY-SA 4.0.</li>
+</ul>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>

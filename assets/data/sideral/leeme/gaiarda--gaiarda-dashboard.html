@@ -1,0 +1,123 @@
+<h1 id="l-gaiarda-dashboard-frontend">gaiarda-dashboard (frontend)</h1>
+<p>Dashboard local (React + Vite + TypeScript) para visualizar lo que va
+descargando el backend de Gaiarda: mapa interactivo, historial y
+status de descargas, y trazado de rutas de turismo con ruteo real por
+carretera.</p>
+<h2 id="l-requisitos">Requisitos</h2>
+<p>Necesitas el backend corriendo (<code>gaiarda/</code>):</p>
+<pre data-lang="shell"><span class="pl-c1">cd</span> ../gaiarda
+pip install -e <span class="pl-s"><span class="pl-pds">"</span>.[api]<span class="pl-pds">"</span></span>
+uvicorn gaiarda.server:app --reload --port 8420</pre>
+<h2 id="l-correr-el-dashboard">Correr el dashboard</h2>
+<pre data-lang="shell">npm install
+npm run dev</pre>
+<p>Abre <code>http://localhost:5173</code>. El proxy de Vite (<code>vite.config.ts</code>)
+reenvía todo lo que el frontend pide en <code>/api/...</code> hacia
+<code>http://localhost:8420</code>, así que no hay que lidiar con CORS ni con
+URLs distintas entre dev y producción.</p>
+<pre data-lang="shell">npm run build    <span class="pl-c"><span class="pl-c">#</span> tsc -b (chequeo de tipos) + build de producción</span>
+npm run lint      <span class="pl-c"><span class="pl-c">#</span> oxlint</span></pre>
+<h2 id="l-stack">Stack</h2>
+<p>React 19 + TypeScript + Vite, <code>react-leaflet</code> (mapa) con
+<code>react-leaflet-cluster</code> para el clustering de puntos (DENUE/CRE), y
+<code>react-router-dom</code> para las vistas. Sin librería de estado externa: el
+estado vive en cada página vía hooks nativos de React.</p>
+<h2 id="l-dos-temas-dos-usos">Dos temas, dos usos</h2>
+<ul>
+<li><strong>Metro</strong>: toda la interfaz de la app (header, sidebar, filtros,
+dashboard principal, historial de descargas).</li>
+<li><strong>Odysseus</strong>: solo la vista <code>/rutas</code>. Escopado bajo <code>.odysseus</code>, no
+contamina el resto. Paleta y tono distintos a propósito (es la vista
+de planeación de viajes, no de exploración de datos crudos).</li>
+</ul>
+<h2 id="l-mapa-base-propio">Mapa base propio</h2>
+<p>El fondo del mapa no usa teselas de terceros: es
+<code>public/geo/fondo.geojson</code> (estados del INEGI simplificados más tierra
+vecina de Natural Earth), pintado con los colores del tema. No necesita
+API key ni backend, a cambio de no mostrar calles. Se regenera con
+<code>scripts/fondo.py</code>.</p>
+<h2 id="l-estructura">Estructura</h2>
+<pre><code>src/
+├── styles/
+│   ├── base.css          (reset + variables compartidas)
+│   ├── metro.css          (tema Metro, escopado bajo .metro)
+│   ├── odysseus.css        (tema Odysseus, escopado bajo .odysseus)
+│   ├── header.css          (encabezado como línea de metro)
+│   ├── mapa.css            (colores del mapa, placas, leyenda)
+│   ├── panel.css           (barra lateral; hoja inferior en celular)
+│   ├── rutas.css           (pase de abordar y bitácora)
+│   └── log.css             (estado de las fuentes y tablero de salidas)
+├── api/client.ts            (todas las llamadas al backend, un solo lugar)
+├── types/
+│   ├── geo.ts                (tipos GeoJSON + espejo del catálogo de fuentes)
+│   └── filtros.ts             (estado de filtros del mapa principal)
+├── hooks/
+│   ├── useThemeMode.ts        (dark/light por tema, persistido en localStorage)
+│   ├── useTokens.ts            (lee colores del tema para el canvas de Leaflet)
+│   └── useAnchoRedimensionable.ts (arrastre de ancho para paneles laterales, con límites y persistencia)
+├── lib/
+│   ├── colorScale.ts             (escala de color del choropleth del censo)
+│   ├── indicadores.ts             (indicadores del censo con columna propia)
+│   ├── lineas.ts                  (siglas y color de cada fuente)
+│   └── markerIcons.ts             (puntos, racimos y paradas numeradas)
+├── components/
+│   ├── ui/          (Callout, Badge, SeccionColapsable, Placa, Solapas...)
+│   ├── layout/        (Header, Panel, Sidebar)
+│   ├── map/           (Mapa: el mapa base; DashboardMap: capas del backend)
+│   └── rutas/PaseAbordar.tsx (resumen de la ruta; arrancar el talón la guarda)
+└── pages/
+    ├── Dashboard.tsx  (tema Metro: mapa + filtros + capas por fuente)
+    ├── Log.tsx          (tema Metro: status en vivo + historial + consola de descargas)
+    └── Rutas.tsx          (tema Odysseus: trazado de rutas de turismo)
+</code></pre>
+<h2 id="l-qué-hace-cada-página">Qué hace cada página</h2>
+<ul>
+<li><strong>Dashboard</strong> (<code>/</code>): mapa principal. Selector de estado, checkboxes
+de capas (uno por fuente registrada en <code>/catalogo</code>, sin
+hardcodear), choropleth del censo por AGEB, clustering de DENUE/CRE.
+Todo con botón "Run" explícito: nada se busca solo al tocar un
+control. La barra lateral es redimensionable (arrastra el borde
+derecho, entre 220px y 520px), y recuerda el ancho elegido entre
+sesiones (<code>localStorage</code>).</li>
+<li><strong>Log</strong> (<code>/log</code>): arriba, un panel de <strong>status</strong> (<code>GET /status</code>) con
+lo que hay descargado ahora mismo por tema (geoestadístico, cada
+fuente, DENUE por entidad, tablas de ENIGH/ENOE, rutas guardadas).
+Abajo, la <strong>consola de descargas</strong> (lanzar cualquier fuente sin
+terminal) y la tabla de <strong>historial</strong> (<code>GET /log</code>).</li>
+<li><strong>Rutas</strong> (<code>/rutas</code>): selección de municipios por clic en el mapa,
+TSP con ruteo real por carretera (<code>POST /rutas/calcular</code>, motor
+OSRM vía el backend), trazado real sobre las calles cuando el motor
+respondió (línea recta punteada como fallback honesto si no),
+presupuesto de gasolina + casetas de cuota (marcadores dorados en
+el mapa, distintos del morado de la ruta), gasto diario estimado
+por parada (ENIGH, con el tamaño de muestra siempre visible),
+contexto de seguridad por parada, y guardar/cargar/borrar rutas.</li>
+</ul>
+<h2 id="l-cómo-agregar-una-capa-nueva-al-dashboard">Cómo agregar una capa nueva al Dashboard</h2>
+<ol>
+<li>
+<p>El backend (<code>gaiarda/server.py</code>) expone un endpoint nuevo, ej.
+<code>/fuentes/&lt;nombre&gt;</code>, y se agrega al <code>/catalogo</code>.</p>
+</li>
+<li>
+<p>En <code>api/client.ts</code> se agrega la función que lo consulta.</p>
+</li>
+<li>
+<p>En <code>DashboardMap.tsx</code> se agrega el <code>useEffect</code> + capa
+correspondiente, condicionada a que <code>capasActivas.has('&lt;nombre&gt;')</code>.</p>
+</li>
+<li>
+<p>En <code>lib/lineas.ts</code> se le dan siglas y color a la fuente.</p>
+</li>
+</ol>
+<p>El <code>Sidebar</code> <strong>no</strong> necesita tocarse: ya lee <code>/catalogo</code> dinámicamente
+y muestra el checkbox de cualquier fuente nueva sola.</p>
+<h2 id="l-convenciones-de-color-vista-rutas">Convenciones de color (vista Rutas)</h2>
+<p>Para no confundir selección con resultado: el municipio <strong>seleccionado
+todavía sin trazar</strong> usa rojo (<code>--accent</code>/<code>--danger</code> del tema); la
+<strong>ruta ya calculada</strong> (pines numerados, trazado en el mapa) usa
+morado (<code>--wonder</code>); las <strong>casetas de cuota</strong> sobre el trazado usan
+dorado (<code>--compass</code>), para que no se confundan con paradas ni con
+municipios seleccionados. Si agregas más elementos visuales a esa
+vista, sigue esa misma separación en vez de reutilizar un color que ya
+signifique otra cosa.</p>

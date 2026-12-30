@@ -1,0 +1,151 @@
+<div><h1 id="l-web--sitio-de-campus-lab-en-liferay">web · sitio de Campus Lab en Liferay</h1>
+<p>Todo lo que se publica en campuslab.iteso.mx (Liferay DXP 7.4, tema ITESO-4). En las páginas que ya existen (sobre todo la portada) se respetan la distribución y las figuras actuales: se mejora, no se reinventa.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Carpeta</th>
+<th>Qué hay</th>
+<th>Se pega o sube en Liferay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fragmentos/</code></td>
+<td>Un fragmento por carpeta (<code>index.html</code>, <code>index.css</code>, <code>index.js</code>, <code>configuration.json</code>), cada uno con su README de pasos</td>
+<td>Diseño &gt; Fragmentos, conjunto "Campus Lab"</td>
+</tr>
+<tr>
+<td><code>fuentes/</code></td>
+<td>De donde salen los fragmentos y archivos: <code>prototipos/</code> (plantillas fuente de los prototipos), <code>comun/</code> (<code>cl-base.css</code>, <code>cl-kit.js</code>), <code>mapa3d/</code> (motor del mapa 3D) y <code>vista_local.html</code> (prueba local de las páginas de árboles)</td>
+<td><code>comun/*</code> y <code>mapa3d/dist/cl-mapa3d.js</code> van a Documentos y Medios</td>
+</tr>
+<tr>
+<td><code>contenidos/</code></td>
+<td>Textos ya listos para Contenidos Web "Basica" (Arboretum, Suculentas) y las páginas de árboles (<code>arboles/</code>)</td>
+<td>Contenido Web (Código fuente)</td>
+</tr>
+<tr>
+<td><code>sitio_actual/</code></td>
+<td>Copia del sitio público tal como está (<code>campuslab/</code>, <code>bosque/</code>), para leer componentes sin entrar a Liferay</td>
+<td>No se sube</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>Generadores y pruebas (ver abajo)</td>
+<td>No se sube</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los fragmentos son el camino que funciona: se guardan como código, sin el limpiador del editor de Contenido Web. Los Contenidos Web "Contenido HTML" muestran el código como texto y "Basica" daña los <code>&lt;script&gt;</code> (ver <code>CLAUDE.md</code>).</p>
+<h2 id="l-dónde-están-los-archivos-para-subir">Dónde están los archivos para subir</h2>
+<p>La versión que manda es la de Documentos y Medios. El equipo tiene una copia en SharePoint, en <code>03. Sitio Web Campus Lab/Archivos para Liferay/</code>, con su LEEME: CSV y fotos de Naturalista, e inventario y datos del Mapa 3D. Para editar o subir esos archivos no hace falta este repo. Las recetas de cada página están en <code>docs/recetario_rework.html</code>.</p>
+<h2 id="l-scripts">Scripts</h2>
+<p>Todos se corren desde la raíz del repo. Lo que generan con datos o fotos queda en <code>catalogo/salida/</code> (no va a git).</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>preparar_para_liferay.py</code></td>
+<td>Convierte un prototipo de <code>fuentes/prototipos/</code> en su fragmento de <code>fragmentos/</code> y separa su JSON de datos. Lo generado no se edita a mano</td>
+</tr>
+<tr>
+<td><code>probar_en_sitio.py</code></td>
+<td>Inyecta un fragmento en <code>/web/campuslab/temp</code> sin publicarlo y saca capturas (escritorio/celular, claro/oscuro). Requiere Playwright</td>
+</tr>
+<tr>
+<td><code>generar_datos_arboles.py</code></td>
+<td><code>arboles.json</code>, <code>mapa-campus.json</code> y fotos de árboles para Documentos y Medios</td>
+</tr>
+<tr>
+<td><code>generar_territorios_3d.py</code></td>
+<td><code>territorio-*.json</code> del mapa 3D</td>
+</tr>
+<tr>
+<td><code>generar_inventario_csv.py</code></td>
+<td>Siembra <code>inventario-arboles.csv</code> desde la exportación de ArcGIS. <strong>Una sola vez</strong>: después el CSV se edita en Excel y es la fuente de la verdad (no escribe si ya existe; <code>--forzar</code> lo rehace)</td>
+</tr>
+<tr>
+<td><code>redimensionar_imagenes.py</code></td>
+<td>Copias para web de las fotos (estándar <code>liferay_hd</code>)</td>
+</tr>
+<tr>
+<td><code>scraper_liferay.py</code></td>
+<td>Regenera <code>sitio_actual/</code> (<code>SCRAPER_BASE_URL=https://bosque.iteso.mx</code> para el sitio del bosque)</td>
+</tr>
+<tr>
+<td><code>scraper_fichas.py</code>, <code>sondeo_fichas_bosque.py</code></td>
+<td>Bajan y parsean las fichas de especie publicadas</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="l-páginas-de-árboles-contenidosarboles">Páginas de árboles (<code>contenidos/arboles/</code>)</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Dónde va en Liferay</th>
+<th>Se sube</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fuentes/comun/cl-base.css</code>, <code>fuentes/comun/cl-kit.js</code></td>
+<td>Documentos y Medios</td>
+<td>una vez (y cada vez que cambie)</td>
+</tr>
+<tr>
+<td><code>arboles.json</code>, <code>mapa-campus.json</code></td>
+<td>Documentos y Medios</td>
+<td>cada vez que cambien los datos</td>
+</tr>
+<tr>
+<td><code>fotos/*.jpg</code></td>
+<td>Documentos y Medios, carpeta propia</td>
+<td>las nuevas o cambiadas</td>
+</tr>
+<tr>
+<td><code>contenidos/arboles/CL_ARBOLES_*_HTML.html</code></td>
+<td>Un Contenido Web por página</td>
+<td>una vez</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los JSON y las fotos los genera <code>python web/scripts/generar_datos_arboles.py</code> en <code>catalogo/salida/liferay_subir/arboles/</code> (ahí también queda <code>lista_subida.csv</code> con cada archivo, su peso y su autor). Al subir una versión nueva del mismo archivo en Documentos y Medios su URL no cambia, así que las páginas no se tocan.</p>
+<p>Pendiente: pasarlas a fragmentos (rework con fragmentos atómicos), porque "Contenido HTML" no pinta el código. Mientras tanto, en cada <code>CL_ARBOLES_*_HTML.html</code> se reemplazan los <code>PEGAR_...</code>:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Marcador</th>
+<th>Qué va</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PEGAR_URL_CL_BASE_CSS</code>, <code>PEGAR_URL_CL_KIT_JS</code></td>
+<td>URL de cada archivo en Documentos y Medios</td>
+</tr>
+<tr>
+<td><code>PEGAR_URL_ARBOLES_JSON</code>, <code>PEGAR_URL_MAPA_CAMPUS_JSON</code></td>
+<td>URL de cada JSON</td>
+</tr>
+<tr>
+<td><code>PEGAR_PREFIJO_FOTOS</code></td>
+<td>la parte común de las URL de las fotos, sin el nombre</td>
+</tr>
+<tr>
+<td><code>PEGAR_URL_PAGINA_*</code></td>
+<td>dirección de cada página</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Probar antes de subir:</strong> <code>fuentes/vista_local.html</code> monta las tres páginas con los datos locales, sin servidor: <code>?vista=coleccion</code>, <code>?vista=especie&amp;id=tabebuia-rosea</code>, <code>?vista=mapa</code>.</p>
+<h2 id="l-imágenes">Imágenes</h2>
+<p>Se suben en la mejor calidad útil para pantalla: el estándar <code>liferay_hd</code> de <code>scripts/redimensionar_imagenes.py</code> (2560 px por el lado largo; conserva el perfil de color y quita los metadatos EXIF, incluida la ubicación GPS). Liferay genera dos versiones más chicas de cada imagen (Adaptive Media): <code>?imageThumbnail=1</code> (300×300) y <code>?imagePreview=1</code> (1000 px de ancho). El kit pide la de 300 para el mosaico; en la ficha el navegador elige entre la de 1000 y la de 2560 según la pantalla. Para imprimir (lonas, carteles) se usa el original del volumen, nunca la copia de Liferay.</p>
+<p>Las fotos nunca van a git: los originales viven en el volumen y las copias para web en <code>catalogo/salida/</code>.</p>
+<p>Pendiente: créditos de autor. La mayoría de las fotos no tiene autor en la base de datos y la ficha muestra "Campus Lab ITESO"; revisar <code>lista_subida.csv</code> antes de publicar.</p>
+</div>

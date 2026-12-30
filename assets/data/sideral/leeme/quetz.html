@@ -1,0 +1,97 @@
+<pre data-lang="ascii"><code> ██████╗ ██╗   ██╗███████╗████████╗███████╗
+██╔═══██╗██║   ██║██╔════╝╚══██╔══╝╚══███╔╝
+██║   ██║██║   ██║█████╗     ██║     ███╔╝
+██║▄▄ ██║██║   ██║██╔══╝     ██║    ███╔╝
+╚██████╔╝╚██████╔╝███████╗   ██║   ███████╗
+ ╚══▀▀═╝  ╚═════╝ ╚══════╝   ╚═╝   ╚══════╝
+
+   Lenguaje de programación musical      by RemLam (@RemiH06)      version 0.1.0
+</code></pre>
+
+<hr>
+<h2 id="l-descripción-general">Descripción general</h2>
+<p><strong>Quetz</strong> es un lenguaje para escribir música como código. Un proyecto es un manifiesto <code>quetz.toml</code> con los instrumentos y archivos <code>.qtz</code> con la música. Cada instrumento tiene un color hexadecimal único, que es su identidad en todo el sistema, y una función matemática que es a la vez su timbre y su figura: no hace falta audio grabado, aunque también acepta samples WAV.</p>
+<p>El programa no se interpreta ni se compila en el sentido clásico: se <strong>evalúa a una partitura</strong>, una línea de tiempo finita de eventos con altura, duración, intensidad, instrumento y color. Un motor aparte la convierte en sonido o en imagen. El lenguaje es Turing-completo, pero su resultado siempre es finito y <strong>determinista</strong>: la misma fuente con la misma semilla da el mismo WAV, byte a byte, en Windows y en Linux.</p>
+<pre data-lang="qtz"><code>import samples as samp
+
+@guitar
+part riff {
+  do4(1b) _(1/4) re4(1/8) mi4(3b)
+}
+
+@piano
+part riff {
+  every(1000, 4s) { do(500) re(300, vel: 0.5) }
+  [do mi sol](2000, vel: 0.6)
+}
+
+@metal_drum
+part riff = samp.riff@bass        // ritmo del bajo de samples.qtz, timbre del bombo
+
+@guitar
+part subida(n) {
+  for (i in 0..n) { do(200 + 50 * sin(i)).up(i) }
+}
+
+play riff * 4 &gt;&gt; subida(8)
+</code></pre>
+<p>La especificación completa está en <a href="https://github.com/RemiH06/Quetz/blob/master/docs/diseno.md"><code>docs/diseno.md</code></a>; los requisitos de esta versión, en <a href="https://github.com/RemiH06/Quetz/blob/master/docs/srs-v0.md"><code>docs/srs-v0.md</code></a>, y las decisiones de stack y las reglas de determinismo, en <a href="https://github.com/RemiH06/Quetz/blob/master/docs/stack.md"><code>docs/stack.md</code></a>.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> v0 renderiza a WAV mono de 48 kHz; todavía no hay reproducción en tiempo real ni estéreo.</span>
+<span class="pl-md"><span class="pl-md">-</span> Las formas de onda con saltos (`sign`, `floor`) no están limitadas en banda: suenan ásperas en notas agudas.</span>
+<span class="pl-md"><span class="pl-md">-</span> El núcleo está listo para WASM, pero ese build todavía no existe ni se ha probado.</span></pre>
+<h2 id="l-instalación">Instalación</h2>
+<ol>
+<li>
+<p>Instala Rust 1.88 o posterior (edición 2024), por ejemplo con <a href="https://rustup.rs">rustup</a>.</p>
+</li>
+<li>
+<p>Clona el repositorio y compila en modo release:</p>
+<pre data-lang="shell">git clone https://github.com/RemiH06/Quetz.git
+<span class="pl-c1">cd</span> Quetz
+cargo build --release</pre>
+</li>
+<li>
+<p>El ejecutable queda en <code>target/release/quetz</code> (<code>quetz.exe</code> en Windows). Prueba con los ejemplos:</p>
+<pre data-lang="shell">./target/release/quetz render examples/demo.qtz -o demo.wav</pre>
+</li>
+<li>
+<p>Para correr las pruebas:</p>
+<pre data-lang="shell">cargo <span class="pl-c1">test</span></pre>
+</li>
+</ol>
+<h2 id="l-argumentos-de-ejecución">Argumentos de ejecución</h2>
+<p><code>quetz</code> busca <code>quetz.toml</code> en la carpeta del archivo y en las superiores.</p>
+<ul>
+<li><code>quetz check &lt;archivo.qtz&gt;</code> valida el proyecto sin renderizar. Sale con código distinto de 0 si hay errores, así que sirve para CI.</li>
+<li><code>quetz score &lt;archivo.qtz&gt; [-o salida.json]</code> emite la partitura en JSON (versión 0 del formato), en pantalla o en un archivo.</li>
+<li><code>quetz render &lt;archivo.qtz&gt; -o salida.wav</code> renderiza a WAV mono de 16 bits, normalizado a -1 dBFS.</li>
+<li><code>quetz lsp</code> es el servidor de lenguaje que usa la extensión de VS Code (<code>editors/vscode/</code>). Habla LSP por la entrada y salida estándar.</li>
+<li><code>--seed N</code> (en <code>score</code> y <code>render</code>) cambia la semilla global de <code>rand</code> y <code>noise</code>. Por omisión es 0.</li>
+</ul>
+<p>Los errores citan archivo, línea y columna:</p>
+<pre><code>examples/demo.qtz:21:6: error: la parte `subida` no tiene instrumento: agrega `@instrumento` antes de `part subida`
+    part subida(n) {
+         ^^^^^^
+</code></pre>
+<h2 id="l-características">Características</h2>
+<ul>
+<li>Notas en solfeo de do fijo con alteración y octava como sufijo (<code>do#5</code>, <code>sib3</code>), silencios (<code>_(500)</code>), acordes (<code>[do mi sol](2000)</code>) y alturas MIDI (<code>nota(61, 500)</code>).</li>
+<li>Tiempo en milisegundos, con <code>s</code>, beats (<code>2b</code>) y fracciones de compás (<code>1/8</code>) cuando el manifiesto define <code>bpm</code>.</li>
+<li>Partes con parámetros y capas por nombre: varias <code>part riff</code> con distinto <code>@instrumento</code> suenan juntas, y <code>riff@piano</code> toma una sola.</li>
+<li>Álgebra de patrones: <code>&gt;&gt;</code> (secuencia), <code>&amp;</code> (simultáneo), <code>* n</code>, <code>.up</code>, <code>.speed</code>, <code>.at</code> y <code>.vel</code>, más <code>repeat(n) { }</code> y <code>every(periodo, total) { }</code>.</li>
+<li>Lenguaje completo: <code>val</code>, <code>var</code>, <code>if</code>, <code>for</code>, <code>fn</code> con recursión, listas, textos y alturas como valores (<code>do + 7</code>).</li>
+<li>Matemáticas deterministas (trigonométricas, hiperbólicas, exponenciales, redondeo), iguales en el código y en las fórmulas de timbre, con <code>rand</code> y <code>noise</code> de semilla global.</li>
+<li>Módulos con <code>import</code>, acceso a partes, funciones y <code>val</code> de otro archivo, y detección de <code>import</code> circulares.</li>
+<li>Instrumentos por fórmula (<code>wave = "sin(x) + 0.4*sin(2*x)"</code>) con envolvente ADSR, o por sample WAV con nota raíz y transposición por remuestreo.</li>
+<li>Límites que garantizan una salida finita (pasos, anidación, eventos y una hora de partitura), con mensajes que dicen cuál se excedió.</li>
+<li>Extensión de VS Code (<code>editors/vscode/</code>) sobre <code>quetz lsp</code>: cada parte pintada con el color de su instrumento, errores en vivo y selector de color en <code>quetz.toml</code>.</li>
+<li>Núcleo (<code>quetz-core</code>) sin entrada ni salida de archivos: recibe un lector, así la CLI y una futura versión en el navegador usan el mismo código.</li>
+</ul>
+<h2 id="l-características-futuras">Características futuras</h2>
+<ul>
+<li>QuetzBeats: un DAW que usa Quetz como biblioteca, con QuetzBoard y la transcripción de canciones a Quetz.</li>
+<li>Build en WebAssembly con el mismo determinismo que el nativo.</li>
+<li>Eventos solo visuales, efectos, formas independientes del timbre, microtonos y tempo variable.</li>
+</ul>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>

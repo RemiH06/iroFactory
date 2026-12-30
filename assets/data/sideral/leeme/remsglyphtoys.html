@@ -1,0 +1,119 @@
+<div>
+<pre data-lang="ascii"><code>██████╗ ███████╗███╗   ███╗███████╗
+██╔══██╗██╔════╝████╗ ████║██╔════╝
+██████╔╝█████╗  ██╔████╔██║███████╗
+██╔══██╗██╔══╝  ██║╚██╔╝██║╚════██║
+██║  ██║███████╗██║ ╚═╝ ██║███████║
+╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝╚══════╝
+ ██████╗ ██╗  ██╗   ██╗██████╗ ██╗  ██╗    ████████╗ ██████╗ ██╗   ██╗███████╗
+██╔════╝ ██║  ╚██╗ ██╔╝██╔══██╗██║  ██║    ╚══██╔══╝██╔═══██╗╚██╗ ██╔╝██╔════╝
+██║  ███╗██║   ╚████╔╝ ██████╔╝███████║       ██║   ██║   ██║ ╚████╔╝ ███████╗
+██║   ██║██║    ╚██╔╝  ██╔═══╝ ██╔══██║       ██║   ██║   ██║  ╚██╔╝  ╚════██║
+╚██████╔╝███████╗██║   ██║     ██║  ██║       ██║   ╚██████╔╝   ██║   ███████║
+ ╚═════╝ ╚══════╝╚═╝   ╚═╝     ╚═╝  ╚═╝       ╚═╝    ╚═════╝    ╚═╝   ╚══════╝
+       by RemLam (@RemiH06)          version 1.0
+</code></pre>
+
+<h2 id="l-overview">Overview</h2>
+<h3 id="l-general-description">General Description</h3>
+<p><strong>Rem's Glyph Toys</strong> is a collection of custom Glyph Toys for the 25x25 Glyph Matrix on the back of the Nothing Phone (3). Each toy is selected from the Glyph Button carousel and draws directly on the physical matrix; the companion app only shows live previews and requests the permissions the toys need, since they run in the background and cannot prompt on their own.</p>
+<p>Three toys ship today: <strong>fluid</strong>, water simulated with FLIP like <a href="https://mitxela.com/projects/fluid-pendant">mitxela's fluid pendant</a>, driven by the accelerometer; <strong>gallery</strong>, photos you pick in the app plus glyphs you draw yourself on the real 489-LED layout, reduced to the matrix by average pooling; and <strong>pulse</strong>, three shapes that breathe with whatever audio is playing (by default a hexagon for bass, a diamond for vocals, a triangle for highs, since the matrix has brightness but no color, each swappable for an alternate shape), plus a fourth ring for the kick drum. The loudest group ends up outside, quiet groups rest still at a chosen idle pose (the app's logo, a cat's slit pupil, the current time, melting into water, falling solid pieces and more), and shapes only cross when two groups are equally loud, whether the sound goes through the speaker, wired headphones or Bluetooth. The app UI follows <a href="https://github.com/RemiH06/iroFactory">sherry_theme</a> and ships in English and Spanish; full documentation with an interactive architecture diagram lives in <a href="https://github.com/RemiH06/RemsGlyphToys/blob/main/docs/index.html"><code>docs/</code></a>. How pulse works, with every formula and an interactive lab, is in <a href="https://github.com/RemiH06/RemsGlyphToys/blob/main/docs/pulse.html"><code>docs/pulse.html</code></a>.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th align="center">App</th>
+<th align="center">fluid</th>
+<th align="center">gallery</th>
+<th align="center">my glyphs</th>
+<th align="center">pulse</th>
+<th align="center">pulse settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center"><img src="https://raw.githubusercontent.com/RemiH06/RemsGlyphToys/main/docs/screenshots/rgt_ss1.png" alt="App home with the button that adds the toys and the fluid preview" width="150" loading="lazy" decoding="async"></td>
+<td align="center"><img src="https://raw.githubusercontent.com/RemiH06/RemsGlyphToys/main/docs/screenshots/rgt_ss2.png" alt="fluid preview in the app, splashing after a tap" width="150" loading="lazy" decoding="async"></td>
+<td align="center"><img src="https://raw.githubusercontent.com/RemiH06/RemsGlyphToys/main/docs/screenshots/rgt_ss3.png" alt="gallery preview in the app showing a hand-drawn glyph" width="150" loading="lazy" decoding="async"></td>
+<td align="center"><img src="https://raw.githubusercontent.com/RemiH06/RemsGlyphToys/main/docs/screenshots/rgt_ss4.png" alt="glyph editor on the real LED layout with five brightness levels" width="150" loading="lazy" decoding="async"></td>
+<td align="center"><img src="https://raw.githubusercontent.com/RemiH06/RemsGlyphToys/main/docs/screenshots/rgt_ss5.png" alt="pulse preview in the app, three nested shapes following a song" width="150" loading="lazy" decoding="async"></td>
+<td align="center"><img src="https://raw.githubusercontent.com/RemiH06/RemsGlyphToys/main/docs/screenshots/rgt_ss6.png" alt="picking a rest pose and shapes for pulse" width="150" loading="lazy" decoding="async"></td>
+</tr>
+</tbody>
+</table></div>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> Requires a Nothing Phone (3) (DEVICE_23112) running Nothing OS 4.0 / Android 16</span>
+<span class="pl-md"><span class="pl-md">-</span> Not available on the Play Store: sideload the APK from GitHub Releases</span></pre>
+<h2 id="l-installation">Installation</h2>
+<h3 id="l-download-the-apk">Download the APK</h3>
+<ol>
+<li>
+<p>Download <code>rems-glyph-toys-v1.0.apk</code> from the <a href="https://github.com/RemiH06/RemsGlyphToys/releases/latest">latest release</a> on the phone and open it; Android will ask you to allow installs from that source.</p>
+</li>
+<li>
+<p>Continue from step 4 of <em>Build from source</em> to set up and enable the toys.</p>
+</li>
+</ol>
+<h3 id="l-build-from-source">Build from source</h3>
+<ol>
+<li>
+<p>Clone the repository:</p>
+<pre data-lang="shell">git clone https://github.com/RemiH06/RemsGlyphToys.git
+<span class="pl-c1">cd</span> RemsGlyphToys</pre>
+</li>
+<li>
+<p>Download the Glyph Matrix SDK (v2.0) from the <a href="https://github.com/Nothing-Developer-Programme/GlyphMatrix-Developer-Kit">GlyphMatrix Developer Kit</a> and place it at:</p>
+<pre><code>app/libs/glyph-matrix-sdk-2.0.aar
+</code></pre>
+</li>
+<li>
+<p>Connect the phone with <strong>Developer Options → USB Debugging</strong> enabled and install the debug build:</p>
+<pre data-lang="shell">./gradlew :app:installDebug</pre>
+</li>
+<li>
+<p>Open <strong>Rem's Glyph Toys</strong> and set up the toys that need it:</p>
+<ul>
+<li><strong>gallery</strong>: tap <strong>pick photos</strong> to choose what to show (system Photo Picker, no storage permission), or <strong>draw</strong> to create your own glyphs; both share the same rotation</li>
+<li><strong>pulse</strong>: tap the preview to grant the microphone permission, required by Android's <code>Visualizer</code> to read the output mix; nothing is recorded. Tap <strong>customize</strong> to pick the idle pose and the shape of each band, in a dedicated screen</li>
+</ul>
+</li>
+<li>
+<p>Tap <strong>add toys to the carousel</strong> in the app (or open the Glyph Toy settings: long-press the Glyph Button, or <strong>Settings → Glyph Interface → Glyph Toys</strong>), enable <strong>Fluid</strong>, <strong>Gallery</strong> and <strong>Pulse</strong>, and cycle to them with a short press.</p>
+</li>
+<li>
+<p>Optional: toys go dark after 30 s by default. Raise <strong>Timeout duration</strong> in the Glyph Toys settings (up to 30 minutes), or go beyond with adb; the SDK's <code>setGlyphMatrixTimeout</code> only works for Nothing's own apps:</p>
+<pre data-lang="shell">adb shell settings put system glyph_toy_timeout 3600000</pre>
+</li>
+</ol>
+<p>To regenerate the architecture diagram:</p>
+<pre data-lang="shell">ariadne generate</pre>
+<h2 id="l-features">Features</h2>
+<ul>
+<li><strong>fluid</strong>: FLIP water (particles plus a pressure grid, after Matthias Muller's <a href="https://matthias-research.github.io/pages/tenMinutePhysics/">Ten Minute Physics</a> tutorial, the same method as <a href="https://mitxela.com/projects/fluid-pendant">mitxela's fluid pendant</a>) in a circular bowl the size of the matrix; each LED lights by how many particles fall in it; tilt to pour, hold the Glyph Button to shake, long-press to reset. The preview and the physical matrix are mirrored from each other (screen faces you, matrix faces away), so each reads the accelerometer's X axis with the opposite sign</li>
+<li>Dot-matrix logos for each toy and the project, generated from <code>tools/generate_glyph_icons.py</code> and exported to GlyphFactory (<code>design/glyphfactory_rgt.json</code>)</li>
+<li>All toys declare Always-On (AOD) support</li>
+<li><strong>gallery</strong>: photos chosen with the system Photo Picker, center-cropped and average-pooled to the matrix, processing tuned for LEDs (auto-levels, 3x3 unsharp mask and 2.2 gamma); long-press for another one, never the same twice in a row</li>
+<li><strong>My glyphs</strong>: a GlyphFactory-style canvas on the real 489-LED layout with a one-cell brush, five brightness levels and an eraser; saved glyphs join the gallery rotation with the same LED gamma as photos, and tapping a thumbnail edits it</li>
+<li><strong>pulse</strong>: FFT of the system output mix split into six bands (sub, bass, low-mids, vocals, presence, air), each with its own gain control, grouped into three hollow blobs that breathe at their edges; layer sizes follow a log scale of each group relative to the loudest, so the loudest is always outside and the quietest inside, overlapping only when two groups are nearly equal; each shape rounds off when its group sounds harmonious and grows stretched spikes when it sounds harsh or abrupt (spectral flatness, spectral flux and Plomp-Levelt roughness, not audio quality); works regardless of audio route
+<ul>
+<li><strong>shapes, per band</strong>, chosen in a dedicated settings screen: highs as a triangle or a circle (which grows short spikes instead when harsh), vocals as a diamond or an almond that only opens and closes (always the same width, reads as an eye with the center idle pose), bass as a hexagon or a pentagon</li>
+<li><strong>kick drum ring</strong>: a fourth shape detects kick hits (by how much the 35–180 Hz band jumps above the rest of the spectrum, resistant to the Visualizer's automatic gain steps) and can show them as a blob entering from outside the matrix, a dot launched from the center, or a ring that opens for the whole beat</li>
+<li><strong>melody gate</strong>: the vocal band only grows with an actual melodic line (a voice, a whistle, a wind instrument · one fundamental and its harmonics), so a chord or a plucked guitar doesn't inflate the diamond</li>
+<li><strong>idle poses</strong>, chosen in the same screen: shapes resting at the center (default; pair it with the almond vocal shape for an eye), a cat's slit pupil the size of the matrix that opens with volume, the three shapes nested like the app's logo, the kick ring parked at its maximum with the shapes camouflaged against it, a plumb-bob triangle that always points down, the shapes melting into FLIP water that spreads along the rim before reforming, the shapes falling as solid polygons that collide with each other and the walls, a 12-hour clock with an "AM"/"PM" label where each shape's outline becomes the strokes of the current time (HH:MM) and back, plain darkness, and three scenes of their own that the shapes fade into: a realistic jellyfish swimming in pulses with trailing tentacles, a realistic fish swimming and turning around, and bubbles rising nonstop, always against gravity as you tilt the phone</li>
+<li>double-tap the preview to restart it (fresh shapes, audio reopened)</li>
+</ul>
+</li>
+<li>Previews match the physical matrix: the real 489-LED layout of the Nothing Phone (3), square LEDs, faint 25x25 grid</li>
+<li>Toys without content or permission show a dim ring instead of going dark, to tell "nothing to show" apart from "not running"</li>
+<li>In-app live previews that reuse the exact same engines as the toys</li>
+<li>English and Spanish, following the phone's per-app language (Settings → Apps → Rem's Glyph Toys → Language)</li>
+<li>sherry_theme UI: JetBrains Mono for text and Doto (dot matrix) for titles, neon accents with glow in dark mode, CRT scanlines. Both fonts are under the SIL Open Font License 1.1; the app bundles Doto as a bold, Latin-only instance</li>
+<li>Interactive architecture diagram generated with <a href="https://github.com/RemiH06/Ariadne">Ariadne</a></li>
+</ul>
+<h2 id="l-roadmap">Roadmap</h2>
+<ul>
+<li><strong>Photos and video of the physical matrix</strong>: the toy captures in <code>docs/screenshots/</code> are the in-app previews (same engines), since the LEDs can't be screenshotted.</li>
+<li><strong>Glyph Matrix aware of Android modes</strong>: a toy (for example a digital clock) that changes with the active mode, especially calendar-event modes. Apps can only see the Do Not Disturb level, not which mode is on, and cannot choose the active toy; mirroring each mode's calendar rule inside the app would work but duplicates the configuration. Idea to propose to Nothing: expose the active mode to Glyph Toys, or let each mode pick a toy.</li>
+<li><strong>Home screen widgets</strong>: being explored, including whether fluid can run live in a widget.</li>
+</ul>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>
+</div>

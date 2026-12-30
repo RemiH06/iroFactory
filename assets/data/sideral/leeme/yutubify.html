@@ -1,0 +1,96 @@
+<pre data-lang="ascii"><code>██╗   ██╗██╗   ██╗████████╗██╗   ██╗██████╗ ██╗███████╗██╗   ██╗
+╚██╗ ██╔╝██║   ██║╚══██╔══╝██║   ██║██╔══██╗██║██╔════╝╚██╗ ██╔╝
+ ╚████╔╝ ██║   ██║   ██║   ██║   ██║██████╔╝██║█████╗   ╚████╔╝ 
+  ╚██╔╝  ██║   ██║   ██║   ██║   ██║██╔══██╗██║██╔══╝    ╚██╔╝  
+   ██║   ╚██████╔╝   ██║   ╚██████╔╝██████╔╝██║██║        ██║   
+   ╚═╝    ╚═════╝    ╚═╝    ╚═════╝ ╚═════╝ ╚═╝╚═╝        ╚═╝   
+       by RemLam (@RemiH06)          version 2.1
+</code></pre>
+<h3 id="l-general-description">General Description</h3>
+<p>Two tools that share a folder:</p>
+<ul>
+<li><strong>Downloader</strong> (<code>descargador/</code>): paste a YouTube or Spotify playlist, pick what to download and watch it or listen to it offline, all in a local page.</li>
+<li><strong>Converter</strong> (<code>conversor.py</code>): copies a Spotify playlist into a YouTube one.</li>
+</ul>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> The converter was made within a single night</span></pre>
+<h2 id="l-downloader">Downloader</h2>
+<p>You need Python 3.13, <a href="https://nodejs.org">Node</a> (YouTube makes yt-dlp solve some JavaScript) and <a href="https://ffmpeg.org">ffmpeg</a> (<code>winget install Gyan.FFmpeg</code>).</p>
+<ol>
+<li>
+<p>Double click <code>yutubify.cmd</code>. The first time it creates <code>.venv</code> and installs everything, after that it just opens <a href="http://127.0.0.1:8023">http://127.0.0.1:8023</a></p>
+</li>
+<li>
+<p>Paste the link of a public or unlisted playlist, choose what to keep (best quality available, 1080p, 720p, 480p or audio only), and download the whole thing or video by video</p>
+</li>
+<li>
+<p>If downloads start failing, YouTube probably changed something: run <code>.\yutubify actualizar</code> to get the newest yt-dlp</p>
+</li>
+</ol>
+<p>On Linux or Mac (not tested yet): <code>python -m venv .venv</code>, <code>.venv/bin/pip install -r descargador/requirements.txt</code> and <code>.venv/bin/python -m descargador</code></p>
+<p>Everything is saved in <code>Videos/Yutubify</code> inside your user folder, so any player can open it: the video as MP4 and, next to it, its audio as Opus, just as YouTube serves it (no re-encoding) and with its chapters. Set <code>YUTUBIFY_CARPETA</code> to use another folder.</p>
+<p>Audio takes about 60 MB per hour. Best quality means 4K when there is one, and that's 3 to 11 GB per hour: a video that wouldn't fit is skipped instead of filling the disk.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> Private playlists and Watch Later won't work: it never uses your YouTube session, so your account is not at risk</span>
+<span class="pl-md"><span class="pl-md">-</span> For personal use. Downloading goes against YouTube's terms of service, and the videos still belong to whoever made them</span></pre>
+<h3 id="l-spotify-playlists">Spotify playlists</h3>
+<p>Paste a public Spotify playlist and you get its songs, tagged with title, artists, album, track, date, ISRC and cover. Only that information comes from Spotify (its audio is encrypted and stays there): each song is searched on YouTube Music and picked by title, artist, length and version, so a live take or a cover doesn't sneak in. When none is a sure match it doesn't guess, it asks you which one it is, and if one turned out wrong you can swap it later.</p>
+<ol>
+<li>
+<p>Create an app on the <a href="https://developer.spotify.com/dashboard">Spotify dashboard</a>. The account that owns it needs Premium</p>
+</li>
+<li>
+<p>Put its credentials in a <code>secrets.json</code> file at the root of this repo (it's gitignored, and it's the same file the converter uses):</p>
+<pre data-lang="json">{<span class="pl-ent">"spotify"</span>: {<span class="pl-ent">"client_id"</span>: <span class="pl-s"><span class="pl-pds">"</span>...<span class="pl-pds">"</span></span>, <span class="pl-ent">"client_secret"</span>: <span class="pl-s"><span class="pl-pds">"</span>...<span class="pl-pds">"</span></span>}}</pre>
+</li>
+</ol>
+<p>The ZIP of a Spotify playlist also carries an <code>.m3u8</code> with the songs in order, since music players sort them by album.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> Private playlists and the ones Spotify makes (Today's Top Hits, your mixes) won't work: their API doesn't give them</span></pre>
+<h3 id="l-watch-it-from-your-other-devices">Watch it from your other devices</h3>
+<p>It can run on another Windows machine and be published to your own tailnet with <a href="https://tailscale.com">Tailscale</a>, never to the internet. From there you can save a whole playlist on the device you're using, as one ZIP with all the videos or all the audios, numbered in order. It's built while it downloads, so it takes no extra disk, and an interrupted download can be resumed.</p>
+<ol>
+<li>
+<p>On that machine (it also needs <a href="https://docs.astral.sh/uv/">uv</a>), make a script outside the repo with who can get in and the name it's published with, and run it at startup:</p>
+<pre data-lang="powershell"><span class="pl-smi">$<span class="pl-c1">env:</span>YUTUBIFY_USUARIOS</span> <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>you@example.com<span class="pl-pds">'</span></span>               <span class="pl-c"><span class="pl-c">#</span> Tailscale accounts, separated by commas</span>
+<span class="pl-smi">$<span class="pl-c1">env:</span>YUTUBIFY_HOSTS</span> <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>your-machine.your-tailnet.ts.net<span class="pl-pds">'</span></span>
+<span class="pl-smi">$<span class="pl-c1">env:</span>YUTUBIFY_MIN_LIBRE_GB</span> <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">'</span>35<span class="pl-pds">'</span></span>                        <span class="pl-c"><span class="pl-c">#</span> optional: the queue stops below this much free disk</span>
+<span class="pl-k">&amp;</span> <span class="pl-s"><span class="pl-pds">'</span>path\to\Yutubify\descargador\servir.ps1<span class="pl-pds">'</span></span></pre>
+</li>
+<li>
+<p><code>tailscale serve --bg --https=8023 http://127.0.0.1:8023</code></p>
+</li>
+</ol>
+<p>Every start gets the newest yt-dlp, so if downloads fail, restart it. Without an account from the list nothing answers, not even the page.</p>
+<p>Tests: <code>.venv/Scripts/pip install pytest httpx</code> and <code>.venv/Scripts/python -m pytest descargador</code></p>
+<h2 id="l-converter">Converter</h2>
+<ol>
+<li>
+<p>Install requirements with the following command :</p>
+<p><code>pip install -r requirements.txt</code></p>
+</li>
+<li>
+<p>You got to create a dev spotify account and get your client_id and client_secret (on the dashboard create an app and get your creds)</p>
+</li>
+<li>
+<p>Create a new project on google cloud, enable youtube api v3 and create credentials, fill the form and then create OAuth id, then download the json</p>
+</li>
+<li>
+<p>Place both last steps on a single file named secrets.json</p>
+</li>
+<li>
+<p>Publish your google app on youtube, and sign in with the mail you created the project, then lick on trust it and that's pretty much all</p>
+</li>
+</ol>
+<h2 id="l-features">Features</h2>
+<ul>
+<li>Downloads youtube playlists and plays them offline, picks up where you left off and jumps to the next one by itself</li>
+<li>Keeps the audio of every video on its own, or only the audio: for audiobooks, music and the like</li>
+<li>Turns a Spotify playlist into tagged songs with their cover, however unrelated they are to each other</li>
+<li>Hands you a whole playlist in a single ZIP</li>
+<li>The queue survives closing the app and losing the connection, and stops before filling the disk</li>
+<li>Refreshes a playlist to get what's new, and keeps what you downloaded even if YouTube takes it down</li>
+<li>Runs on another machine through Tailscale, and picks up on your phone the video you left on your laptop</li>
+<li>Transforms spotify playlists into youtube playlists or so</li>
+</ul>
+<h2 id="l-future-features">Future Features</h2>
+<ul>
+<li>I MIGHT add support for youtube to spotify lists</li>
+</ul>

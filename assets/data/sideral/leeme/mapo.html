@@ -1,0 +1,40 @@
+<pre data-lang="ascii"><code>███╗   ███╗ █████╗ ██████╗  ██████╗ 
+████╗ ████║██╔══██╗██╔══██╗██╔═══██╗
+██╔████╔██║███████║██████╔╝██║   ██║
+██║╚██╔╝██║██╔══██║██╔═══╝ ██║   ██║
+██║ ╚═╝ ██║██║  ██║██║     ╚██████╔╝
+╚═╝     ╚═╝╚═╝  ╚═╝╚═╝      ╚═════╝ 
+                                      version 0.1
+</code></pre>
+
+<h3 id="l-general-description">General Description</h3>
+<p>In order to get all kind of data from INEGI, created a dashboard that allows to get it through filters for state, class and up to five subclasses. An scraper was made so this was possible, but there's no need to run it since the data dict (indicadores.csv) is already loaded.</p>
+<h2 id="l-general-instructions">General instructions</h2>
+<ol>
+<li>
+<p>Install requirements with the following command :</p>
+<p><code>pip install -r requirements.txt</code></p>
+</li>
+</ol>
+<h2 id="l-dashboard-usage">Dashboard usage</h2>
+<ol>
+<li>
+<p>Put your API token in a file named ".secrets", you can get one here: <a href="http://www.inegi.org.mx/app/desarrolladores/generatoken/Usuarios/token_Verify">www.inegi.org.mx/app/desarrolladores/generatoken/Usuarios/token_Verify</a></p>
+</li>
+<li>
+<p>Run:</p>
+<p><code>streamlit run dashboard.py</code></p>
+</li>
+</ol>
+<h2 id="l-map-dashboard-usage">Map dashboard usage</h2>
+<ol>
+<li>
+<p>Run:</p>
+<p><code>streamlit run mapsDashboard.py</code></p>
+</li>
+</ol>
+<h2 id="l-future-features">Future Features</h2>
+<ul>
+<li>Filter through zipcode</li>
+<li>Data fetching through zipcode</li>
+</ul>

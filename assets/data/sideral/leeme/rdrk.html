@@ -1,0 +1,47 @@
+<pre data-lang="ascii"><code>██████╗ ██████╗ ██████╗ ██╗  ██╗
+██╔══██╗██╔══██╗██╔══██╗██║ ██╔╝
+██████╔╝██║  ██║██████╔╝█████╔╝
+██╔══██╗██║  ██║██╔══██╗██╔═██╗
+██║  ██║██████╔╝██║  ██║██║  ██╗
+╚═╝  ╚═╝╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝
+       by RemLam (@RemiH06)          version 0.1
+</code></pre>
+
+<h2 id="l-overview">Overview</h2>
+<h3 id="l-general-description">General Description</h3>
+<p>RDRK es una exploración inicial de los datos del hackathon <em>Rare Disease, Real Kid: MVA Hackathon 2026</em> (Sage Bionetworks, Hugging Face y MVA Society). El reto parte de un caso clínico real con sospecha o diagnóstico de aneuploidía variegada mosaico (MVA), un síndrome de inestabilidad cromosómica asociado a mutaciones bialélicas en <code>BUB1B</code>, <code>CEP57</code> o <code>TRIP13</code>, y pide priorizar variantes a partir de secuenciación de genoma completo (~85 GB de datos).</p>
+<p>El repo contiene un solo notebook, <code>exploracion.ipynb</code>, que cubre los primeros pasos: listar los archivos del dataset, descargar el VCF ya llamado y el documento de fenotipo, revisar el encabezado del VCF, hacer QC básico (FILTER, SNVs contra indels, razón Ti/Tv), contar variantes por cromosoma y filtrar por posición los tres genes candidatos conocidos.</p>
+<p><strong>Estado: cerrado.</strong> El proyecto se detuvo aquí. No hubo recursos de cómputo ni almacenamiento para sostener los datos, y el conocimiento de genómica clínica necesario para un enfoque sólido de priorización (anotación con VEP o SnpEff, ClinVar, gnomAD, HPO) rebasó lo que se tenía a la mano. Se deja público como registro de una exploración de un problema de esta naturaleza y complejidad, no como una solución. El notebook no llegó a ejecutarse completo y se publica sin salidas.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> Este repo NO incluye datos. El dataset está gateado y sus términos prohíben redistribuirlo y exigen borrarlo al terminar el hackathon.</span>
+<span class="pl-md"><span class="pl-md">-</span> Las coordenadas de los genes candidatos están en GRCh38 y no se verificaron contra la build real del VCF.</span>
+<span class="pl-md"><span class="pl-md">-</span> No es una herramienta de diagnóstico ni debe usarse con fines clínicos.</span></pre>
+<h2 id="l-installation">Installation</h2>
+<ol>
+<li>Pide acceso al dataset <a href="https://huggingface.co/datasets/SageBio/mva-hackathon-2026-data"><code>SageBio/mva-hackathon-2026-data</code></a> con tu cuenta de Hugging Face y acepta sus términos.</li>
+<li>Instala las dependencias:
+<pre data-lang="shell">pip install jupyter pandas matplotlib huggingface_hub python-docx</pre>
+</li>
+<li>Inicia sesión en Hugging Face:
+<pre data-lang="shell">hf auth login</pre>
+</li>
+<li>Abre <code>exploracion.ipynb</code> y ejecútalo en orden. Los archivos se descargan a <code>data/</code>, que está en <code>.gitignore</code>.</li>
+</ol>
+<h2 id="l-features">Features</h2>
+<ul>
+<li>Listado de archivos del dataset con su tamaño, sin necesidad de autenticación.</li>
+<li>Descarga del VCF (~315 MB), su índice y el documento de fenotipo clínico.</li>
+<li>Lectura del encabezado del VCF para identificar build de referencia, caller y anotación.</li>
+<li>QC básico: conteo por FILTER, SNVs contra indels y razón Ti/Tv.</li>
+<li>Variantes por cromosoma.</li>
+<li>Filtro por posición de <code>BUB1B</code>, <code>CEP57</code> y <code>TRIP13</code>.</li>
+</ul>
+<h2 id="l-future-features">Future Features</h2>
+<p>Quedaron como ideas, sin planes de implementarlas:</p>
+<ul>
+<li>Anotar el VCF completo con VEP o SnpEff y cruzar con ClinVar y gnomAD.</li>
+<li>Ampliar la lista de genes del punto de control mitótico (<code>CENPE</code>, <code>CENPF</code>, <code>NDC80</code>, <code>ZWILCH</code>).</li>
+<li>Cruzar los términos del fenotipo contra HPO para armar una lista de candidatos priorizada.</li>
+<li>Re-llamar variantes desde los FASTQ si se sospecha que el VCF omitió alguna.</li>
+</ul>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>

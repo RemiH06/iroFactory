@@ -1,0 +1,100 @@
+<div>
+<pre data-lang="ascii"><code> ██████╗ ██╗  ██╗   ██╗██████╗ ██╗  ██╗
+██╔════╝ ██║  ╚██╗ ██╔╝██╔══██╗██║  ██║
+██║  ███╗██║   ╚████╔╝ ██████╔╝███████║
+██║   ██║██║    ╚██╔╝  ██╔═══╝ ██╔══██║
+╚██████╔╝███████╗██║   ██║     ██║  ██║
+ ╚═════╝ ╚══════╝╚═╝   ╚═╝     ╚═╝  ╚═╝
+                                       
+       by RemLam (@RemiH06)          version 2.0
+</code></pre>
+<h2 id="l-general-description">General Description</h2>
+<p>GlyphFactory is a standalone browser-based dot matrix editor for designing pixel-art style glyphs (numbers, letters, outfit icons, weather symbols, and UI elements) following the Nothing Phone Glyph Matrix aesthetic. Built as a support tool for my <a href="https://github.com/RemiH06/Meteoroglyph"><strong>Meteoroglyph</strong></a> Android app project.</p>
+<p>Glyphs are designed on customizable grids (5×5 up to 25×25), saved to a local library, and exported as structured JSON for direct integration into the app.</p>
+<p>You can use it by clicking here: <a href="https://docs.remlam.dev/GlyphFactory/">https://docs.remlam.dev/GlyphFactory/</a></p>
+<pre data-lang="diff"><span class="pl-mi1"><span class="pl-mi1">+</span> No installation required. Open index.html with a local server and start designing</span>
+<span class="pl-md"><span class="pl-md">-</span> Must be served via a local HTTP server (Live Server, Python http.server, etc.)</span>
+<span class="pl-md"><span class="pl-md">-</span> Changing grid size clears the current canvas</span></pre>
+<h2 id="l-installation">Installation</h2>
+<ol>
+<li>Clone or download this repository</li>
+<li>Open the project folder in <strong>VS Code</strong></li>
+<li>Install the <strong>Live Server</strong> extension if you don't have it</li>
+<li>Right-click <code>index.html</code> → <strong>Open with Live Server</strong></li>
+</ol>
+<p>Alternatively, serve it with Python:</p>
+<pre data-lang="shell">python -m http.server 8080</pre>
+<p>Then open <code>http://localhost:8080</code> in your browser.</p>
+<h2 id="l-usage">Usage</h2>
+<h3 id="l-drawing">Drawing</h3>
+<ul>
+<li><strong>Click</strong> or <strong>drag</strong> to paint dots</li>
+<li><strong>Right-click</strong> to erase individual dots</li>
+<li>Use the <strong>shift buttons</strong> (↑ ↓ ← →) to move the pattern around the grid</li>
+<li>Use <strong>↔ ↕</strong> to flip horizontally or vertically</li>
+</ul>
+<h3 id="l-keyboard-shortcuts">Keyboard shortcuts</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>P</code></td>
+<td>Paint mode</td>
+</tr>
+<tr>
+<td><code>E</code></td>
+<td>Erase mode</td>
+</tr>
+<tr>
+<td><code>C</code></td>
+<td>Clear canvas</td>
+</tr>
+<tr>
+<td><code>I</code></td>
+<td>Invert canvas</td>
+</tr>
+<tr>
+<td><code>S</code></td>
+<td>Save current glyph</td>
+</tr>
+<tr>
+<td><code>↑ ↓ ← →</code></td>
+<td>Shift pattern</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="l-saving--exporting">Saving &amp; Exporting</h3>
+<ol>
+<li>Give the glyph a name (e.g. <code>shirt</code>, <code>num_7</code>, <code>letter_a</code>)</li>
+<li>Select its category (number, letter, outfit, weather, transit, ui, symbol)</li>
+<li>Click <strong>guardar</strong> or press <code>S</code></li>
+<li>Export the full library as <code>glyphfactory_library.json</code> at any time</li>
+<li>Re-import previously exported libraries to keep accumulating glyphs</li>
+</ol>
+<p>The library persists automatically in <code>localStorage</code> between sessions.</p>
+<h2 id="l-features">Features</h2>
+<ul>
+<li>Dot matrix canvas editor with 7 grid sizes (5×5 to 25×25)</li>
+<li>9-color palette based on metro_theme tokens</li>
+<li>Adjustable dot brightness/intensity</li>
+<li>Shift and flip tools</li>
+<li>Per-glyph category tagging and filtering</li>
+<li>Live JSON preview with multi-scale preview strip</li>
+<li>Persistent local library via localStorage</li>
+<li>Export full library or individual glyphs as JSON</li>
+<li>Import and merge JSON libraries</li>
+</ul>
+<h2 id="l-future-features">Future Features</h2>
+<ul>
+<li>Undo / redo history</li>
+<li>Non-square grid support (e.g. 5×9 for tall letters)</li>
+<li>Animation frames (sequence of glyphs)</li>
+<li>PNG export per glyph</li>
+<li>Import PNG/SVG as reference layer</li>
+</ul>
+</div>

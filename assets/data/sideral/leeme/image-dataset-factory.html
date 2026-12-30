@@ -1,0 +1,24 @@
+<pre data-lang="ascii"><code>██╗███╗   ███╗ ██████╗     ███████╗ ██████╗██████╗  █████╗ ██████╗ ███████╗██████╗ 
+██║████╗ ████║██╔════╝     ██╔════╝██╔════╝██╔══██╗██╔══██╗██╔══██╗██╔════╝██╔══██╗
+██║██╔████╔██║██║  ███╗    ███████╗██║     ██████╔╝███████║██████╔╝█████╗  ██████╔╝
+██║██║╚██╔╝██║██║   ██║    ╚════██║██║     ██╔══██╗██╔══██║██╔═══╝ ██╔══╝  ██╔══██╗
+██║██║ ╚═╝ ██║╚██████╔╝    ███████║╚██████╗██║  ██║██║  ██║██║     ███████╗██║  ██║
+╚═╝╚═╝     ╚═╝ ╚═════╝     ╚══════╝ ╚═════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝     ╚══════╝╚═╝  ╚═╝
+
+       by RemLam (@RemiH06)          version 2.4
+</code></pre>
+<h3 id="l-general-description">General Description</h3>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> ONLY WORKS WITH GOOGLE CHROME INSTALLED ON WINDOWS OS, other OS might not be supported even if the webdriver version is changed</span></pre>
+<p>This project creates image datasets using google images as source. Separates them in training and test groups and generates the respective dictionaries for supervised learning.</p>
+<p>For the scraper functions: meaningful changes to this project but kept the basics: <a href="https://github.com/ohyicong/Google-Image-Scraper">https://github.com/ohyicong/Google-Image-Scraper</a>. Fixed as much as possible from it.
+This project bypasses new restrictions for webscraping.</p>
+<p>If you are looking for other image scrapers, JJLimmm has created image scrapers for Gettyimages, Shutterstock, and Bing. <br>
+Visit their repo here: <a href="https://github.com/JJLimmm/Website-Image-Scraper">https://github.com/JJLimmm/Website-Image-Scraper</a></p>
+<h2 id="l-features">Features</h2>
+<ul>
+<li>Scrapes n images from google about custom topics</li>
+<li>Separates each topic in a training set and a test set</li>
+<li>Creates data dictionaries with all the images (train and test)</li>
+<li>50 images about a topic with all its files takes about 15 minutes to download</li>
+<li>Implemented AlexNet to classify the images (experiment)</li>
+</ul>

@@ -1,0 +1,118 @@
+<div>
+<pre data-lang="ascii"><code>████████╗ █████╗ ███╗   ███╗ █████╗ ██╗   ██╗██╗     ██╗███████╗████████╗████████╗ ██████╗ 
+╚══██╔══╝██╔══██╗████╗ ████║██╔══██╗██║   ██║██║     ██║██╔════╝╚══██╔══╝╚══██╔══╝██╔═══██╗
+   ██║   ███████║██╔████╔██║███████║██║   ██║██║     ██║█████╗     ██║      ██║   ██║   ██║
+   ██║   ██╔══██║██║╚██╔╝██║██╔══██║██║   ██║██║██   ██║██╔══╝     ██║      ██║   ██║   ██║
+   ██║   ██║  ██║██║ ╚═╝ ██║██║  ██║╚██████╔╝██║╚█████╔╝███████╗   ██║      ██║   ╚██████╔╝
+   ╚═╝   ╚═╝  ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═╝ ╚════╝ ╚══════╝   ╚═╝      ╚═╝    ╚═════╝ 
+       by RemLam (@RemiH06)          version 2.0
+</code></pre>
+
+<p><img src="https://raw.githubusercontent.com/RemiH06/Tamauijetto/pet/tamagotchi.svg" alt="Tamagotchi" loading="lazy" decoding="async"></p>
+<h2 id="l-resumen">Resumen</h2>
+<h3 id="l-descripción-general">Descripción general</h3>
+<p>Tamauijetto es un tamagotchi que vive de tu actividad en GitHub. Cada push, commit y pull request es comida; con suficiente comida evoluciona por las etapas de su especie, y algunas ramas de evolución se deciden al azar. Si pasa demasiado tiempo sin comer, primero tiene hambre, luego se muere de hambre y al final muere. La siguiente actividad después de su muerte hace nacer un huevo nuevo de la siguiente generación.</p>
+<p>Un workflow de GitHub Actions lo revisa cada hora y publica una tarjeta SVG (piel <code>sherry</code> de iroFactory) en la rama <code>pet</code>, lista para incrustarse en cualquier README.</p>
+<p>La misma especie vive en dos lados: aquí come de GitHub y sale como tarjeta, y en el tema <code>sherry</code> de <a href="https://remih06.github.io/iroFactory/">iroFactory</a> un Tamauijetto camina sobre la terminal de la página y come de lo que hagas ahí. Las reglas del ciclo de vida son las mismas; lo que cambia es la comida.</p>
+<pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> La API de eventos de GitHub solo guarda 90 días y hasta 300 eventos; el estado recuerda lo que ya se comió, así que el workflow tiene que correr seguido.</span>
+<span class="pl-md"><span class="pl-md">-</span> Sin el secreto TAMA_TOKEN solo cuenta la actividad pública.</span>
+<span class="pl-md"><span class="pl-md">-</span> GitHub pausa los workflows programados de un repo sin actividad en 60 días.</span></pre>
+<h2 id="l-installation">Installation</h2>
+<ol>
+<li>
+<p>Clona el repo (Node 20.12 o más reciente, sin dependencias):</p>
+<pre data-lang="shell">git clone https://github.com/RemiH06/Tamauijetto.git
+<span class="pl-c1">cd</span> Tamauijetto</pre>
+</li>
+<li>
+<p>Ajusta <code>tamauijetto.config.json</code>:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user</code></td>
+<td>Usuario de GitHub cuya actividad lo alimenta.</td>
+</tr>
+<tr>
+<td><code>repo</code></td>
+<td><code>null</code> para toda la actividad, o un nombre (<code>Mapo</code> u <code>owner/Mapo</code>) para un solo repo.</td>
+</tr>
+<tr>
+<td><code>species</code></td>
+<td>Archivo de <code>species/</code> sin <code>.json</code> (<code>amphibia</code> o <code>plant</code>).</td>
+</tr>
+<tr>
+<td><code>bornAt</code></td>
+<td><code>null</code> nace ahora; una fecha ISO hace que nazca antes y se coma la actividad desde ahí.</td>
+</tr>
+<tr>
+<td><code>petColor</code></td>
+<td>Token neón que la tarjeta hereda de sherry (<code>lime</code>, <code>cyan</code>, <code>magenta</code>, <code>violet</code>, <code>electric</code>, <code>lavender</code>) o un hex.</td>
+</tr>
+<tr>
+<td><code>detailColor</code></td>
+<td>Igual que <code>petColor</code>, para los píxeles de detalle (<code>*</code>) del sprite.</td>
+</tr>
+<tr>
+<td><code>hours</code></td>
+<td>Horas sin comer para <code>hungry</code>, <code>starving</code> y <code>dead</code>.</td>
+</tr>
+<tr>
+<td><code>food</code></td>
+<td>Comida por <code>push</code>, por <code>commit</code> (máximo <code>commitCap</code> por push), por PR abierto (<code>pullRequest</code>) y por PR mergeado (<code>merge</code>).</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p>Opcional: para contar actividad privada, crea un token personal con lectura de eventos y guárdalo como secreto <code>TAMA_TOKEN</code> del repo.</p>
+</li>
+<li>
+<p>Activa el workflow <code>tamagotchi</code> en la pestaña Actions y córrelo una vez a mano. A partir de ahí corre cada hora.</p>
+</li>
+<li>
+<p>Incrusta la tarjeta donde quieras:</p>
+<pre data-lang="md"><span class="pl-s">![</span>Tamagotchi<span class="pl-s">]</span><span class="pl-s">(</span><span class="pl-corl">https://raw.githubusercontent.com/&lt;usuario&gt;/&lt;repo&gt;/pet/tamagotchi.svg</span><span class="pl-s">)</span></pre>
+</li>
+</ol>
+<h2 id="l-launch-arguments">Launch arguments</h2>
+<p>Para correrlo en local, el token sale de la variable <code>GITHUB_TOKEN</code> o del archivo <code>.secrets</code>.</p>
+<ul>
+<li><code>npm start</code> una pasada real: lee eventos, alimenta y escribe <code>out/pet.json</code> y <code>out/tamagotchi.svg</code>.</li>
+<li><code>npm run preview</code> dibuja en <code>out/preview/</code> una tarjeta por etapa y una por estado de ánimo, sin red. Sirve para diseñar especies.</li>
+</ul>
+<h2 id="l-features">Features</h2>
+<ul>
+<li>Comida por push, commit y pull request, configurable.</li>
+<li>Hambre, agonía y muerte por inactividad; renace como nueva generación.</li>
+<li>Evolución con ramas aleatorias que se deciden una sola vez y quedan guardadas.</li>
+<li>Tarjeta SVG con la piel <code>sherry</code> de iroFactory: neón sobre negro casi puro, scanlines de CRT, modo claro u oscuro según el sistema y animación que respeta <code>prefers-reduced-motion</code>. El glow queda solo en la pantalla (el sprite y la barra de vida); el texto va plano. Los tokens salen de <code>sherry/sherry.css</code>; como GitHub sirve el SVG como <code>&lt;img&gt;</code>, la tarjeta no carga las fuentes del tema (Doto en los títulos de sherry) y cae a la mono local.</li>
+<li>Especies como JSON en <code>species/</code>, todas con el mismo estándar para que las etapas se vean del mismo mundo y el crecimiento se note:
+<ul>
+<li><code>"size": 32</code> y cada etapa en <code>sprites.&lt;etapa&gt;</code> como cuadrícula de 32 filas por 32 caracteres: <code>.</code> vacío, <code>#</code> cuerpo (<code>petColor</code>), <code>*</code> detalle (<code>detailColor</code>).</li>
+<li>Varios cuadros por etapa (<code>frames</code>) con su duración en segundos (<code>timing</code>); así parpadea: el segundo cuadro es el mismo sprite con los ojos cerrados.</li>
+<li>Mismo tamaño de píxel en todas las etapas: el huevo ocupa poco y la forma final llena la pantalla.</li>
+<li>Un rasgo común por linaje: en <code>amphibia</code>, los ojos huecos de 2×2 desde el huevo; en <code>plant</code>, esos mismos ojos y los puntos de detalle en nudos, bayas y pétalos.</li>
+</ul>
+</li>
+<li>La especie se comparte con el tema <code>sherry</code> de iroFactory, donde el Tamauijetto vive sobre la terminal de la página (comandos <code>pet</code>, <code>feed</code> y <code>play</code>, se deja acariciar y aparece en el arranque tipo BIOS):
+<ul>
+<li><code>species/amphibia.json</code> es el mismo archivo que <code>assets/data/sherry/amphibia.json</code> de allá; al redibujar sprites o cambiar etapas hay que copiarlo a los dos lados.</li>
+<li>El puerto web (<code>shared/components/sherry/pet.js</code>) repite el ciclo de vida tal cual (24 h con hambre, 72 agonizando, 168 muerto y renace en la generación siguiente) y solo cambia de qué come: la actividad de la página, un bocado cada 20 s como mucho, <code>feed</code> una vez por minuto y un banquete al cerrar el circuito del taller.</li>
+<li>Allá las ramas de evolución se inclinan por lo que más se usa (regex y JSON llevan a la rana hechicera, terminal y soldadura a la salamandra reina, neón al ajolote astral); aquí siguen siendo puro azar.</li>
+<li>Son vidas aparte: esa guarda su estado en el navegador (<code>sherry:pet</code>), esta en la rama <code>pet</code> del repo.</li>
+</ul>
+</li>
+</ul>
+<h2 id="l-future-features">Future Features</h2>
+<ul>
+<li>Más especies. Hoy hay dos: <code>amphibia</code> (huevo → rana hechicera, salamandra reina o ajolote astral) y <code>plant</code> (semilla → brote → retoño → arbusto o trampa de venus → girasol neón o árbol antiguo).</li>
+</ul>
+<h2 id="l-autoría">Autoría</h2>
+<p>por RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>)</p>
+</div>
