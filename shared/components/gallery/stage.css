@@ -13,7 +13,7 @@
 .st-kicker span { font-family: var(--mono); font-size: 13px; }
 .st-name { font-size: clamp(54px, 7.4vw, 120px); line-height: 1; margin: 10px 0 12px; white-space: nowrap; font-weight: 400; }
 .st-purpose { font: 500 clamp(19px, 1.8vw, 24px)/1.35 var(--serif); }
-.st-pitch { grid-area: pitch; font-size: 17px; line-height: 1.7; max-width: 46ch; }
+.st-pitch { grid-area: pitch; font-size: 17px; line-height: 1.7; max-width: 23em; }
 
 .st-view { grid-area: view; margin: 0; align-self: center; }
 .st-frame {
@@ -37,8 +37,7 @@
 }
 .st-btn:hover { border-color: var(--text2); }
 .st-btn:active { transform: translateY(1px); }
-.st-btn [aria-hidden] { position: relative; top: 1px; }   /* la letra del sistema (gallery.css) asienta 1 px más arriba */
-.st-stop { width: 13px; height: 13px; margin: 0 1px; background: currentColor; }
+.st-stop { position: relative; top: 1px; width: 13px; height: 13px; margin: 0 1px; background: currentColor; }
 .st-btn-solid { background: var(--text); color: var(--bg); border-color: var(--text); }
 .st-btn-solid:hover { background: color-mix(in oklab, var(--text) 86%, var(--t)); }
 .st-btn[aria-pressed="true"] { border-color: var(--t); }

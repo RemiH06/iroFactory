@@ -1,5 +1,19 @@
 /* iroFactory · galería. Concepto: el abanico de la marca. Cada gajo es un
    tema; papel de día, tinta de noche, y el sello en bermellón (朱). */
+/* ── Letras ── Solo el corte latino de Bunny, declarado aquí: su hoja no da unicode-range a la rebanada japonesa y el navegador
+   la baja entera (cerca de 1 MB por peso) aunque el texto sea latino. Un signo fuera de este rango sale en la letra del sistema;
+   si uno debe verse en la fuente, se declara su rebanada con ese carácter, como 色 en travesia.css. */
+@font-face { font-family: 'Shippori Mincho'; font-weight: 500; font-display: swap; src: url(https://fonts.bunny.net/shippori-mincho/files/shippori-mincho-latin-500-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Shippori Mincho'; font-weight: 700; font-display: swap; src: url(https://fonts.bunny.net/shippori-mincho/files/shippori-mincho-latin-700-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Zen Kaku Gothic New'; font-weight: 400; font-display: swap; src: url(https://fonts.bunny.net/zen-kaku-gothic-new/files/zen-kaku-gothic-new-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Zen Kaku Gothic New'; font-weight: 500; font-display: swap; src: url(https://fonts.bunny.net/zen-kaku-gothic-new/files/zen-kaku-gothic-new-latin-500-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Fira Code'; font-weight: 400; font-display: swap; src: url(https://fonts.bunny.net/fira-code/files/fira-code-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
 @property --t { syntax: '<color>'; inherits: true; initial-value: #C84028; }
 
 body.gl {
@@ -47,10 +61,6 @@ body.gl.dark::before { mix-blend-mode: screen; opacity: .35; filter: invert(1); 
 }
 .gl-mode:hover { border-color: var(--text2); }
 .gl-mode:active { transform: translateY(1px); }
-
-/* Zen Kaku no trae ↗ ni ▶, y el CSS de Bunny no da unicode-range a sus rebanadas numeradas: con un signo que falte, el
-   navegador baja las ~120 de ese peso buscándolo. Los íconos van en la letra del sistema. */
-:is(.gl-nav, .st-btn) [aria-hidden] { font-family: sans-serif; }
 
 /* ── Abanico ── */
 .gl-main { position: relative; z-index: 1; padding-top: var(--top); }
