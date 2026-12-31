@@ -9,7 +9,7 @@ import { promisify } from 'node:util';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { USUARIO, PORTAFOLIO, AREAS, CINTURONES, REPOS, SIN_LEEME, VERBOS, RELACIONES } from './curado.js';
+import { USUARIO, PORTAFOLIO, AREAS, CINTURONES, REPOS, SIN_LEEME, VERBOS, RELACIONES, EFECTOS, EFECTO_DE, INSIGNIAS, CONSTELACIONES, BITACORA, NORMA, NORMA_DETALLE } from './curado.js';
 import { FAMILIAS, ALIAS } from './elementos.js';
 import { limpia } from './limpiar.mjs';
 
@@ -60,14 +60,15 @@ function mundo(r, ruta, hijos) {
   const motivo = ruta ? SIN_LEEME[`${r.name}/${ruta}`] : REPOS[r.name]?.sinLeeme;
   if (leeme && motivo) m.motivo = motivo; else if (leeme) { m.doc = `${slug(r.name)}${ruta ? '--' + slug(ruta) : ''}.html`; porBajar.push({ r, ruta, archivo: (ruta ? ruta + '/' : '') + leeme.name, m }); }
   // Lo que se enseña cuando no hay README. De los cursos solo van las carpetas: sus archivos traen nombres de otras personas.
-  if (!m.doc) m.lista = [...sub.map(h => h.name + '/'), ...(REPOS[r.name]?.area === 'escuela' ? [] : arch.map(h => h.name).filter(h => !h.startsWith('.') && !esLeeme(h)))].filter(h => !ARCHIVOS.test(h) && !NOMBRES.test(h)).slice(0, 40);
+  if (!m.doc) m.lista = [...sub.map(h => h.name + '/'), ...(REPOS[r.name]?.area === 'academico' ? [] : arch.map(h => h.name).filter(h => !h.startsWith('.') && !esLeeme(h)))].filter(h => !ARCHIVOS.test(h) && !NOMBRES.test(h)).slice(0, 40);
   return m;
 }
 const repos = publicos.filter(r => REPOS[r.name]).map(r => {
   const c = REPOS[r.name], p = ficha[r.name.toLowerCase()], m = meses[r.name], e = arbol[r.name] || [], hecho = c.hecho || [...new Set([...(p?.lenguajes || []), ...(p?.herramientas || [])])].map(x => ALIAS[x] || x);
   if (!p && !c.area) fallas.push(`${r.name} no está en el portafolio y no tiene área.`); if (!p && !c.hecho) fallas.push(`${r.name} no está en el portafolio y no dice de qué está hecho.`);
   return {
-    nombre: r.name, area: p?.categoria || c.area, dice: c.dice, dentro: c.dentro, estado: r.archived ? 'Archived' : p?.status, fork: r.fork || undefined, rama: r.default_branch, sitio: r.homepage ? r.homepage.replace(/^(?!https?:)/, 'https://') : undefined,
+    nombre: r.name, area: p?.categoria || c.area, dice: c.dice, dentro: c.dentro, autor: c.autor, estado: r.archived ? 'Archived' : p?.status, fork: r.fork || undefined, rama: r.default_branch, sitio: r.homepage ? r.homepage.replace(/^(?!https?:)/, 'https://') : undefined,
+    descrito: !!r.description?.trim() || undefined, licencia: r.license ? r.license.spdx_id === 'NOASSERTION' ? 'propia' : r.license.spdx_id : undefined,
     kb: r.size, primero: [r.created_at.slice(0, 10), m.primero?.slice(0, 10) || '9'].sort()[0], ultimo: r.pushed_at.slice(0, 10), commits: m.total, commits90: m.recientes, meses: Object.fromEntries(Object.entries(m.por).sort()), hecho,
     mundos: [mundo(r, '', e), ...e.filter(x => x.type === 'tree' && !x.name.startsWith('.') && !NOMBRES.test(x.name)).map(d => mundo(r, d.name, d.object?.entries || []))],
   };
@@ -92,6 +93,13 @@ await aLaVez(RELACIONES, 8, async ([a, , b, , prueba, seña]) => {
   const r = publicos.find(x => x.name === a), t = prueba === 'descripción' ? r.description : await crudo(a, r.default_branch, prueba);
   if (!t) return fallas.push(`${a} → ${b}: no existe ${prueba}.`); if (!new RegExp(seña || b, 'i').test(t)) fallas.push(`${a} → ${b}: ${prueba} no nombra a ${seña || b}.`);
 });
+
+// Cada dependencia dice qué pasa si falta la otra, y lo curado a mano solo nombra repositorios que existen.
+const efectoDe = ([a, tipo, b]) => EFECTOS[`${a} > ${b}`] || EFECTO_DE[tipo], pares = new Set(RELACIONES.map(([a, , b]) => `${a} > ${b}`));
+for (const r of RELACIONES) { const e = efectoDe(r); if (!e) fallas.push(`${r[0]} → ${r[2]}: falta su efecto en EFECTOS.`); else if (!['detiene', 'pierde', 'nada'].includes(e[0]) || !e[1]) fallas.push(`${r[0]} → ${r[2]}: efecto «${e[0]}» no reconocido.`); }
+for (const k of Object.keys(EFECTOS)) if (!pares.has(k)) fallas.push(`EFECTOS habla de «${k}», que no es una relación.`);
+for (const c of CONSTELACIONES) for (const [n, frase] of c.paradas) if (!hay.has(n) || !frase) fallas.push(`La constelación «${c.nombre}» pasa por ${n}, que no es público o no tiene frase.`);
+const conCommits = new Set(repos.flatMap(r => Object.keys(r.meses))); for (const m of Object.keys(BITACORA)) if (!conCommits.has(m)) fallas.push(`La bitácora tiene una nota en ${m}, un mes sin commits.`);
 const cinturones = CINTURONES.map(c => ({ ...c })), destinos = new Set([...hay, ...cinturones.map(c => c.id)]);
 for (const r of repos) { if (r.dentro && !destinos.has(r.dentro)) fallas.push(`${r.nombre} está dentro de ${r.dentro}, que no existe.`); if (!AREAS.some(a => a.id === r.area)) fallas.push(`${r.nombre}: el área ${r.area} no existe.`); }
 
@@ -106,7 +114,7 @@ for (let quedan = new Set(usados); quedan.size;) { // coloreo: primero el que ti
 }
 const vez = Array(LUGARES).fill(0), elementos = Object.fromEntries(usados.sort((a, b) => a.localeCompare(b)).map(x => [x, { s: simbolo[x], f: familia[x], x: +((lugar[x] + .5 + (vez[lugar[x]]++ % 5 - 2) * .06) / LUGARES).toFixed(4) }]));
 
-fs.writeFileSync(path.join(aqui, 'universo.json'), JSON.stringify({ usuario: USUARIO, bajado: hoy.toISOString().slice(0, 10), areas: AREAS.filter(a => repos.some(r => r.area === a.id)), cinturones, repos, verbos: VERBOS, relaciones: RELACIONES.map(r => r.slice(0, 5)), insignias: [...insignias].sort(), elementos }));
+fs.writeFileSync(path.join(aqui, 'universo.json'), JSON.stringify({ usuario: USUARIO, bajado: hoy.toISOString().slice(0, 10), areas: AREAS.filter(a => repos.some(r => r.area === a.id)), cinturones, repos, verbos: VERBOS, relaciones: RELACIONES.map(r => [...r.slice(0, 5), ...(efectoDe(r) || ['nada', ''])]), insignias: { ...INSIGNIAS, en: [...insignias].sort() }, constelaciones: CONSTELACIONES, bitacora: BITACORA, norma: { reglas: NORMA, detalle: NORMA_DETALLE }, familias: Object.fromEntries(Object.entries(FAMILIAS).map(([f, [t]]) => [f, t])), elementos }));
 console.log(`${repos.length} repositorios · ${repos.reduce((s, r) => s + r.mundos.length, 0)} mundos · ${fs.readdirSync(carpeta).length} README (${(fs.readdirSync(carpeta).reduce((s, f) => s + fs.statSync(path.join(carpeta, f)).size, 0) / 1024).toFixed(0)} KB) · ${RELACIONES.length} relaciones · ${usados.length} elementos · ${repos.reduce((s, r) => s + r.commits, 0)} commits`);
 for (const a of AREAS) console.log(a.nombre.padEnd(14), repos.filter(r => r.area === a.id).map(r => r.nombre + (r.dentro ? '*' : '')).join(' '));
 if (fallas.length) { console.error('\nPor resolver:\n · ' + fallas.join('\n · ')); process.exitCode = 1; }

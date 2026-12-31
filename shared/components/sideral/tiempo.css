@@ -1,0 +1,7 @@
+/* sideral · máquina del tiempo */
+.tiempo { position: fixed; z-index: 3; left: 516px; right: 236px; bottom: 20px; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 20px; } .tiempo .dice { -webkit-text-stroke: 4px var(--orla); paint-order: stroke fill; } .tiempo output { display: block; font: 30px/1.1 var(--letra); } .tiempo p { margin-top: 2px; font-size: 16px; color: var(--dim); min-height: 1.5em; } 
+.tiempo button { min-height: 36px; min-width: 116px; padding: 5px 14px; border: 1px solid var(--line); background: var(--suelo); font: 16px var(--texto); } .tiempo canvas { grid-column: 1 / -1; display: block; width: 100%; height: 118px; touch-action: none; cursor: ew-resize; background: color-mix(in srgb, var(--bg) 62%, transparent); } .tiempo canvas:focus-visible { outline-offset: 1px; }
+body.leyendo .tiempo { visibility: hidden; } body.con-tiempo .ficha :is(figure, .lazos) { display: none; }
+@media (max-width: 1120px) { .tiempo { left: 28px; bottom: 20px; } body.con-tiempo .ficha { bottom: 206px; } }
+@media (max-width: 760px) { .tiempo { left: 16px; right: 16px; bottom: 66px; } .tiempo output { font-size: 24px; } .tiempo p { font-size: 15px; } .tiempo button { min-width: 104px; } .tiempo canvas { height: 104px; } body.con-tiempo .ficha { bottom: 264px; } body.con-tiempo .ficha :is(p, details) { display: none; } }
+@media (max-height: 480px) { .tiempo { left: 16px; right: 150px; bottom: 10px; } .tiempo canvas { height: 84px; } body.con-tiempo .ficha { display: none; } }

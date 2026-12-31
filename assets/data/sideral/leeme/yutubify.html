@@ -43,6 +43,7 @@
 </li>
 </ol>
 <p>The ZIP of a Spotify playlist also carries an <code>.m3u8</code> with the songs in order, since music players sort them by album.</p>
+<p>Nothing is downloaded twice, and nothing is missing either. A song or video that's repeated in a playlist, or that's in several of them, is downloaded once and the ZIP has it in every place it belongs. The same recording under two Spotify entries (the single and the album) also comes down once, and each one keeps its own album and cover.</p>
 <pre data-lang="diff"><span class="pl-md"><span class="pl-md">-</span> Private playlists and the ones Spotify makes (Today's Top Hits, your mixes) won't work: their API doesn't give them</span></pre>
 <h3 id="l-watch-it-from-your-other-devices">Watch it from your other devices</h3>
 <p>It can run on another Windows machine and be published to your own tailnet with <a href="https://tailscale.com">Tailscale</a>, never to the internet. From there you can save a whole playlist on the device you're using, as one ZIP with all the videos or all the audios, numbered in order. It's built while it downloads, so it takes no extra disk, and an interrupted download can be resumed.</p>

@@ -13,6 +13,18 @@ export const trae = (u, como) => insiste(() => fetch(u).then(r => { if (!r.ok) t
 export const num = n => n.toLocaleString('es-MX'), plural = (n, uno, varios) => `${num(n)} ${n === 1 ? uno : varios}`;
 export const fecha = f => new Date(f + 'T12:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
 
+// Un documento de la página, en Markdown. Lo que no se lee (controles, muestras de color) no pasa.
+export function aMarkdown(raiz) {
+  const limpio = t => t.replace(/\s+/g, ' ').trim(), linea = n => limpio([...n.childNodes].map(x => x.nodeType === 3 ? x.textContent : x.nodeType !== 1 || x.matches('button, canvas, svg, [hidden], [aria-hidden="true"], .sr-only') ? '' : x.tagName === 'A' && !x.hash ? `[${linea(x)}](${x.href})` : x.matches('kbd, code') ? `\`${x.textContent}\`` : x.matches('b, strong') ? `**${linea(x)}**` : x.matches('i, em') ? `*${linea(x)}*` : linea(x)).join(' ').replace(/ ([.,;:)])/g, '$1'));
+  const bloque = n => {
+    if (n.matches('button, canvas, svg, [hidden], [aria-hidden="true"], .sr-only, .sin-md')) return ''; const t = n.tagName, h = /^H([1-6])$/.exec(t); if (h) return `${'#'.repeat(h[1])} ${linea(n)}`; if (t === 'P' || t === 'FIGCAPTION' || t === 'SUMMARY') return t === 'SUMMARY' ? `**${linea(n)}**` : linea(n);
+    if (t === 'UL' || t === 'OL') return [...n.children].map((x, i) => `${t === 'OL' ? `${i + 1}.` : '-'} ${linea(x)}`).join('\n'); if (t === 'BLOCKQUOTE') return [...n.children].map(x => `> ${linea(x)}`).join('\n>\n');
+    if (t === 'DL') { const s = []; for (const x of n.children) x.tagName === 'DT' ? s.push(`- **${linea(x)}:**`) : s[s.length - 1] += ` ${linea(x)}`; return s.join('\n'); }
+    if (t === 'TABLE') { const f = [...n.rows].map(r => `| ${[...r.cells].map(c => linea(c) || ' ').join(' | ')} |`); f.splice(1, 0, `|${'---|'.repeat(n.rows[0].cells.length)}`); return f.join('\n'); } return [...n.children].map(bloque).filter(Boolean).join('\n\n');
+  };
+  return bloque(raiz);
+}
+
 // El modo cambia como se revela una placa: el cielo empieza de inmediato y la página se viste a media pasada (`ESPERA`).
 const ESPERA = 620, GUARDA = 'sideral-modo';
 export function modos({ boton, alCielo, alVestir }) {

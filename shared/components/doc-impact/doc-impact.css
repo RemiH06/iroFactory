@@ -1,0 +1,10 @@
+/* Doc Impact · qué se cae si algo se apaga. Variables de doc-prose. La marca de cada renglón es un eclipse: total, parcial o ninguno. */
+.doc-imp-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 1.2em 0 .8em; }
+.doc-imp-pick label { display: flex; flex: 1 1 260px; min-width: 0; align-items: center; gap: 12px; } .doc-imp-pick select { flex: 1; min-width: 0; min-height: 44px; font: inherit; color: var(--_ink); background: var(--_surface); border: 1px solid var(--_line); border-radius: var(--_r); padding: 7px 10px; }
+.doc-imp-pick button { min-height: 44px; padding: 6px 14px; font: inherit; color: var(--_ink); background: none; border: 1px solid var(--_line); border-radius: var(--_r); cursor: pointer; }
+.doc .doc-imp-sum { font-size: 1.12em; } .doc-imp-sum:empty { display: none; }
+.doc .doc-imp-list { list-style: none; margin: 0 0 1.2em; padding: 0; } .doc .doc-imp-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 12px; padding: 7px 0; border-bottom: 1px solid color-mix(in srgb, var(--_line) 55%, transparent); max-width: none; }
+.doc-imp-list li::before { content: ''; grid-row: 1 / 3; width: 16px; height: 16px; margin-top: 8px; border: 1.5px solid var(--_accent); border-radius: 50%; background: linear-gradient(90deg, var(--_accent) 50%, transparent 50%); } .doc-imp-list.is-stops li::before { background: var(--_accent); } .doc-imp-list.is-none li::before { background: none; border-color: var(--_muted); }
+.doc .doc-imp-list.is-start li { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; } .doc-imp-list.is-start li::before { display: none; }
+.doc-imp-list button { justify-self: start; min-height: 28px; padding: 2px 0; font: inherit; font-family: var(--_head); font-size: 1.15em; line-height: 1.25; text-align: left; color: var(--_ink); background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; } .doc-imp-list button:hover { color: var(--_accent); } .doc-imp-list span { color: var(--_muted); line-height: 1.45; }
+.doc .doc-imp-plan { margin: 0; padding-left: 1.5em; } .doc .doc-imp-plan li { margin: .4em 0; }

@@ -14,11 +14,12 @@ body { background: var(--bg); color: var(--text); font: 15px/1.5 var(--texto); }
 button { font: inherit; color: var(--text); background: none; border: 0; min-height: 28px; cursor: pointer; } button:hover { text-decoration: underline; text-underline-offset: 3px; } :focus-visible { border-radius: 0; }
 
 #cielo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; } #cielo.arrastra { cursor: grabbing; } #cielo.apunta { cursor: pointer; } #cielo:focus-visible { outline-offset: -3px; }
-#ruta { position: fixed; z-index: 3; left: 28px; top: 20px; display: flex; flex-wrap: wrap; align-items: center; max-width: calc(100vw - 56px); font: 16px/1.3 var(--letra); -webkit-text-stroke: 3px var(--orla); paint-order: stroke fill; }
+#ruta { position: fixed; z-index: 3; left: 28px; top: 20px; display: flex; flex-wrap: wrap; align-items: center; max-width: calc(100vw - 440px); font: 16px/1.3 var(--letra); -webkit-text-stroke: 3px var(--orla); paint-order: stroke fill; }
 #ruta button { color: var(--dim); padding: 4px 0; } #ruta button:last-child { color: var(--text); } #ruta button + button::before { content: '›'; margin: 0 10px; color: var(--dim); }
-#modo { position: fixed; z-index: 3; right: 28px; bottom: 26px; min-height: 36px; min-width: 64px; padding: 5px 12px; border: 1px solid var(--line); background: var(--suelo); font: 15px var(--texto); } body.leyendo #modo { visibility: hidden; }
+#mandos { position: fixed; z-index: 4; right: 28px; top: 16px; display: flex; border: 1px solid var(--line); background: var(--suelo); } #mandos button { min-height: 36px; padding: 5px 14px; font: 16px var(--letra); } #mandos button + button { border-left: 1px solid var(--line); } #mandos #modo { min-width: 72px; } #mandos button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--accent); } #mandos button:focus-visible { outline-offset: -3px; }
+.sin-cielo > :not(#catalogo, #mandos, #cuaderno) { display: none !important; } .sin-cielo #mandos { z-index: 6; } .sin-cielo #mandos button:not(#modo, #abre-cuaderno) { display: none; }
 #aviso { position: fixed; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; font: 22px var(--letra); color: var(--dim); pointer-events: none; }
 @media (max-width: 760px) {
   #ruta { left: 16px; top: 10px; font-size: 15px; flex-wrap: nowrap; max-width: calc(100vw - 32px); } #ruta button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #ruta button:first-child { flex-shrink: 0; } #ruta button + button::before { margin: 0 6px; }
-  #modo { right: 16px; bottom: 14px; }
+  #mandos { left: 16px; right: 16px; top: auto; bottom: 12px; } #mandos button { flex: 1 1 auto; min-height: 42px; padding: 5px 6px; } .sin-cielo #mandos { left: auto; } body.leyendo #mandos { left: 0; right: 0; bottom: 0; border-width: 1px 0 0; }
 }

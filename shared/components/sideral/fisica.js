@@ -19,17 +19,19 @@ export const mundoEs = (m, asteroide) => { const que = asteroide ? 'asteroide' :
 
 // ── Lo mismo, en palabras ──
 export const ESTADOS = { Concluded: 'Concluido', 'In progress': 'En curso', 'Stand by': 'En pausa', Discontinued: 'Descontinuado', Archived: 'Archivado' };
-const FORMA = { barrada: ['Galaxia espiral barrada', 'La barra indica que un solo repositorio ocupa más de tres cuartas partes del tamaño del área.'], espiral: ['Galaxia espiral', 'El tamaño del área se reparte entre varios repositorios.'], vieja: ['Galaxia vieja con anillo de polvo', 'Más de la mitad de sus repositorios lleva más de 90 días sin cambios.'], irregular: ['Galaxia irregular', 'Es la forma de las áreas con tres repositorios o menos.'] };
-const MUNDO = { agua: 'Mundo de agua: es la raíz del repositorio y aquí está su README.', roca: 'Mundo de roca: contiene sobre todo código.', gas: 'Gigante de gas: contiene sobre todo datos.', hielo: 'Mundo de hielo: contiene sobre todo documentos e imágenes.' };
+export const FORMA = { barrada: ['Galaxia espiral barrada', 'La barra indica que un solo repositorio ocupa más de tres cuartas partes del tamaño del área.'], espiral: ['Galaxia espiral', 'El tamaño del área se reparte entre varios repositorios.'], vieja: ['Galaxia vieja con anillo de polvo', 'Más de la mitad de sus repositorios lleva más de 90 días sin cambios.'], irregular: ['Galaxia irregular', 'Es la forma de las áreas con tres repositorios o menos.'] };
+export const MUNDO = { agua: 'Mundo de agua: es la raíz del repositorio y aquí está su README.', roca: 'Mundo de roca: contiene sobre todo código.', gas: 'Gigante de gas: contiene sobre todo datos.', hielo: 'Mundo de hielo: contiene sobre todo documentos e imágenes.' };
 const cuenta = e => [e.archivos && plural(e.archivos, 'archivo', 'archivos'), e.subs && plural(e.subs, 'carpeta', 'carpetas')].filter(Boolean).join(' y ');
-const ritmo = r => `${r.commits90 ? `${plural(r.commits90, 'commit', 'commits')} en los últimos 90 días.` : r.dias > APAGADA ? '' : 'Sin commits en los últimos 90 días.'} El último cambio es del ${fecha(r.ultimo)}.`.trim();
+const ritmo = (r, en) => en ? `${en.commits90 >= .5 ? `${plural(Math.round(en.commits90), 'commit', 'commits')} en los 90 días anteriores.` : en.dias > APAGADA ? '' : 'Sin commits en los 90 días anteriores.'}`.trim() : `${r.commits90 ? `${plural(r.commits90, 'commit', 'commits')} en los últimos 90 días.` : r.dias > APAGADA ? '' : 'Sin commits en los últimos 90 días.'} El último cambio es del ${fecha(r.ultimo)}.`.trim();
 // Qué es el lugar (`dice`) y cómo se lee lo que se ve (`lee`).
-export function texto(n) {
-  if (n.tipo === 'universo') return { dice: `${num(n.cuantos)} repositorios públicos en ${n.hijos.length} áreas.`, lee: 'Cada galaxia es un área y cada estrella con nombre es un repositorio.' };
+export function texto(n, cuando = null) { // cuando: una fecha de la máquina del tiempo, o nada si es hoy
+  if (cuando !== null && n.nac === 0) return { dice: n.tipo === 'area' ? 'A esta fecha todavía no tenía repositorios.' : `Todavía no existía. ${n.repo ? `Nació el ${fecha(n.repo.primero)}.` : ''}`, lee: '' };
+  if (n.tipo === 'universo') return { dice: cuando === null ? `${num(n.cuantos)} repositorios públicos en ${n.hijos.length} áreas.` : 'Así estaba el ecosistema en esa fecha.', lee: 'Cada galaxia es un área y cada estrella con nombre es un repositorio.' };
+  if (n.tipo === 'area' && cuando !== null) return { dice: n.dice, lee: `Tenía ${plural(n.repos.filter(r => r.nace <= cuando).length, 'repositorio', 'repositorios')} de los ${n.repos.length} que tiene hoy.` };
   if (n.tipo === 'area') { const [a, b] = FORMA[n.forma.tipo], v = n.repos.filter(r => r.commits90).length; return { dice: n.dice, lee: `${a} con ${plural(n.repos.length, 'repositorio', 'repositorios')}. ${v} ${v === 1 ? 'tiene' : 'tienen'} cambios en los últimos 90 días. ${b}` }; }
   if (n.cinturon) return { dice: n.cinturon.dice, lee: `Enana marrón: el curso no tiene repositorio propio, así que no brilla. Cada asteroide es una de sus ${n.hijos.length} entregas.` };
   const r = n.repo;
-  if (n.tipo === 'sistema') { const c = clase(r); return { dice: r.dice, lee: `${c === 'enana blanca' ? 'Enana blanca: lleva más de dos años sin cambios.' : `Estrella de clase ${c}.`} ${ritmo(r)}` }; }
+  if (n.tipo === 'sistema') { const en = n.ahora, c = clase(en || r); return { dice: r.dice, lee: `${c === 'enana blanca' ? 'Enana blanca: lleva más de dos años sin cambios.' : `Estrella de clase ${c}.`} ${ritmo(r, en)}` }; }
   if (n.asteroide) return { dice: r.dice, lee: `Asteroide: es una parte de ${n.padre.nombre} con repositorio propio. ${ritmo(r)}` };
   const e = n.es, c = cuenta(e); return { dice: `${MUNDO[e.que]}${c ? ` Tiene ${c}${e.anillo ? '; las carpetas forman sus anillos' : ''}.` : ''}`, lee: '' };
 }

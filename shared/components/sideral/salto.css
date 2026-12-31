@@ -1,0 +1,8 @@
+/* sideral · buscador del salto */
+.salto { position: fixed; inset: 0; margin: 13vh auto auto; width: min(620px, calc(100vw - 32px)); max-height: 74vh; padding: 0; border: 1px solid var(--line); background: var(--suelo); color: var(--text); overflow: hidden; } .salto[open] { display: flex; flex-direction: column; }
+.salto::backdrop { background: color-mix(in srgb, var(--bg) 58%, transparent); }
+.salto form { display: flex; align-items: center; border-bottom: 1px solid var(--line); } .salto input { flex: 1; min-width: 0; padding: 16px 20px; border: 0; background: none; color: var(--text); font: 26px/1.2 var(--letra); outline: none; } .salto input::placeholder { color: var(--dim); opacity: 1; font-style: italic; } .salto form button { padding: 8px 20px; color: var(--dim); }
+.salto form:focus-within { box-shadow: inset 0 -1px var(--accent); }
+.salto ul { list-style: none; margin: 0; padding: 6px 0; overflow: auto; overscroll-behavior: contain; } .salto li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 18px; padding: 8px 20px; cursor: pointer; } .salto li b { font: 400 20px/1.3 var(--letra); min-width: 0; overflow-wrap: anywhere; } .salto li span { font-size: 15px; color: var(--dim); } .salto li.es { background: var(--papel2); } .salto li.es b { color: var(--accent); }
+.salto p { padding: 6px 20px 20px; color: var(--dim); font-size: 16px; } .salto p:empty { display: none; }
+@media (max-width: 760px) { .salto { margin-top: 10px; max-height: calc(100dvh - 20px); } .salto input { font-size: 22px; padding: 14px 16px; } .salto form button { padding: 8px 16px; } .salto li { padding: 10px 16px; } }

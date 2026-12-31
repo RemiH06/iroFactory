@@ -1,8 +1,8 @@
 // sideral · trozos de sombreador que comparten las piezas del cielo, y las dos texturas 3D de ruido y de cráteres:
 // se dibujan una vez y se repiten; rojo es la altura y el resto, su pendiente.
 export const RAYO = /* glsl */`
-  uniform mat3 uGira; uniform vec2 uTan, uRes; // de la pantalla a la dirección en el espacio
-  vec3 rayo() { return normalize(uGira * vec3((gl_FragCoord.xy / uRes * 2. - 1.) * uTan, -1.)); }`;
+  uniform mat3 uGira; uniform vec2 uTan, uRes, uCorre; // de la pantalla a la dirección en el espacio
+  vec3 rayo() { return normalize(uGira * vec3((gl_FragCoord.xy / uRes * 2. - 1. - uCorre) * uTan, -1.)); }`;
 export const BASE = /* glsl */`
   void base(vec3 e, out vec3 x, out vec3 y) { x = normalize(cross(abs(e.z) < .9 ? vec3(0., 0., 1.) : vec3(1., 0., 0.), e)); y = cross(e, x); }`;
 export const LLENA = /* glsl */`out vec2 vUv; void main() { vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }`;

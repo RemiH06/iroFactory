@@ -7,12 +7,13 @@ import * as B from './glsl-base.js';
 import * as C from './glsl-cuerpos.js';
 import * as A from './glsl-galaxias.js';
 import * as S from './glsl-sistema.js';
+import * as H from './glsl-hilos.js';
 import * as R from './glsl-revelado.js';
-const G = { ...B, ...C, ...A, ...S, ...R };
+const G = { ...B, ...C, ...A, ...S, ...H, ...R };
 THREE.ColorManagement.enabled = false;
 
 const CARAS = [[0, 0, -1, 0, -1, 0, 1, 0, 0], [0, 0, 1, 0, -1, 0, -1, 0, 0], [1, 0, 0, 0, 0, 1, 0, 1, 0], [1, 0, 0, 0, 0, -1, 0, -1, 0], [1, 0, 0, 0, -1, 0, 0, 0, 1], [-1, 0, 0, 0, -1, 0, 0, 0, -1]];
-const NIVELES = 6, GRANOS = 9000;
+const NIVELES = 6, GRANOS = 9000, HILOS = 48, TRAZOS = 2400;
 
 export async function creaCielo(canvas, { max, galaxias, carpeta }) {
   const bajadas = galaxias.map(g => insiste(() => new THREE.TextureLoader().loadAsync(`${carpeta}${g.id}.webp`))); // las galaxias bajan mientras la tarjeta se prepara
@@ -20,8 +21,8 @@ export async function creaCielo(canvas, { max, galaxias, carpeta }) {
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; /* el revelado ya escribe el color final */ renderer.autoClear = false; renderer.setClearColor(0x000000, 0);
   canvas.addEventListener('webglcontextrestored', () => location.reload()); // si el sistema le quita la tarjeta a la página, se vuelve a empezar
   const camara = new THREE.PerspectiveCamera(45, 1, .1, 10), escena = new THREE.Scene(), vista = new THREE.Matrix3(), gira = new THREE.Matrix3(), m4 = new THREE.Matrix4(), qi = new THREE.Quaternion();
-  const u = v => ({ value: v }), tan = u(new THREE.Vector2()), res = u(new THREE.Vector2());
-  const comun = { uVista: u(vista), uGira: u(gira), uTan: tan, uRes: res, uF: u(1), uPx: u(1), uT: u(0), uDia: u(0) };
+  const u = v => ({ value: v }), tan = u(new THREE.Vector2()), res = u(new THREE.Vector2()), corre = u(new THREE.Vector2());
+  const comun = { uVista: u(vista), uGira: u(gira), uTan: tan, uRes: res, uCorre: corre, uF: u(1), uPx: u(1), uT: u(0), uDia: u(0) };
   const triangulo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const plano = new THREE.PlaneGeometry(2, 2);
   const tela = (vertexShader, fragmentShader, uniforms, mezcla) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, side: THREE.DoubleSide, transparent: !!mezcla, vertexShader, fragmentShader, uniforms, ...(mezcla ? { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: mezcla === 'suma' ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor } : { blending: THREE.NoBlending }) });
@@ -29,7 +30,7 @@ export async function creaCielo(canvas, { max, galaxias, carpeta }) {
   const pinta = (mat, destino = null, capa = 0) => { pasada.material = mat; renderer.setRenderTarget(destino, capa); renderer.render(sola, camara); };
 
   // Todos los sombreadores se mandan a compilar juntos: la tarjeta los trabaja en paralelo y, al usarlos, ya están (Three reconoce el mismo código).
-  { const previos = new THREE.Scene(); for (const [v, f] of [[G.LLENA, G.RUIDO], [G.LLENA, G.CRATER], [G.LLENA, G.BANDA], [G.VERT_CUERPO, G.FRAG_CUERPO], [G.VERT_GALAXIA, G.FRAG_GALAXIA], [G.LLENA, G.FRAG_CASCARA], [G.LLENA, G.REVELA], [G.LLENA, G.FRAG_FONDO], [G.VERT_LEJOS, G.FRAG_GRANO], [G.VERT_LEJOS, G.FRAG_HONDO], [G.VERT_GRANO, G.FRAG_GRANO], [G.VERT_ORBITA, G.FRAG_ORBITA], [G.VERT_POLVO, G.FRAG_GRANO], [G.LLENA, G.BAJA], [G.LLENA, G.SUBE]]) previos.add(new THREE.Mesh(triangulo, tela(v, f, {}))); renderer.compile(previos, camara); }
+  { const previos = new THREE.Scene(); for (const [v, f] of [[G.LLENA, G.RUIDO], [G.LLENA, G.CRATER], [G.LLENA, G.BANDA], [G.VERT_CUERPO, G.FRAG_CUERPO], [G.VERT_GALAXIA, G.FRAG_GALAXIA], [G.LLENA, G.FRAG_CASCARA], [G.LLENA, G.REVELA], [G.LLENA, G.FRAG_FONDO], [G.VERT_LEJOS, G.FRAG_GRANO], [G.VERT_LEJOS, G.FRAG_HONDO], [G.VERT_GRANO, G.FRAG_GRANO], [G.VERT_ORBITA, G.FRAG_ORBITA], [G.VERT_POLVO, G.FRAG_GRANO], [G.VERT_HILO, G.FRAG_HILO], [G.VERT_TRAZO, G.FRAG_TRAZO], [G.LLENA, G.BAJA], [G.LLENA, G.SUBE]]) previos.add(new THREE.Mesh(triangulo, tela(v, f, {}))); renderer.compile(previos, camara); }
 
   // ── Una sola vez: ruido, cráteres y la franja de la galaxia vista desde adentro ──
   const LADO = 64, hornea3 = frag => { const t = new THREE.WebGL3DRenderTarget(LADO, LADO, LADO, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }); t.texture.wrapS = t.texture.wrapT = t.texture.wrapR = THREE.RepeatWrapping; const m = tela(G.LLENA, frag, { uZ: u(0) }); for (let i = 0; i < LADO; i++) { m.uniforms.uZ.value = (i + .5) / LADO; pinta(m, t, i); } m.dispose(); return t.texture; };
@@ -69,6 +70,14 @@ export async function creaCielo(canvas, { max, galaxias, carpeta }) {
   const granos = new Float32Array(GRANOS * 4); for (let i = 0; i < GRANOS; i++) granos.set([azar(), Math.min(1, Math.max(0, .5 + normal() * .21)), Math.min(1, Math.max(0, .5 + normal() * .2)), azar()], i * 4);
   const aG = new THREE.BufferAttribute(granos, 4), polvo = pon(new THREE.BufferGeometry().setAttribute('position', aG).setAttribute('aG', aG), tela(G.VERT_POLVO, G.FRAG_GRANO, { ...comun, uCentro: orbitas.material.uniforms.uCentro, uLado: orbitas.material.uniforms.uLado, uAncho: u(new THREE.Vector2(.5, 1)), uAlfa: u(0) }, 'suma'), 5.5, THREE.Points); 
 
+  // ── Hilos y trazos del salto ──
+  const instancia = (n, t, uso) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * t), t); a.setUsage(uso); return a; }, cinta = new THREE.InstancedBufferGeometry(), PASOS = 112;
+  { const p = new Float32Array((PASOS + 1) * 6), ix = []; for (let i = 0; i <= PASOS; i++) { p.set([i / PASOS, -1, 0, i / PASOS, 1, 0], i * 6); if (i < PASOS) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } cinta.setAttribute('position', new THREE.BufferAttribute(p, 3)); cinta.setIndex(ix); }
+  const puntas = ['aA', 'aB', 'aC', 'aE'].map(n => { const a = instancia(HILOS, 3, THREE.DynamicDrawUsage); cinta.setAttribute(n, a); return a; }), aH = instancia(HILOS, 4, THREE.DynamicDrawUsage), aI = instancia(HILOS, 2, THREE.DynamicDrawUsage); cinta.setAttribute('aH', aH); cinta.setAttribute('aI', aI);
+  const madeja = pon(cinta, tela(G.VERT_HILO, G.FRAG_HILO, { ...comun, uTexto: u(new THREE.Vector4()) }, 'suma'), 5.2);
+  const tubo = new THREE.InstancedBufferGeometry(), aT = instancia(TRAZOS, 4, THREE.StaticDrawUsage); tubo.setAttribute('position', plano.getAttribute('position')); tubo.setIndex(plano.getIndex()); for (let i = 0; i < TRAZOS; i++) aT.setXYZW(i, azar(), azar() ** .7, azar(), azar()); tubo.setAttribute('aT', aT); tubo.instanceCount = TRAZOS;
+  const trazos = pon(tubo, tela(G.VERT_TRAZO, G.FRAG_TRAZO, { ...comun, uEje: u(new THREE.Vector3(0, 0, -1)), uFuerza: u(0), uAvance: u(0), uLargo: u(0) }, 'suma'), 5.4);
+
   // ── Astros y mundos ──
   const cuadro = new THREE.InstancedBufferGeometry(); cuadro.setAttribute('position', plano.getAttribute('position')); cuadro.setIndex(plano.getIndex());
   const attr = (n, t) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * t), t); a.setUsage(THREE.DynamicDrawUsage); cuadro.setAttribute(n, a); return a; };
@@ -82,7 +91,7 @@ export async function creaCielo(canvas, { max, galaxias, carpeta }) {
   const lineal = n => { const c = new THREE.Color(n); return new THREE.Vector3(...[c.r, c.g, c.b].map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); }, crudo = n => { const c = new THREE.Color(n); return new THREE.Vector3(c.r, c.g, c.b); };
 
   // Se dibuja todo una vez en un búfer diminuto: así cada sombreador se compila aquí y no a medio vuelo.
-  { const v = escena.children.map(o => o.visible); escena.children.forEach(o => o.visible = true); cascara.material.uniforms.uFuerza.value = orbitas.material.uniforms.uAlfa.value = polvo.material.uniforms.uAlfa.value = 1; cascara.material.uniforms.uCentro.value.set(0, 0, -2); cuadro.instanceCount = 1; renderer.setRenderTarget(luz); renderer.render(escena, camara); pinta(baja, glow[0]); pinta(sube, glow[1]); pinta(revela, glow[2]); escena.children.forEach((o, i) => o.visible = v[i]); cascara.material.uniforms.uFuerza.value = orbitas.material.uniforms.uAlfa.value = polvo.material.uniforms.uAlfa.value = 0; }
+  { const v = escena.children.map(o => o.visible); escena.children.forEach(o => o.visible = true); cascara.material.uniforms.uFuerza.value = orbitas.material.uniforms.uAlfa.value = polvo.material.uniforms.uAlfa.value = 1; cascara.material.uniforms.uCentro.value.set(0, 0, -2); cuadro.instanceCount = cinta.instanceCount = 1; renderer.setRenderTarget(luz); renderer.render(escena, camara); pinta(baja, glow[0]); pinta(sube, glow[1]); pinta(revela, glow[2]); escena.children.forEach((o, i) => o.visible = v[i]); cascara.material.uniforms.uFuerza.value = orbitas.material.uniforms.uAlfa.value = polvo.material.uniforms.uAlfa.value = 0; }
 
   return {
     camara, estrellas: () => Promise.all(mapas.map(bajaEstrellas)), polvo: polvo.material.uniforms, orbitas: orbitas.material.uniforms, cascara: cascara.material.uniforms, mapas, renderer, revela: revela.uniforms, luces: { fondo: fondo.material.uniforms, campo: campo.material.uniforms, hondo: hondo.material.uniforms },
@@ -92,14 +101,16 @@ export async function creaCielo(canvas, { max, galaxias, carpeta }) {
       tan.value.set(t * w / h, t); revela.uniforms.uTodo.value.set(W, H); revela.uniforms.uPx.value = dpr * Math.min(1.25, Math.max(.8, Math.min(w, h * 1.6) / 1400)); cuerpos.material.uniforms.uLargo.value = Math.min(1.25, Math.max(.5, Math.min(w, h) / 730)); luz.setSize(W, H); glow.forEach((g, i) => g.setSize(Math.max(2, W >> i + 1), Math.max(2, H >> i + 1)));
     },
     // lista ya relativa a la cámara y ordenada de lejos a cerca; `lugar(g, c)` pone en c el centro relativo de la galaxia y devuelve su radio
-    dibuja({ lista, n, q, k, modo, reloj, suelo, tapado, dentro, lugar, fuerza, parte }) {
-      const lw = Math.round(luz.width * parte), lh = Math.round(luz.height * parte); res.value.set(lw, lh); comun.uF.value = lh / 2 / tan.value.y; comun.uPx.value = revela.uniforms.uPx.value * parte; revela.uniforms.uParte.value = parte; // en movimiento se usa solo una parte del búfer
+    dibuja({ centro: eje, lista, n, q, k, modo, reloj, suelo, tapado, dentro, lugar, fuerza, parte, hilos, salto, texto }) {
+      const lw = Math.round(luz.width * parte), lh = Math.round(luz.height * parte); res.value.set(lw, lh); comun.uF.value = lh / 2 / tan.value.y; corre.value.set(...eje); camara.projectionMatrix.elements[8] = -eje[0]; camara.projectionMatrix.elements[9] = -eje[1]; /* el centro de lo que se ve, de −1 a 1 */ comun.uPx.value = revela.uniforms.uPx.value * parte; revela.uniforms.uParte.value = parte; // en movimiento se usa solo una parte del búfer
       for (let i = 0; i < n; i++) { const o = lista[i]; centro.setXYZ(i, o.x, o.y, o.z); sol.setXYZ(i, o.sx, o.sy, o.sz); datos.setXYZW(i, o.r, o.b, o.alfa, o.tipo); piel.setXYZW(i, o.p0, o.p1, o.p2, o.p3); }
       for (const a of [centro, sol, datos, piel]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
       cuadro.instanceCount = n; gira.setFromMatrix4(m4.makeRotationFromQuaternion(q)); vista.setFromMatrix4(m4.makeRotationFromQuaternion(qi.copy(q).invert()));
       comun.uT.value = reloj; comun.uDia.value = modo; cuerpos.material.uniforms.uSuelo.value = suelo; revela.uniforms.uModo.value = modo; fondo.material.uniforms.uFuerza.value = dentro; fondo.visible = dentro > .003;
       campo.material.uniforms.uFuerza.value = dentro; campo.visible = dentro > .003; hondo.material.uniforms.uFuerza.value = 1 - .9 * dentro;
       for (const m of mapas) { const dom = lugar(m.g, m.c), D = m.c.length(), px = dom / D * comun.uF.value, f = m.fuerza.value = fuerza(m.g); m.disco.visible = f > .004; m.disco.material.uniforms.uR.value = dom * m.g.margen; m.disco.renderOrder = 2 - D * 1e-4 / k * 1e-2; m.grano.visible = m.n > 1 && f > .004 && px > 34; m.grano.material.uniforms.uDom.value = dom * 1.3; m.grano.material.uniforms.uK.value = k; m.grano.geometry.setDrawRange(0, Math.min(m.n, px * 15 | 0)); }
+      madeja.visible = hilos.length > 0; { const e = lh / canvas.clientHeight; madeja.material.uniforms.uTexto.value.set(texto[0] * e, lh - texto[3] * e, texto[2] * e, lh - texto[1] * e); } cinta.instanceCount = hilos.length; if (hilos.length) { hilos.forEach((h, i) => { puntas.forEach((a, j) => a.setXYZ(i, ...h.P[j])); aH.setXYZW(i, h.k, h.sentido, h.fuerza, h.f); aI.setXY(i, h.dom, h.fase); }); for (const a of [...puntas, aH, aI]) { a.clearUpdateRanges(); a.addUpdateRange(0, hilos.length * a.itemSize); a.needsUpdate = true; } }
+      trazos.visible = salto.fuerza > .004; if (trazos.visible) { const t = trazos.material.uniforms; t.uFuerza.value = salto.fuerza; t.uAvance.value = salto.avance; t.uLargo.value = salto.largo; t.uEje.value.copy(salto.eje); }
       orbitas.visible = orbitas.material.uniforms.uAlfa.value > .004; polvo.visible = polvo.material.uniforms.uAlfa.value > .004; cascara.visible = cascara.material.uniforms.uFuerza.value > .004;
       const alto = tapado ? Math.ceil(lh * .54) : lh; luz.viewport.set(0, 0, lw, lh); luz.scissorTest = true; luz.scissor.set(0, lh - alto, lw, alto); // en el suelo, el README tapa lo de abajo
       renderer.setRenderTarget(luz); renderer.clear(); renderer.render(escena, camara);

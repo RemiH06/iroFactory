@@ -1,0 +1,12 @@
+/* sideral · astrolabio */
+.astrolabio { position: fixed; z-index: 3; right: 22px; bottom: 14px; width: 186px; transition: opacity .35s; } .astrolabio svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: none; cursor: grab; } .astrolabio svg:active { cursor: grabbing; }
+.astrolabio :is(circle, path) { fill: none; stroke: var(--text); vector-effect: non-scaling-stroke; } .astrolabio .mater { fill: color-mix(in srgb, var(--bg) 66%, transparent); stroke-width: 1.3px; } .astrolabio .trono { stroke-width: 1.3px; fill: color-mix(in srgb, var(--bg) 66%, transparent); } .astrolabio .limbo { stroke-width: .8px; opacity: .75; }
+.astrolabio .lamina { opacity: .3; } .astrolabio .lamina * { stroke-width: .7px; } .astrolabio .lamina .horizonte { stroke-width: 1.4px; }
+.astrolabio .red { transform-origin: 0 0; will-change: transform; } .astrolabio .ecliptica { stroke-width: 1.2px; } .astrolabio .ecliptica.fina { stroke-width: .6px; opacity: .7; } .astrolabio .llama { fill: var(--bg); stroke-width: 1.1px; transition: fill .2s; } .astrolabio .llama.es { fill: var(--accent); stroke: var(--accent); } .astrolabio .llama.sobre { fill: var(--text); }
+.astrolabio .repos circle { fill: var(--text); stroke: none; } .astrolabio .aqui circle { stroke: var(--accent); stroke-width: 1.6px; } .astrolabio .aqui circle:last-child { fill: var(--accent); }
+.astrolabio .regla-fija { stroke-width: .8px; opacity: .55; } .astrolabio .eje { fill: var(--text); }
+.astrolabio output { position: absolute; right: 0; bottom: 100%; margin-bottom: 2px; font: 17px/1.2 var(--letra); white-space: nowrap; -webkit-text-stroke: 3px var(--orla); paint-order: stroke fill; }
+body.leyendo .astrolabio { visibility: hidden; }
+@media (max-height: 640px) { .astrolabio { width: 138px; } }
+@media (max-width: 760px), (max-height: 480px) { .astrolabio { width: 92px; left: 12px; right: auto; top: 44px; bottom: auto; } .astrolabio output { display: none; } .astrolabio :is(.lamina, .repos) { display: none; } body:not([data-nivel]) .astrolabio, body[data-nivel="universo"] .astrolabio { opacity: 0; pointer-events: none; } }
+@media (max-height: 480px) { .astrolabio { top: 56px; left: 24px; } }

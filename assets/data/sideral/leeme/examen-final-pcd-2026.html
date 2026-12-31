@@ -1,0 +1,488 @@
+<div><pre data-lang="text"><code> ___ _____ _____ ____   ___
+|_ _|_   _| ____/ ___| / _ \
+ | |  | | |  _| \___ \| | | |
+ | |  | | | |___ ___) | |_| |
+|___| |_| |_____|____/ \___/
+</code></pre>
+<h1 id="l--examen-final--del-mensaje-al-modelo">🎓 Examen final · Del mensaje al modelo</h1>
+<p><strong>Nimbo Labs · Proyecto Nimbo SMS · Clasificación de mensajes</strong></p>
+<p><strong>📅 Fechas clave</strong></p>
+<ul>
+<li><strong>Asignación:</strong> 4 de noviembre de 2026.</li>
+<li><strong>Entrega:</strong> 11 de noviembre de 2026, <strong>19:55</strong>, hora de Ciudad de México, por Canvas.</li>
+<li><strong>Sustentación:</strong> 11 de noviembre, <strong>T-105</strong>, <strong>8 minutos por estudiante</strong>, incluyendo preguntas. Los turnos se comunicarán por Canvas durante la semana del 9 de noviembre. La puntualidad es obligatoria; consulta la sección 16.</li>
+</ul>
+<h2 id="l-1--problema-y-caso-de-uso">1. 🧩 Problema y caso de uso</h2>
+<p><strong>Nimbo Labs</strong> es una empresa ficticia que convierte prototipos de ciencia de datos en aplicaciones utilizables. Te incorporas a su equipo para desarrollar <strong>Nimbo SMS</strong>, un prototipo de clasificación de mensajes.</p>
+<p>El caso de uso es el siguiente: una persona pega un SMS en inglés en una interfaz, ésta consulta una API y muestra la clasificación <strong><code>ham</code> (legítimo) o <code>spam</code> (no solicitado)</strong> y la versión del modelo. El sistema no bloquea ni elimina mensajes automáticamente.</p>
+<p>Debes demostrar cómo preparaste los datos, seleccionaste el modelo y conservaste el mismo procesamiento durante entrenamiento e inferencia. Interpreta las consecuencias de falsos positivos · mensajes legítimos marcados como spam · y falsos negativos · spam no detectado · . El corpus es histórico y está en inglés: no demuestra eficacia con mensajes actuales, otros idiomas o todo tipo de fraude.</p>
+<h2 id="l-2--objetivo-y-libertad-de-decisiones">2. 🎯 Objetivo y libertad de decisiones</h2>
+<p>Desarrolla <strong>individualmente</strong> el recorrido datos → análisis → modelos → tracking y registro → flujo de entrenamiento → API → interfaz → contenedores. Entrega informe, código, evidencias y decisiones justificadas, y sustenta tu solución.</p>
+<blockquote>
+<p><strong>Libertad técnica:</strong> puedes utilizar cualquier herramienta, biblioteca, modelo o framework. Las tecnologías mencionadas son referencias del curso. Si eliges alternativas, explica su función, por qué las elegiste, qué alternativas consideraste y cómo verificaste resultados equivalentes. No necesitas autorización adicional para esas elecciones.</p>
+</blockquote>
+<p>Documenta decisiones relevantes, supuestos y validaciones en <code>reports/decisiones-e-ia.md</code>, enlazándolas desde el informe. Se mantienen comunes el problema, dataset, resultados mínimos, contrato HTTP, evidencias y entrega. Se evalúan funcionamiento, reproducibilidad y comprensión; no hay una meta mínima de accuracy ni puntos extra por complejidad o servicios de pago. Los temas complementarios posteriores a AWS no son requisitos.</p>
+<h3 id="l-21--qué-debes-desarrollar-en-el-informe">2.1 🧭 Qué debes desarrollar en el informe</h3>
+<p><strong>El notebook inicial contiene únicamente el planteamiento del problema.</strong> Conserva ese planteamiento y agrega después tus propias secciones y celdas para desarrollar el informe con el contenido de esta tabla. En cada apartado explica <strong>qué hiciste, por qué, qué resultado obtuviste y cómo lo comprobaste</strong>, enlazando código y evidencias.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Contenido del informe</th>
+<th>Qué debes implementar o resolver</th>
+<th>Qué debes presentar en el informe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Problema y diseño</strong></td>
+<td>Define cómo la solución responde al caso de mensajería y conecta sus componentes.</td>
+<td>Objetivo general y objetivos específicos de tu solución, usuario, entrada/salida, alcance y herramientas justificadas.</td>
+</tr>
+<tr>
+<td><strong>Datos, particiones y EDA</strong></td>
+<td>Adquisición, depuración y separación reproducibles; análisis de entrenamiento.</td>
+<td>Fuente, calidad, conteos, ausencia de fuga, gráficas y decisiones derivadas del EDA.</td>
+</tr>
+<tr>
+<td><strong>Representación</strong></td>
+<td>Transformación de texto que pueda reutilizarse durante inferencia.</td>
+<td>Elección, configuración y prevención de fuga durante la selección.</td>
+</tr>
+<tr>
+<td><strong>Modelos y selección</strong></td>
+<td>Baseline, dos familias, tuning, selección y evaluación final.</td>
+<td>Comparación de métricas, champion justificado, matriz y análisis de errores.</td>
+</tr>
+<tr>
+<td><strong>Tracking y registro</strong></td>
+<td>Experimentos trazables y versiones recuperables.</td>
+<td>Relación datos/configuración/métricas/modelo; versiones y capturas de la herramienta elegida.</td>
+</tr>
+<tr>
+<td><strong>Entrenamiento coordinado</strong></td>
+<td>Flujo completo ejecutable desde terminal, independiente de Jupyter.</td>
+<td>Etapas, comando, resultados guardados, manejo de fallas y evidencia de ejecución.</td>
+</tr>
+<tr>
+<td><strong>API</strong></td>
+<td>Carga del modelo seleccionado y contrato HTTP.</td>
+<td>Versión servida, paridad y evidencias de solicitudes válidas e inválidas.</td>
+</tr>
+<tr>
+<td><strong>Interfaz y contenedores</strong></td>
+<td>Interfaz conectada por HTTP y componentes empacados por separado.</td>
+<td>Recorrido del usuario, configuración/red, construcción, funcionamiento y cierre evidenciados.</td>
+</tr>
+<tr>
+<td><strong>AWS</strong></td>
+<td>Explicación aplicada del despliegue; ejecución remota opcional.</td>
+<td>Decisiones de infraestructura, acceso, verificación, costos y cierre; capturas si desplegaste.</td>
+</tr>
+<tr>
+<td><strong>Decisiones e IA</strong></td>
+<td>Bitácora de decisiones y validaciones propias.</td>
+<td>Síntesis y enlace a <code>decisiones-e-ia.md</code>; prompts, propuestas y comprobaciones cuando uses IA.</td>
+</tr>
+<tr>
+<td><strong>Conclusiones y referencias</strong></td>
+<td>Integra los hallazgos y comprueba el entregable.</td>
+<td>Respuesta al problema, límites, mejoras propuestas, fuentes e índice de evidencias.</td>
+</tr>
+</tbody>
+</table></div>
+<p>El informe conecta tu implementación con sus resultados e interpretación. Usa las secciones 5–12 de este README para los requisitos técnicos, la <strong>13 para cada evidencia requerida</strong>, la 14 para IA y la 17 para puntajes. Conserva el código ejecutable en archivos según la sección 3.3; enlázalo desde el informe.</p>
+<h2 id="l-3-️-repositorio-y-organización">3. 🛠️ Repositorio y organización</h2>
+<h3 id="l-31--crear-clonar-e-incorporar-los-archivos">3.1 🌱 Crear, clonar e incorporar los archivos</h3>
+<ol>
+<li>Crea en tu cuenta de GitHub el repositorio privado <strong><code>examen-final-pcd-2026</code></strong>, inicializado con README y rama <code>main</code>. Invita como colaborador; verifica la aceptación antes de entregar.</li>
+<li>Copia su URL HTTPS desde <strong>Code</strong>. Desde una carpeta para tus proyectos, en Git Bash (Windows), Zsh (macOS) o Bash (Linux), ejecuta <code>git clone</code> seguido de esa URL, sin credenciales en el comando. Entra en el clon:</li>
+</ol>
+<pre data-lang="shell"><span class="pl-c1">cd</span> examen-final-pcd-2026
+git status
+git switch main
+git pull</pre>
+<ol start="3">
+<li>Copia localmente los tres archivos del examen · <code>README.md</code>, <code>examen-final.ipynb</code>, <code>apoyo-texto.ipynb</code> · a la raíz del clon, reemplazando el README inicial. Conserva sus nombres y extensiones.</li>
+<li>Revisa, selecciona y publica esa base inicial; después crea tu rama de desarrollo:</li>
+</ol>
+<pre data-lang="shell">git status
+git diff
+git add README.md examen-final.ipynb apoyo-texto.ipynb
+git diff --staged
+git commit -m <span class="pl-s"><span class="pl-pds">"</span>chore(examen): agrega archivos iniciales<span class="pl-pds">"</span></span>
+git push origin main
+git switch -c feat/examen-final
+git status</pre>
+<p>La incorporación inicial queda en <code>main</code>; <strong>toda la solución se desarrolla en <code>feat/examen-final</code></strong>. Comprueba que los tres archivos estén en tu repositorio privado y que esa rama esté activa. No trabajes sobre el repositorio público del curso ni el del proyecto en equipo.</p>
+<h3 id="l-32-️-ambiente-y-configuración">3.2 ⚙️ Ambiente y configuración</h3>
+<p>El nombre sugerido del proyecto es <strong>Nimbo SMS</strong> y su identificador técnico, <strong><code>nimbo-sms</code></strong>. El repositorio de entrega conserva el nombre <code>examen-final-pcd-2026</code>: son identificadores con funciones distintas. Puedes elegir otro nombre de proyecto y explicarlo en el informe.</p>
+<p>Usa <strong>Python 3.12</strong> para código Python. Con <code>uv</code>, inicializa con <code>uv init --name nimbo-sms --python 3.12</code> (<code>--name</code> establece el nombre en <code>pyproject.toml</code>), declara dependencias con <code>uv add</code> y versiona <code>pyproject.toml</code>, <code>uv.lock</code> y <code>.python-version</code>. Comprueba con <code>uv sync --locked</code>. Otro gestor debe ofrecer versiones fijadas y reconstrucción documentada.</p>
+<p>No instales paquetes desde el notebook. Ignora ambientes, datos, artifacts locales, cachés y <code>.env</code> mediante <code>.gitignore</code>. Entrega <code>.env.example</code> con valores ficticios. Excluye secretos, <code>.git/</code>, ambientes y datos del contexto de Docker mediante <code>.dockerignore</code> o el mecanismo equivalente elegido. Si exportas requisitos para las imágenes, genéralos desde el lock; no mantengas versiones contradictorias a mano.</p>
+<h3 id="l-33--notebook-y-archivos-de-código">3.3 📓 Notebook y archivos de código</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Responsabilidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>examen-final.ipynb</code></td>
+<td>EDA, gráficas, experimentos iniciales, decisiones e interpretación de resultados.</td>
+</tr>
+<tr>
+<td>Archivos de código (<code>.py</code> para Python)</td>
+<td>Preparación reutilizable, modelado y flujo completo ejecutable desde terminal, sin abrir Jupyter.</td>
+</tr>
+<tr>
+<td>API e interfaz</td>
+<td>Arrancan independientemente del notebook; la API carga el modelo y la interfaz la consulta por HTTP.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Puedes explorar en el notebook y trasladar la lógica reutilizable a archivos que éste importe. <strong>Los programas no deben necesitar variables, funciones o modelos que sólo existan en memoria de Jupyter.</strong> El flujo guarda métricas y modelos; el informe final lee esos resultados, produce análisis y ejecuta con kernel nuevo sin repetir tuning ni registro para mostrarlos.</p>
+<h3 id="l-34-️-estructura-sugerida-y-entregables">3.4 🗂️ Estructura sugerida y entregables</h3>
+<p><strong>Este árbol es sólo una sugerencia</strong>, usando <code>uv</code> y Docker como referencia. Puedes adaptar carpetas y módulos si justificas su organización y documentas cómo ejecutar cada componente. Conserva los tres archivos iniciales y las rutas de <code>reports/</code> solicitadas para localizar los entregables.</p>
+<pre data-lang="text"><code>examen-final-pcd-2026/
+├── README.md
+├── examen-final.ipynb
+├── apoyo-texto.ipynb
+├── pyproject.toml
+├── uv.lock
+├── .python-version
+├── .gitignore
+├── .env.example
+├── .dockerignore
+├── compose.yaml
+├── src/
+│   ├── datos.py
+│   ├── entrenamiento.py
+│   └── train_flow.py
+├── api/
+│   ├── main.py
+│   └── Dockerfile
+├── ui/
+│   ├── app.py
+│   └── Dockerfile
+├── reports/
+│   ├── decisiones-e-ia.md
+│   ├── despliegue-aws.md
+│   ├── metricas.csv
+│   └── evidencias/
+├── data/                  # local; ignorada por Git
+└── artifacts/             # local; ignorada por Git
+</code></pre>
+<p>La propuesta agrupa en <code>src/</code> la preparación, modelado y coordinación reutilizables; separa API/UI porque son servicios que se ejecutan y empacan independientemente; reúne análisis y evidencias en <code>reports/</code>; y mantiene datos/modelos locales fuera de Git. Las dependencias comunes se declaran una sola vez en la raíz. Los archivos de implementación los desarrollarás tú.</p>
+<p><strong>Sustenta tu organización:</strong> explica la responsabilidad de cada componente, sus entradas/salidas, por qué elegiste esa separación y cómo la verificaste. Si usas otra estructura o herramientas, documenta sus equivalencias en <code>reports/decisiones-e-ia.md</code>.</p>
+<p>Conserva el enunciado y agrega al final del README <strong>Ejecución de mi solución</strong>, con requisitos, configuración, comandos, entradas, resultados esperados y cierre.</p>
+<h2 id="l-4--recursos-de-apoyo">4. 📚 Recursos de apoyo</h2>
+<p>Consulta las clases y <a href="https://github.com/RemiH06/examen-final-pcd-2026/blob/main/apoyo-texto.ipynb">apoyo-texto.ipynb</a>, con ejemplos pequeños de TF-IDF, clasificadores y métricas. Puedes adaptar sus patrones; no constituye una solución del examen. Aquí <strong><code>spam</code> es la clase positiva</strong>, independientemente del sentimiento del mensaje.</p>
+<p><strong>🚀 Extra opcional:</strong> puedes explorar modelos de embeddings, que representan textos mediante vectores. No son obligatorios ni añaden puntos por sí mismos. Si los usas, justifica la elección y conserva la representación en inferencia. Referencia: <a href="https://www.sbert.net/docs/quickstart.html">Sentence Transformers</a>.</p>
+<h2 id="l-5--dataset-y-adquisición">5. 📥 Dataset y adquisición</h2>
+<p>Usa <a href="https://archive.ics.uci.edu/dataset/228/sms%2Bspam%2Bcollection">SMS Spam Collection de UCI</a>, Almeida e Hidalgo (2011), licencia <strong>CC BY 4.0</strong>, DOI <a href="https://doi.org/10.24432/C5CC84">10.24432/C5CC84</a>.</p>
+<p>El <a href="https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip">ZIP oficial</a> contiene <code>SMSSpamCollection</code>, sin encabezado: cada línea tiene etiqueta, tabulador y mensaje. Separa sólo el primer tabulador. El archivo revisado contiene 5,574 registros; documenta URL, fecha y conteo obtenido. Implementa descarga/carga reproducible y reutiliza la copia local. Si falla la fuente, consulta al profesor por Canvas para obtener una copia autorizada; no sustituyas el dataset.</p>
+<p>La entrada es texto libre; la etiqueta es únicamente el objetivo. <strong>No publiques el corpus ni mensajes originales</strong>, tampoco como ejemplos/artifacts en tracking. Parafrasea errores sin datos sensibles y usa textos inventados para API/UI. Conserva atribución y licencia.</p>
+<h2 id="l-6--calidad-particiones-y-eda">6. 🔎 Calidad, particiones y EDA</h2>
+<ul>
+<li>Valida etiquetas, vacíos, duplicados y contradicciones. Justifica su tratamiento. Como referencia, compara <code>texto.strip().lower()</code>, excluye claves contradictorias y conserva la primera aparición de duplicados.</li>
+<li>Separa entrenamiento, validación y prueba reproduciblemente. Justifica proporciones, semilla y balance; informa tamaños y demuestra <strong>cero mensajes equivalentes compartidos</strong>. Referencia: 60/20/20 estratificado, semilla 42; puedes justificar otra estrategia.</li>
+<li>Usa entrenamiento para EDA y ajuste; validación para selección; prueba sólo para evaluación final. Si usas validación cruzada, preserva una prueba independiente y evita fuga en cada partición. La depuración previa no debe aprender vocabulario ni seleccionar modelos.</li>
+<li>Presenta distribución de clases y longitud, diagnóstico de calidad y <strong>dos observaciones interpretadas</strong>. Explica el desbalance, cómo lo atenderás y por qué accuracy puede resultar engañosa.</li>
+</ul>
+<h2 id="l-7--representación-entrenamiento-y-selección">7. 🧠 Representación, entrenamiento y selección</h2>
+<ol>
+<li>Elige y justifica una representación numérica del texto. TF-IDF con Pipeline es una referencia; también puedes explorar <strong>modelos de embeddings como otra opción, completamente voluntaria</strong>. No necesitas implementar ni comparar ambas representaciones; usar embeddings no añade puntos por sí mismo. Ajusta transformaciones aprendidas <strong>sólo con entrenamiento durante selección</strong>; registra juntos o vincula inequívocamente procesamiento y modelo. Para recursos preentrenados identifica procedencia, versión y licencia.</li>
+<li>Evalúa un <strong>baseline sencillo</strong> y al menos <strong>dos familias distintas</strong>. El baseline no cuenta como familia; variar hiperparámetros tampoco crea otra. Regresión logística y Multinomial Naive Bayes son opciones.</li>
+<li>Realiza tuning con <strong>al menos cuatro configuraciones por familia</strong>. Justifica herramienta, parámetros, rangos y presupuesto; Optuna es una referencia.</li>
+<li>Define <strong>antes del tuning</strong> métrica principal y desempate según el caso de uso. Compara con las mismas particiones; informa accuracy y precision, recall y F1 de <code>spam</code>.</li>
+<li>Elige un finalista por familia y el <strong>champion con validación</strong>. Cerrada la selección, reajusta con entrenamiento/validación si corresponde y evalúa baseline/finalistas sobre prueba. No vuelvas al tuning ni cambies champion por resultados de prueba.</li>
+<li>Guarda en <code>reports/metricas.csv</code> conjunto, familia, configuración, métricas y experimento de origen, distinguiendo validación y prueba. Presenta matriz de confusión del champion en prueba con filas reales/columnas predichas, orden <code>ham</code>, <code>spam</code>. Analiza hasta tres falsos positivos y tres falsos negativos; si hay menos, indica el conteo y analiza los disponibles.</li>
+</ol>
+<h2 id="l-8--tracking-y-registro-de-versiones">8. 🧪 Tracking y registro de versiones</h2>
+<p>MLflow + Databricks es el camino de referencia; se permiten equivalentes locales o remotos persistentes. Debes conservar parámetros, semilla, fuente y versión o fecha de datos, particiones, métricas y duración de experimentos; y <strong>dos versiones registradas</strong>, ligadas a sus experimentos, con procesamiento, esquema de entrada/salida y ejemplo inventado.</p>
+<p>Identifica champion/challenger mediante aliases o mecanismo equivalente. La API resuelve champion al iniciar y conserva esa versión durante la ejecución; un cambio de selección se adopta al reiniciar.</p>
+<p>Nombres de referencia en Databricks:</p>
+<pre data-lang="text"><code>Experimento: /Shared/pcd-2026-examen-sms-&lt;usuario-github&gt;
+Modelo: workspace.default.pcd_2026_examen_sms_&lt;usuario_github&gt;
+Aliases: champion / challenger
+</code></pre>
+<p>Sustituye los marcadores; en el modelo cambia guiones por guiones bajos. Con otra herramienta documenta nombres, ubicaciones y equivalencias. Conserva evidencia/exportaciones revisables sin compartir credenciales personales.</p>
+<h2 id="l-9--flujo-de-entrenamiento">9. 🔄 Flujo de entrenamiento</h2>
+<p>Implementa un programa que coordine adquisición/validación → preparación/particiones → búsqueda/selección → ajuste/evaluación final → registro. <strong>Prefect es una referencia</strong>, pero puedes justificar otro mecanismo. Explica etapas, dependencias, reutilización de datos y comportamiento ante fallas.</p>
+<p>Debe ejecutar desde terminal sin Jupyter, guardar métricas/referencias de modelos y no ejecutar el notebook. Para la estructura sugerida:</p>
+<pre data-lang="shell">uv run python src/train_flow.py</pre>
+<p>Documenta tu comando exacto si cambia. Demuestra ejecución completa y estado de las etapas; con Prefect, muestra flow/tasks en su interfaz local o terminal. No necesitas servicios de pago.</p>
+<h2 id="l-10--api-e-interfaz">10. 🔌 API e interfaz</h2>
+<p>FastAPI/Pydantic y Streamlit son referencias. Cualquier alternativa debe cumplir:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Operación</th>
+<th>Contrato</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /health</code></td>
+<td>HTTP 200 sólo con modelo listo; informa estado, nombre y versión concreta.</td>
+</tr>
+<tr>
+<td><code>POST /predict</code></td>
+<td>JSON con único campo obligatorio <code>text</code>: cadena de 1–2,000 caracteres, no sólo espacios; rechaza campos adicionales.</td>
+</tr>
+<tr>
+<td>Respuesta válida</td>
+<td>HTTP 200 con <code>label</code> (<code>ham</code>/<code>spam</code>), <code>model_name</code> y <code>model_version</code>, todos cadenas.</td>
+</tr>
+<tr>
+<td>Entrada inválida</td>
+<td>HTTP 422; no devuelvas 200 con un mensaje de error.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ejemplo de solicitud válida: <code>{"text": "Can we meet after class?"}</code>.</p>
+<p>La API recibe texto crudo y aplica el procesamiento/modelo registrado, sin reentrenar ni reglas que fuercen ejemplos. Comprueba igualdad entre modelo y API con <strong>tres textos inventados</strong>. Probabilidades son opcionales.</p>
+<p>La interfaz tiene campo de texto, botón y resultado/versión. Consulta la API por HTTP, sin cargar el modelo directamente. Maneja texto inválido o API no disponible; indica que trabaja con inglés y produce una estimación.</p>
+<h2 id="l-11--contenedores">11. 📦 Contenedores</h2>
+<p>Empaca API/UI por separado con dependencias fijadas y configuración externa. En Docker usa <code>api/Dockerfile</code> y <code>ui/Dockerfile</code>; explica contextos de construcción, incluyendo archivos de raíz si deben copiarse.</p>
+<p>En Compose, servicios <code>api</code>/<code>ui</code>; host networking es una referencia, pero puedes justificar otra topología. Documenta direcciones, puertos, conectividad y disponibilidad. Nombres sugeridos: imágenes <code>sms-api-image:v1</code>/<code>sms-ui-image:v1</code>, contenedores <code>sms-api-container</code>/<code>sms-ui-container</code>.</p>
+<p>Incluye comandos para construir, arrancar, comprobar y cerrar. Referencia: <code>docker compose up --build</code>, <code>docker compose ps</code>, <code>docker compose down</code>. Demuestra predicción desde UI con ambos componentes en contenedores. No incluyas secretos en imágenes ni detengas recursos ajenos; la UI no requiere credenciales del modelo.</p>
+<h2 id="l-12-️-explicación-de-aws">12. ☁️ Explicación de AWS</h2>
+<p>En <code>reports/despliegue-aws.md</code> explica cómo trasladarías tu solución a EC2 en <strong><code>us-east-1</code></strong>: sistema/capacidad/disco, SSH, clon privado, Docker/Compose, configuración externa, localhost frente a dirección remota, comunicación API/UI y reglas de acceso. Incluye verificación remota, logs, costos y cierre; distingue detener de terminar y recursos que siguen generando costo.</p>
+<blockquote>
+<p><strong>Instancia existente:</strong> para AWS en el examen, reutiliza la EC2 que ya tienes del laboratorio. Si cambió la IP pública de tu computadora, actualiza el origen de la regla SSH (TCP 22) del grupo de seguridad a <strong>My IP</strong>, sin abrir SSH a todo Internet. Comprueba también la dirección pública actual de EC2 antes de conectar.</p>
+</blockquote>
+<blockquote>
+<p><strong>Alcance de AWS:</strong> la explicación es obligatoria; desplegar es opcional y no añade puntos. Si despliegas, adjunta las capturas de la sección 13 y comprueba el cierre. No publiques IP, llaves, datos de cuenta o credenciales ni mantengas EC2 encendida para sustentar.</p>
+</blockquote>
+<h2 id="l-13--evidencias-obligatorias">13. ✅ Evidencias obligatorias</h2>
+<p>Guarda <strong>una captura o imagen por cada caso aplicable</strong> en <code>reports/evidencias/</code>, enlázala desde el informe y añade un índice <strong>caso → archivo → resultado observado</strong>. Deben mostrar herramienta/comando, entrada/acción y resultado, sin información sensible. En HTTP incluye solicitud, respuesta y código. Las alternativas de herramientas requieren evidencia equivalente.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Casos que debes evidenciar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Git y ambiente</td>
+<td>PR <strong>Merged</strong> e historial; reconstrucción exitosa del ambiente.</td>
+</tr>
+<tr>
+<td>Datos/EDA</td>
+<td>Conteos de depuración, particiones sin mensajes compartidos; gráficas de clases y longitud interpretadas.</td>
+</tr>
+<tr>
+<td>Evaluación</td>
+<td>Comparación baseline/finalistas y matriz de confusión en prueba.</td>
+</tr>
+<tr>
+<td>MLflow/Databricks o equivalente</td>
+<td>Comparación de experimentos; detalle de un trial con parámetros/métricas; registro de dos versiones con champion/challenger y origen.</td>
+</tr>
+<tr>
+<td>Prefect o equivalente</td>
+<td>Flujo completo desde terminal sin Jupyter, etapas/tasks y estado final, resultados guardados.</td>
+</tr>
+<tr>
+<td>API válida</td>
+<td>Salud 200; predicción 200; paridad modelo/API con tres textos.</td>
+</tr>
+<tr>
+<td>API inválida: una imagen por caso</td>
+<td>Falta <code>text</code> (<code>{}</code>); tipo incorrecto (<code>{"text":7}</code>); sólo espacios; 2,001 caracteres; campo adicional (<code>{"text":"Hello", "label":"ham"}</code>). <strong>Todos HTTP 422.</strong></td>
+</tr>
+<tr>
+<td>Interfaz</td>
+<td>Predicción con etiqueta/versión; mensaje ante API detenida.</td>
+</tr>
+<tr>
+<td>Contenedores</td>
+<td>Build de ambas imágenes; servicios activos y predicción; cierre comprobado.</td>
+</tr>
+<tr>
+<td>AWS, sólo si despliegas</td>
+<td>Instancia/acceso; contenedores y predicción remota; estado final de los recursos.</td>
+</tr>
+</tbody>
+</table></div>
+<p>No presentes fallas como éxitos: registra qué no quedó resuelto. Las imágenes complementan código y métricas reproducibles. No se requieren pytest, CI/CD, monitoreo o rollback automatizado.</p>
+<h2 id="l-14--decisiones-ia-y-colaboración--10-puntos">14. 🤖 Decisiones, IA y colaboración · 10 puntos</h2>
+<p>Puedes consultar materiales, documentación, buscadores e IA · incluidos agentes/autocompletado · . La solución y su validación son individuales; no reutilices entregas de otros estudiantes. Atribuye código del curso o externo. No envíes secretos ni mensajes originales del corpus a la IA.</p>
+<p>En <code>reports/decisiones-e-ia.md</code> justifica las decisiones técnicas y documenta cada uso importante de IA con este registro breve:</p>
+<pre data-lang="text"><code>Herramienta y para qué la usé:
+Prompt que utilicé:
+Qué propuso y qué acepté, modifiqué o rechacé, con mi razón:
+Cómo lo comprobé, resultado y enlace a evidencia o archivo:
+</code></pre>
+<p>Conserva el prompt original; resume sólo la respuesta relevante. Declara límites o comprobaciones pendientes. Otra respuesta de IA no basta como validación. No inventes errores, rechazos o conversaciones ni acumules prompts para obtener puntos.</p>
+<p>Si no usas IA, decláralo y documenta dos decisiones propias con alternativas y validación; puedes obtener el máximo. Si la usas poco, completa con decisiones propias. Debes explicar también el código generado que incorpores.</p>
+<h2 id="l-15--informe-commits-y-entrega">15. 📤 Informe, commits y entrega</h2>
+<h3 id="l-151--informe">15.1 📓 Informe</h3>
+<p>Completa <code>examen-final.ipynb</code> siguiendo la guía de la sección 2.1. Comprueba que cada apartado incluya decisiones, resultados interpretados y enlaces a su implementación/evidencia, y ejecuta con kernel nuevo según la sección 3.3.</p>
+<p>En <strong>Ejecución de mi solución</strong>, documenta en orden ambiente/configuración → adquisición/entrenamiento → informe → API/UI/contenedores → verificación/cierre, con comandos y salidas esperadas. Identifica servicios externos y recuperación de resultados existentes.</p>
+<h3 id="l-152--commits">15.2 📝 Commits</h3>
+<p>Haz commits sustantivos por etapas, con Conventional Commits; sin mínimo artificial. Ejemplo: <code>feat(api): sirve el modelo seleccionado</code>. Revisa <code>git status</code>, <code>git diff</code> y <code>git diff --staged</code> antes de confirmar; excluye archivos accidentales y secretos.</p>
+<h3 id="l-153--pr-y-canvas">15.3 🔗 PR y Canvas</h3>
+<ol>
+<li>Publica con <code>git push -u origin feat/examen-final</code> y abre <strong>un PR hacia <code>main</code></strong>, titulado <code>Examen final · Clasificación de SMS</code>.</li>
+<li>Copia <code>docs/plantillas/pull-request-tarea.md</code> del repositorio público en <strong>Write</strong>; completa para el examen · ruta raíz · y revisa <strong>Preview</strong>. Enlaza informe, métricas, bitácora y evidencias.</li>
+<li>Revisa <strong>Files changed</strong> y fusiona con <strong>Create a merge commit</strong>. Confirma <strong>Merged</strong> y cerrado; cerrar sin merge no cumple.</li>
+<li>Actualiza localmente con <code>git switch main</code> y <code>git pull</code>. Entrega <strong>sólo la URL del PR fusionado en Canvas</strong> antes del límite.</li>
+</ol>
+<p>El PR fija la versión entregada: no la cambies antes de sustentar sin indicación del profesor. Retrasos se rigen por la guía de aprendizaje, fuera de los puntos de la rúbrica.</p>
+<h2 id="l-16--sustentación-individual--10-puntos">16. 🎤 Sustentación individual · 10 puntos</h2>
+<p>Preséntate puntualmente a tu turno en T-105 con informe, repositorio, evidencias y aplicación listos. Dispones de <strong>8 minutos, explicación y preguntas incluidas</strong>, sin IA ni ayuda de otras personas.</p>
+<p>El profesor preguntará por dos aspectos técnicos · datos/fuga, selección/versionado o recorrido UI/API/modelo · y una decisión de tu bitácora con su validación. No se exige desarrollar una funcionalidad nueva.</p>
+<blockquote>
+<p><strong>⚠️ Puntualidad:</strong> si no llegas a la hora de tu turno, este apartado recibe <strong>0/10</strong>.</p>
+</blockquote>
+<h2 id="l-17-️-rúbrica--100-puntos">17. ⚖️ Rúbrica · 100 puntos</h2>
+<p>Cada subcriterio obtiene su máximo si se cumple, crédito parcial proporcional si hay evidencia incompleta y cero si está ausente o no es verificable. Las herramientas equivalentes se califican igual; una falla no anula todo el examen.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Criterio</th>
+<th>Distribución de puntos</th>
+<th align="right">Máximo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repositorio, ambiente y Git</td>
+<td>Python 3.12 y ambiente reproducible (2); organización y exclusión de secretos/datos (1); rama, commits y PR fusionado entregado (2).</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>Datos y EDA</td>
+<td>Procedencia/depuración reproducible (3); separación justificada sin duplicados compartidos (3); clases/longitud y decisiones interpretadas (2).</td>
+<td align="right">8</td>
+</tr>
+<tr>
+<td>Representación</td>
+<td>Transformaciones aprendidas sólo con entrenamiento durante selección (3); consistencia evaluación/inferencia (3); elección justificada (1).</td>
+<td align="right">7</td>
+</tr>
+<tr>
+<td>Modelos y evaluación</td>
+<td>Baseline y dos familias (2); búsquedas y rangos justificados (3); selección con validación y prueba sin retuning (3); métricas/matriz/errores (2).</td>
+<td align="right">10</td>
+</tr>
+<tr>
+<td>Tracking y registro</td>
+<td>Experimentos trazables, parámetros/métricas (4); dos versiones completas con esquema/ejemplo ficticio, selección y origen (4); evidencia persistente y ubicación documentada (2).</td>
+<td align="right">10</td>
+</tr>
+<tr>
+<td>Flujo de entrenamiento</td>
+<td>Coordinación independiente del notebook (5); responsabilidades, datos existentes y fallas documentadas (2); ejecución evidenciada (1).</td>
+<td align="right">8</td>
+</tr>
+<tr>
+<td>API</td>
+<td>Carga inicial y versión concreta (3); contrato válido y paridad (3); cinco casos inválidos (3); salud coherente (1).</td>
+<td align="right">10</td>
+</tr>
+<tr>
+<td>Interfaz</td>
+<td>Consulta HTTP a API (2); resultado/versión y errores manejados (2); evidencia (1).</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>Contenedores</td>
+<td>Empaquetado separado y ambiente coherente (3); red/configuración sin secretos (2); arranque/predicción/cierre evidenciados (2).</td>
+<td align="right">7</td>
+</tr>
+<tr>
+<td>AWS</td>
+<td>Recorrido aplicado, SSH/Git/configuración/red (3); costos y detención/terminación/cierre (2). No requiere despliegue real.</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>Informe y conclusiones</td>
+<td>Informe ejecutable y manual reproducible (3); conclusiones sobre errores, desbalance y límites del corpus (2).</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>Decisiones y uso crítico de IA</td>
+<td>Propósito/herramienta/prompts o no uso documentado (2); decisiones razonadas (2); validación independiente con evidencia (3); vínculo con archivos/cambios (2); límites reconocidos (1).</td>
+<td align="right">10</td>
+</tr>
+<tr>
+<td>Sustentación individual</td>
+<td>Dos aspectos técnicos con evidencia (6: hasta 3 cada uno); decisión y validación de bitácora (4). Impuntualidad: <strong>0/10</strong> en este apartado.</td>
+<td align="right">10</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td align="right"><strong>100</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Copiar una conversación sin analizarla sólo acredita la trazabilidad que contenga; no demuestra criterio o validación. Aceptar o rechazar una propuesta con fundamento puede obtener el mismo puntaje.</p>
+<h2 id="l-18--antes-de-entregar">18. ✅ Antes de entregar</h2>
+<ul>
+<li class="task-list-item"><input type="checkbox" disabled="" aria-label="Incomplete task"> Revisé todos los requisitos y evidencias; ambiente, datos, flujo, informe y servicios son reproducibles.</li>
+<li class="task-list-item"><input type="checkbox" disabled="" aria-label="Incomplete task"> Justifiqué decisiones y uso de IA, preservé prueba y relacioné métricas/modelos/versiones.</li>
+<li class="task-list-item"><input type="checkbox" disabled="" aria-label="Incomplete task"> Verifiqué el contrato, la interfaz y los contenedores; expliqué AWS y cerré recursos utilizados.</li>
+<li class="task-list-item"><input type="checkbox" disabled="" aria-label="Incomplete task"> El profesor tiene acceso; el PR está Merged y entregado en Canvas antes del límite.</li>
+<li class="task-list-item"><input type="checkbox" disabled="" aria-label="Incomplete task"> Consulté mi turno y puedo sustentar puntualmente mi trabajo.</li>
+</ul>
+<hr>
+<h2 id="l-ejecución-de-mi-solución">Ejecución de mi solución</h2>
+<p>Informe: <a href="https://github.com/RemiH06/examen-final-pcd-2026/blob/main/examen-final.ipynb">examen-final.ipynb</a> · Bitácora: <a href="https://github.com/RemiH06/examen-final-pcd-2026/blob/main/reports/decisiones-e-ia.md">reports/decisiones-e-ia.md</a> · Métricas: <a href="https://github.com/RemiH06/examen-final-pcd-2026/blob/main/reports/metricas.csv">reports/metricas.csv</a> · AWS: <a href="https://github.com/RemiH06/examen-final-pcd-2026/blob/main/reports/despliegue-aws.md">reports/despliegue-aws.md</a> · Evidencias: <a href="https://github.com/RemiH06/examen-final-pcd-2026/blob/main/reports/evidencias/">reports/evidencias/</a></p>
+<h3 id="l-1-requisitos">1. Requisitos</h3>
+<ul>
+<li><a href="https://docs.astral.sh/uv/">uv</a> 0.12 o posterior (instala Python 3.12 si hace falta).</li>
+<li>Docker Engine con Compose v2.</li>
+<li>Acceso a un workspace de Databricks con Unity Catalog (token personal).</li>
+</ul>
+<h3 id="l-2-ambiente-y-configuración">2. Ambiente y configuración</h3>
+<pre data-lang="shell">uv sync --locked                 <span class="pl-c"><span class="pl-c">#</span> crea .venv con Python 3.12 y todos los grupos (train, api, ui, dev)</span>
+cp .env.example .env             <span class="pl-c"><span class="pl-c">#</span> y reemplaza DATABRICKS_HOST y DATABRICKS_TOKEN</span></pre>
+<p><code>.env</code> nunca se versiona. <code>MODEL_NAME</code> y <code>MODEL_ALIAS</code> ya traen los valores del examen.</p>
+<h3 id="l-3-adquisición-y-entrenamiento-sin-jupyter">3. Adquisición y entrenamiento (sin Jupyter)</h3>
+<pre data-lang="shell">uv run prefect server start --host 127.0.0.1 --port 4200   <span class="pl-c"><span class="pl-c">#</span> opcional, en otra terminal: http://127.0.0.1:4200</span>
+uv run python src/train_flow.py</pre>
+<ul>
+<li><strong>Entrada:</strong> el ZIP oficial de UCI, que se descarga a <code>data/raw/</code> sólo si no existe.</li>
+<li><strong>Salidas:</strong> <code>data/processed/*.parquet</code>, <code>reports/datos-resumen.json</code>, <code>reports/metricas.csv</code>, <code>artifacts/seleccion.json</code>, <code>artifacts/predicciones_test.parquet</code>, y en Databricks el experimento <code>/Shared/pcd-2026-examen-sms-remih06</code> y el modelo <code>workspace.default.pcd_2026_examen_sms_remih06</code> con aliases <code>champion</code> y <code>challenger</code>.</li>
+<li><strong>Resultado esperado:</strong> el flujo termina en <code>Completed()</code> e imprime el alias, la familia, la versión y el F1 de cada finalista. Sólo la preparación de datos: <code>uv run python src/datos.py</code>.</li>
+<li><strong>Volver a correrlo</strong> registra dos versiones nuevas y mueve los aliases. Para sólo consultar resultados existentes basta el informe.</li>
+</ul>
+<h3 id="l-4-informe">4. Informe</h3>
+<p>Abre <code>examen-final.ipynb</code> con el kernel del <code>.venv</code> (Python 3.12) y ejecuta todo con un kernel nuevo. Sólo lee los resultados guardados y consulta el registro en modo lectura; no repite tuning ni registro. Para leer localmente los errores del champion (no se publican): <code>uv run python src/ver_errores.py</code>.</p>
+<h3 id="l-5-api-y-ui">5. API y UI</h3>
+<p><strong>Con Docker (forma principal):</strong></p>
+<pre data-lang="shell">docker compose build             <span class="pl-c"><span class="pl-c">#</span> sms-api-image:v1 y sms-ui-image:v1</span>
+docker compose up -d
+docker compose ps                <span class="pl-c"><span class="pl-c">#</span> sms-api-container (healthy) y sms-ui-container (Up)</span></pre>
+<ul>
+<li>UI: <a href="http://127.0.0.1:8560">http://127.0.0.1:8560</a></li>
+<li>API: <a href="http://127.0.0.1:8060/docs">http://127.0.0.1:8060/docs</a></li>
+</ul>
+<p>La API lee <code>.env</code> en tiempo de ejecución; la UI sólo recibe <code>API_URL=http://api:8060</code>.</p>
+<p><strong>Sin Docker:</strong></p>
+<pre data-lang="shell">uv run uvicorn api.main:app --host 127.0.0.1 --port 8060
+uv run streamlit run ui/app.py --server.port 8560 --server.address 127.0.0.1</pre>
+<h3 id="l-6-verificación">6. Verificación</h3>
+<pre data-lang="shell">curl http://127.0.0.1:8060/health
+<span class="pl-c"><span class="pl-c">#</span> 200 {"status":"ok","model_name":"workspace.default.pcd_2026_examen_sms_remih06","model_alias":"champion","model_version":"1"}</span>
+
+curl -X POST http://127.0.0.1:8060/predict -H <span class="pl-s"><span class="pl-pds">"</span>Content-Type: application/json<span class="pl-pds">"</span></span> -d <span class="pl-s"><span class="pl-pds">'</span>{"text": "Can we meet after class?"}<span class="pl-pds">'</span></span>
+<span class="pl-c"><span class="pl-c">#</span> 200 {"label":"ham","model_name":"...","model_version":"1"}</span>
+
+curl -X POST http://127.0.0.1:8060/predict -H <span class="pl-s"><span class="pl-pds">"</span>Content-Type: application/json<span class="pl-pds">"</span></span> -d <span class="pl-s"><span class="pl-pds">'</span>{"text": 7}<span class="pl-pds">'</span></span>
+<span class="pl-c"><span class="pl-c">#</span> 422</span>
+
+uv run python src/paridad.py
+<span class="pl-c"><span class="pl-c">#</span> 3 textos inventados: modelo y API coinciden → reports/paridad.json</span></pre>
+<h3 id="l-7-cierre">7. Cierre</h3>
+<pre data-lang="shell">docker compose down              <span class="pl-c"><span class="pl-c">#</span> detiene y elimina contenedores y red</span>
+docker compose ps                <span class="pl-c"><span class="pl-c">#</span> sin servicios</span>
+<span class="pl-c"><span class="pl-c">#</span> Ctrl+C en el servidor de Prefect si lo levantaste</span></pre>
+<p>No queda ningún recurso de AWS encendido: el despliegue en EC2 sólo se explica en <a href="https://github.com/RemiH06/examen-final-pcd-2026/blob/main/reports/despliegue-aws.md">reports/despliegue-aws.md</a>.</p>
+</div>

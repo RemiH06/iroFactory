@@ -16,7 +16,7 @@
 
 ### General Description
 
-A personal collection of 17 self-contained HTML design themes for project documentation. Each theme ships as a single file with its own animated background, color system, typography, and semantic tokens. Intended as documentation skins for personal projects spanning algorithms, data science, creative writing, travel, music, embedded systems, and more.
+A personal collection of 18 self-contained HTML design themes for project documentation. Each theme ships as a single file with its own animated background, color system, typography, and semantic tokens. Intended as documentation skins for personal projects spanning algorithms, data science, creative writing, travel, music, embedded systems, and more.
 
 ```diff
 - These themes are for personal documentation use, not installable UI libraries.
@@ -44,6 +44,7 @@ A personal collection of 17 self-contained HTML design themes for project docume
 | 后 | **empress** | Italiana + Spectral | An imperial porcelain vase in a palace room painted entirely with code: cobalt on white by day, mirror black and gold by night. Every painted band is a section, and a simulated API cracks the vase on a 500. Ships an endpoint reference, a permission matrix with quotas and an error catalog. For APIs and services. |
 | ⁘ | **balam** | Gandhi Serif | The seated jaguar of the Dresden Codex in a painted Three.js jungle. Around it, painted murals: a parade of masked wrestlers, a two-out-of-three-falls match that actually plays, and stands that fill up with your guests. The page counts down to a party: every section is a moment before it, with its distance written in Maya bars and dots. Ships tickets with verifiable codes, a program that flags clashes, a poster in four formats and expense splitting. For parties and events. |
 | ❦ | **extract** | Grenze + Literata | A chimeric plant engraved in Three.js: taro root, rhubarb stalk, cinnamon bark and, on its branches, vanilla, blueberry, cherry, dragonfruit and mint. Every organ is a book of the *100% Extract* saga, and the whole page is infused with its color. Ships a cosmogony told in twelve instants, deity sheets, places through four seasons, a bestiary, a tree trunk that reads as a calendar and a pair of eyes that change race. For sagas and fictional worlds. |
+| ✷ | **sideral** | Old Standard TT + STIX Two Text | A universe in Three.js with one continuous zoom, from all the galaxies down to a README. Its example is the public GitHub of RemiH06: every area is a galaxy, every repository a system, every folder a planet, and the light of each star tells how active it is. By night it is a telescope photo; by day, an 1888 glass plate in negative. Ships a time machine, a catalog with a periodic table of tools, and a notebook with an activity diagram, an impact analysis, shareable tours, a monthly log and a standard for every repository. For ecosystems of projects. |
 
 ## Repository Structure
 
@@ -84,7 +85,9 @@ iroFactory/
 │   └── index.html
 ├── balam/
 │   └── index.html
-└── extract/
+├── extract/
+│   └── index.html
+└── sideral/
     └── index.html
 ```
 

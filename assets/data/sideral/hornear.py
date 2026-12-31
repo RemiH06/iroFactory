@@ -33,7 +33,7 @@ def sistemas(u, area):
     return rs
 
 def hornea(a, rs, lado, commits):
-    rng = np.random.default_rng(az(a['id'])); cual = tipo(rs); act = np.log1p(commits) / np.log1p(460)
+    rng = np.random.default_rng(az(a.get('semilla', a['id']))); cual = tipo(rs); act = np.log1p(commits) / np.log1p(460)
     x, y = np.meshgrid(np.linspace(-MARGEN, MARGEN, lado, dtype=np.float32), np.linspace(-MARGEN, MARGEN, lado, dtype=np.float32))
     suelto, fino, grano = tela(rng, 3.2), tela(rng, 2.5), tela(rng, 1.7); g = float(rng.uniform(0, 6.283))
     al = .3 if cual == 'vieja' else 1  # una galaxia vieja casi no tiene desorden

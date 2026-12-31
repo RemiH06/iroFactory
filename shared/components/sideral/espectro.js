@@ -6,6 +6,8 @@ import { az, el, clamp, smooth, cssVar } from './kit.js';
 const { exp, min, max } = Math, DE = 388, ANCHO = 355; // nanómetros
 const lineasDe = (x, e) => { const n = 3 + az(x + 'n') * 4 | 0; return Array.from({ length: n }, (_, i) => ({ l: i ? 398 + 330 * az(x + 'λ' + i) : DE + (.03 + .94 * e.x) * ANCHO, h: i ? .30 + .5 * az(x + 'h' + i) : .95, a: .8 + 1.5 * az(x + 'a' + i) })); };
 const visible = l => { const g = (m, a, b) => exp(-.5 * ((l - m) / (l < m ? a : b)) ** 2); return [min(1, g(610, 44, 40) + .34 * g(412, 18, 26)), .86 * g(540, 38, 46), .98 * g(452, 28, 26)].map(v => v * (.35 + .65 * smooth(385, 425, l)) * (1 - .8 * smooth(690, 745, l))); };
+// El color de la línea principal de un elemento.
+export const colorDe = e => `rgb(${visible(DE + (.03 + .94 * e.x) * ANCHO).map(v => Math.round(255 * min(1, .22 + v * 1.15))).join(' ')})`;
 export function pintaEspectro(lienzo, pie, { hecho, elementos, T, dia }) {
   const g = lienzo.getContext('2d', { willReadFrequently: true }), W = lienzo.width, H = lienzo.height, y0 = 40, y1 = H - 2; g.clearRect(0, 0, W, H);
   const aX = l => (l - DE) / ANCHO * W, B = l => (l / 550) ** -5 / (exp(1.4388e7 / l / T) - 1), top = max(...[390, 450, 500, 560, 620, 700, 740].map(B)), ls = hecho.flatMap((x, i) => lineasDe(x, elementos[x]).map((o, j) => ({ x: aX(o.l), h: o.h * (i ? .9 : 1), a: o.a * (i ? 1 : 1.5) * (j ? 1 : 1.25) }))), img = g.createImageData(W, 1);

@@ -6,6 +6,7 @@ export const USUARIO = 'RemiH06';
 export const PORTAFOLIO = 'https://raw.githubusercontent.com/RemiH06/Portfolio/main/docs/json/sw.json';
 
 // Las ocho primeras son las categorías del portafolio, con sus nombres. Las tres últimas solo existen aquí.
+// semilla: el azar que dibuja la galaxia sale del id; al cambiarle el nombre a un área, se deja aquí el anterior para que no cambie de forma.
 export const AREAS = [
   { id: 'obras', nombre: 'Obras', dice: 'Los proyectos más grandes, cada uno con su propio sitio o servicio.' },
   { id: 'investigacion', nombre: 'Investigación', dice: 'Experimentos y preguntas abiertas: modelos, lenguajes y análisis de datos.' },
@@ -15,19 +16,19 @@ export const AREAS = [
   { id: 'herramientas', nombre: 'Herramientas', dice: 'Infraestructura y utilidades que usan los demás proyectos.' },
   { id: 'diseno', nombre: 'Diseño', dice: 'Temas, imágenes, tipografía y animación.' },
   { id: 'diversiones', nombre: 'Diversiones', dice: 'Juegos y juguetes.' },
-  { id: 'escuela', nombre: 'Escuela', dice: 'Cursos, laboratorios y entregas de la carrera.' },
+  { id: 'academico', semilla: 'escuela', nombre: 'Académico', dice: 'Cursos, laboratorios y entregas de la carrera.' },
   { id: 'perfil', nombre: 'Perfil', dice: 'Las páginas que presentan a los demás repositorios.' },
   { id: 'escritura', nombre: 'Escritura', dice: 'Libros y ensayos con su repositorio público.' },
 ];
 
 // Un cinturón junta las entregas de un curso que no tiene repositorio propio.
 export const CINTURONES = [
-  { id: 'modelos-no-lineales', nombre: 'Modelos no lineales', area: 'escuela', dice: 'Las entregas del curso de modelos no lineales para pronóstico, del otoño de 2025.' },
+  { id: 'modelos-no-lineales', nombre: 'Modelos no lineales', area: 'academico', dice: 'Las entregas del curso de modelos no lineales para pronóstico, del otoño de 2025.' },
 ];
 
 // dice: qué es, en una frase · area y hecho: solo si no está en el portafolio · dentro: es una entrega o un pedazo de
-// otro repositorio (o de un cinturón) y se dibuja como asteroide · sinLeeme: por qué no se incluye su README
-//   ajeno: lo escribió alguien más · plantilla: es el que trae el framework · aparte: se dejó fuera a mano
+// otro repositorio (o de un cinturón) y se dibuja como asteroide · autor: quién escribió su README, si no es de esta
+// cuenta · sinLeeme: por qué no se incluye su README (plantilla: es el que trae el framework · aparte: se dejó fuera a mano)
 export const REPOS = {
   // Obras
   'Crisantemo': { dice: 'Analiza la voz para acompañar a personas trans en su práctica, con una puntuación basada en rasgos acústicos que se pueden interpretar.' },
@@ -82,30 +83,30 @@ export const REPOS = {
   'Skystones': { area: 'diversiones', dice: 'Clon multiplataforma del juego de tablero Skystones.', hecho: ['Kotlin', 'Compose Multiplatform'], sinLeeme: 'plantilla' },
   'Tamauijetto': { dice: 'Mascota virtual que vive de la actividad de una cuenta de GitHub.' },
   // Escuela
-  'AdR': { area: 'escuela', dice: 'Apuntes, tareas y proyecto del curso de Análisis de Regresión.', hecho: ['Jupyter', 'pandas', 'statsmodels', 'scikit-learn', 'SciPy', 'lifelines'] },
-  'AEM': { area: 'escuela', dice: 'Prácticas y exámenes del curso de Análisis Estadístico Multivariado.', hecho: ['Jupyter', 'pandas', 'statsmodels', 'SciPy', 'scikit-learn', 'Pingouin'] },
-  'Campus-Lab': { area: 'escuela', dice: 'Código y documentación de los activos digitales de Campus Lab, el proyecto del ITESO sobre la biodiversidad de su campus.', hecho: ['Python', 'JavaScript', 'HTML/CSS', 'FastAPI', 'SQLite', 'pandas', 'PyTorch', 'Pillow'] },
-  'Data-Engineering-Project': { area: 'escuela', dice: 'Material y ejercicios del curso de Ingeniería de Datos, por semana.', hecho: ['Python', 'Jupyter', 'pandas'] },
-  'Data-Modeling-Lab': { area: 'escuela', dice: 'Prácticas del laboratorio de modelado de datos: regresión, clasificación, agrupamiento y un proyecto final.', hecho: ['Jupyter', 'pandas', 'scikit-learn', 'TensorFlow', 'statsmodels'] },
-  'Data-Proc-Lab': { area: 'escuela', dice: 'Prácticas del laboratorio de procesamiento de datos.', hecho: ['Jupyter', 'pandas', 'scikit-learn', 'GeoPandas'] },
-  'Feature-Engineering': { area: 'escuela', dice: 'Cuadernos del curso de ingeniería de características, por módulo.', hecho: ['Jupyter', 'pandas', 'scikit-learn', 'SciPy'] },
-  'MdG': { area: 'escuela', dice: 'Apuntes, prácticas y exámenes del curso de Minería de Grafos.', hecho: ['Neo4j', 'Jupyter', 'pandas'] },
-  'mebo2024': { area: 'escuela', dice: 'Notas y ejercicios del curso de Métodos Estadísticos Bayesianos.', hecho: ['Jupyter', 'PyMC', 'SciPy', 'scikit-learn'], sinLeeme: 'ajeno' },
-  'Numerical-Lineal-Algebra': { area: 'escuela', dice: 'Laboratorios del curso de álgebra lineal numérica y una implementación del algoritmo CORDIC.', hecho: ['Python', 'Jupyter'] },
-  'Optimal-Estimation': { area: 'escuela', dice: 'Tareas y exámenes del curso de Estimación Óptima.', hecho: ['Jupyter', 'PuLP', 'scikit-learn', 'pandas'] },
-  'pcd-entregas-2026': { area: 'escuela', dice: 'Actividades y tareas de la materia PCD de 2026, de una API de predicción a un pipeline con Prefect.', hecho: ['Python', 'FastAPI', 'MLflow', 'Optuna', 'Prefect', 'Streamlit', 'scikit-learn', 'pandas', 'uv'] },
-  'PiggyBank': { area: 'escuela', dice: 'Aplicación web de un banco en C#, con cuentas, préstamos y rifas.', hecho: ['C#', '.NET', 'HTML/CSS'] },
-  'SIG': { area: 'escuela', dice: 'Tutoriales y tareas del curso de Sistemas de Información Geográfica.', hecho: ['ArcGIS Pro', 'QGIS'] },
-  'Text-Mining': { area: 'escuela', dice: 'Prácticas y proyectos del curso de minería de textos: alineación de secuencias, análisis de sentimiento y transformers.', hecho: ['Jupyter', 'Python', 'Hugging Face', 'PyTorch', 'scikit-learn', 'spaCy', 'pandas'] },
-  'Time-Series': { area: 'escuela', dice: 'Documentos del curso de Series de Tiempo.', hecho: ['R', 'Quarto', 'fable', 'tidyverse', 'Plotly'] },
-  'etl_jobs_tlaquanet': { area: 'escuela', dentro: 'Data-Engineering-Project', dice: 'Procesos ETL para tlaquaNet, el caso de práctica del curso de Ingeniería de Datos.', hecho: ['Python', 'Spark', 'Snowflake', 'Airflow', 'Docker'] },
-  'examen-final-pcd-2026': { area: 'escuela', dentro: 'pcd-entregas-2026', dice: 'Examen final de la materia PCD: un clasificador de mensajes SMS con su API, su interfaz y su despliegue.', hecho: ['Python', 'Jupyter', 'MLflow', 'Optuna', 'Prefect', 'FastAPI', 'Streamlit', 'scikit-learn', 'Docker'], sinLeeme: 'ajeno' },
-  'F1_and_ARIMA': { area: 'escuela', dentro: 'modelos-no-lineales', dice: 'Modelos ARIMA sobre la velocidad de dos pilotos durante una carrera de Fórmula 1.', hecho: ['Jupyter', 'FastF1', 'pmdarima', 'Plotly'] },
-  'Optimization-using-FFNN': { area: 'escuela', dentro: 'modelos-no-lineales', dice: 'Predicción del precio de una acción con una red neuronal y ajuste de sus parámetros.', hecho: ['Jupyter', 'TensorFlow', 'scikit-learn', 'Plotly', 'yfinance'] },
-  'Examen_2_ModelosNoLineales': { area: 'escuela', dentro: 'modelos-no-lineales', dice: 'Segundo examen del curso: pronóstico de una acción con una red neuronal y un modelo SARIMAX.', hecho: ['Jupyter', 'TensorFlow', 'statsmodels', 'scikit-learn', 'Plotly', 'yfinance'], sinLeeme: 'aparte' },
-  'CNN_multivar': { area: 'escuela', dentro: 'modelos-no-lineales', dice: 'Red convolucional que pronostica el clima a partir de varias series de tiempo.', hecho: ['Jupyter', 'TensorFlow', 'scikit-learn', 'pandas', 'Plotly'] },
-  'LSTM': { area: 'escuela', dentro: 'modelos-no-lineales', dice: 'Cuadernos de clase sobre redes LSTM para series de tiempo.', hecho: ['Jupyter', 'TensorFlow', 'Plotly'] },
-  'Final_NLFM': { area: 'escuela', dentro: 'modelos-no-lineales', dice: 'Proyecto final del curso: pronóstico de series de Banxico con una red LSTM y un transformer.', hecho: ['Python', 'Jupyter', 'TensorFlow', 'statsmodels', 'Plotly', 'pandas'] },
+  'AdR': { area: 'academico', dice: 'Apuntes, tareas y proyecto del curso de Análisis de Regresión.', hecho: ['Jupyter', 'pandas', 'statsmodels', 'scikit-learn', 'SciPy', 'lifelines'] },
+  'AEM': { area: 'academico', dice: 'Prácticas y exámenes del curso de Análisis Estadístico Multivariado.', hecho: ['Jupyter', 'pandas', 'statsmodels', 'SciPy', 'scikit-learn', 'Pingouin'] },
+  'Campus-Lab': { area: 'academico', dice: 'Código y documentación de los activos digitales de Campus Lab, el proyecto del ITESO sobre la biodiversidad de su campus.', hecho: ['Python', 'JavaScript', 'HTML/CSS', 'FastAPI', 'SQLite', 'pandas', 'PyTorch', 'Pillow'] },
+  'Data-Engineering-Project': { area: 'academico', dice: 'Material y ejercicios del curso de Ingeniería de Datos, por semana.', hecho: ['Python', 'Jupyter', 'pandas'] },
+  'Data-Modeling-Lab': { area: 'academico', dice: 'Prácticas del laboratorio de modelado de datos: regresión, clasificación, agrupamiento y un proyecto final.', hecho: ['Jupyter', 'pandas', 'scikit-learn', 'TensorFlow', 'statsmodels'] },
+  'Data-Proc-Lab': { area: 'academico', dice: 'Prácticas del laboratorio de procesamiento de datos.', hecho: ['Jupyter', 'pandas', 'scikit-learn', 'GeoPandas'] },
+  'Feature-Engineering': { area: 'academico', dice: 'Cuadernos del curso de ingeniería de características, por módulo.', hecho: ['Jupyter', 'pandas', 'scikit-learn', 'SciPy'] },
+  'MdG': { area: 'academico', dice: 'Apuntes, prácticas y exámenes del curso de Minería de Grafos.', hecho: ['Neo4j', 'Jupyter', 'pandas'] },
+  'mebo2024': { area: 'academico', dice: 'Notas y ejercicios del curso de Métodos Estadísticos Bayesianos.', hecho: ['Jupyter', 'PyMC', 'SciPy', 'scikit-learn'], autor: 'quien imparte el curso' },
+  'Numerical-Lineal-Algebra': { area: 'academico', dice: 'Laboratorios del curso de álgebra lineal numérica y una implementación del algoritmo CORDIC.', hecho: ['Python', 'Jupyter'] },
+  'Optimal-Estimation': { area: 'academico', dice: 'Tareas y exámenes del curso de Estimación Óptima.', hecho: ['Jupyter', 'PuLP', 'scikit-learn', 'pandas'] },
+  'pcd-entregas-2026': { area: 'academico', dice: 'Actividades y tareas de la materia Proyecto de Ciencia de Datos de 2026, de una API de predicción a un pipeline con Prefect.', hecho: ['Python', 'FastAPI', 'MLflow', 'Optuna', 'Prefect', 'Streamlit', 'scikit-learn', 'pandas', 'uv'] },
+  'PiggyBank': { area: 'academico', dice: 'Aplicación web de un banco en C#, con cuentas, préstamos y rifas.', hecho: ['C#', '.NET', 'HTML/CSS'] },
+  'SIG': { area: 'academico', dice: 'Tutoriales y tareas del curso de Sistemas de Información Geográfica.', hecho: ['ArcGIS Pro', 'QGIS'] },
+  'Text-Mining': { area: 'academico', dice: 'Prácticas y proyectos del curso de minería de textos: alineación de secuencias, análisis de sentimiento y transformers.', hecho: ['Jupyter', 'Python', 'Hugging Face', 'PyTorch', 'scikit-learn', 'spaCy', 'pandas'] },
+  'Time-Series': { area: 'academico', dice: 'Documentos del curso de Series de Tiempo.', hecho: ['R', 'Quarto', 'fable', 'tidyverse', 'Plotly'] },
+  'etl_jobs_tlaquanet': { area: 'academico', dentro: 'Data-Engineering-Project', dice: 'Procesos ETL para tlaquaNet, el caso de práctica del curso de Ingeniería de Datos.', hecho: ['Python', 'Spark', 'Snowflake', 'Airflow', 'Docker'] },
+  'examen-final-pcd-2026': { area: 'academico', dentro: 'pcd-entregas-2026', dice: 'Examen final de la materia Proyecto de Ciencia de Datos: un clasificador de mensajes SMS con su API, su interfaz y su despliegue.', hecho: ['Python', 'Jupyter', 'MLflow', 'Optuna', 'Prefect', 'FastAPI', 'Streamlit', 'scikit-learn', 'Docker'], autor: 'quien imparte el curso: es el enunciado del examen' },
+  'F1_and_ARIMA': { area: 'academico', dentro: 'modelos-no-lineales', dice: 'Modelos ARIMA sobre la velocidad de dos pilotos durante una carrera de Fórmula 1.', hecho: ['Jupyter', 'FastF1', 'pmdarima', 'Plotly'] },
+  'Optimization-using-FFNN': { area: 'academico', dentro: 'modelos-no-lineales', dice: 'Predicción del precio de una acción con una red neuronal y ajuste de sus parámetros.', hecho: ['Jupyter', 'TensorFlow', 'scikit-learn', 'Plotly', 'yfinance'] },
+  'Examen_2_ModelosNoLineales': { area: 'academico', dentro: 'modelos-no-lineales', dice: 'Segundo examen del curso: pronóstico de una acción con una red neuronal y un modelo SARIMAX.', hecho: ['Jupyter', 'TensorFlow', 'statsmodels', 'scikit-learn', 'Plotly', 'yfinance'] },
+  'CNN_multivar': { area: 'academico', dentro: 'modelos-no-lineales', dice: 'Red convolucional que pronostica el clima a partir de varias series de tiempo.', hecho: ['Jupyter', 'TensorFlow', 'scikit-learn', 'pandas', 'Plotly'] },
+  'LSTM': { area: 'academico', dentro: 'modelos-no-lineales', dice: 'Cuadernos de clase sobre redes LSTM para series de tiempo.', hecho: ['Jupyter', 'TensorFlow', 'Plotly'] },
+  'Final_NLFM': { area: 'academico', dentro: 'modelos-no-lineales', dice: 'Proyecto final del curso: pronóstico de series de Banxico con una red LSTM y un transformer.', hecho: ['Python', 'Jupyter', 'TensorFlow', 'statsmodels', 'Plotly', 'pandas'] },
   // Perfil
   'Portfolio': { area: 'perfil', dice: 'Código del portafolio, con la ficha de cada proyecto y las herramientas con las que está hecho.', hecho: ['JavaScript', 'HTML/CSS', 'Python'] },
   'RemiH06': { area: 'perfil', dice: 'README del perfil y código de remlam.dev, la página personal.', hecho: ['JavaScript', 'HTML/CSS', 'Three.js', 'Python'] },
@@ -172,3 +173,78 @@ export const RELACIONES = [
   ['Store-Sales-Forecasting', 'curso', 'Time-Series', 'Fue la entrega de la clase en la primavera de 2025.', 'descripción', 'Time Series class'],
   ['RSNA-Knee-Abnormality-Detection', 'curso', 'AEM', 'Fue la entrega de la clase en el otoño de 2026.', 'descripción', 'Multivariate Statistical Analysis'],
 ];
+
+// Qué le pasa a cada repositorio si se apaga aquel del que depende. Lo usa Eclipse y hay que revisarlo a mano.
+//   detiene: deja de funcionar, y la sombra sigue hacia quienes dependen de él
+//   pierde:  sigue funcionando sin una parte, y la sombra se detiene ahí
+//   nada:    ya trae su propia copia
+// Toda relación «usa» u «hospeda» necesita su renglón. Las demás usan el de su tipo, salvo que tengan uno propio.
+export const EFECTOS = {
+  'Senku > Bakery': ['detiene', 'El bot se desconecta de Discord.'],
+  'Proun > Bakery': ['detiene', 'Su editor en línea deja de abrir. El código se puede instalar en otra máquina.'],
+  'Ryoko > Bakery': ['detiene', 'Deja de registrar precios y su página no abre.'],
+  'mapoDoufu > Bakery': ['detiene', 'Su sitio deja de abrir.'],
+  'LinNeo > Bakery': ['detiene', 'Su sitio y su API dejan de abrir.'],
+  'Wicker > Bakery': ['detiene', 'Se queda sin los modelos que reparte.'],
+  'Doll > Bakery': ['pierde', 'Ya no redacta respuestas ni busca por sentido. La búsqueda por palabras funciona sin él.'],
+  'Senku > Wicker': ['pierde', 'Deja de contestar preguntas. Los comandos instantáneos siguen.'],
+  'LinNeo > Wicker': ['pierde', 'Se apagan las preguntas en lenguaje libre, que son de uso privado. El sitio sigue.'],
+  'Bakery > Wicker': ['pierde', 'El panel deja de mostrar el turno de la GPU y de administrar clientes.'],
+  'Wicker > Doll': ['pierde', 'Los clientes atados a una colección reciben un error 503. Los demás siguen.'],
+  'Bakery > Doll': ['pierde', 'El panel ya no contesta preguntas sobre las notas. El filtro literal sigue.'],
+  'Bakery > Yutubify': ['pierde', 'La cola de videos del panel deja de responder.'],
+  'Bakery > SpiderNet': ['pierde', 'El panel deja de mostrar cuántas consultas pasan por el servidor DNS.'],
+  'RemiH06 > ReadMyWidgets': ['pierde', 'Los widgets del perfil dejan de actualizarse. Los últimos siguen a la vista.'],
+  'mapoDoufu > Gaiarda': ['nada', 'El código está copiado y adaptado adentro de Mapo.'],
+  'LinNeo > Proun': ['nada', 'Las texturas ya están en su repositorio. Para generar otras haría falta Proun.'],
+  'Zootropo > Proun': ['nada', 'Trae una copia completa del contrato. Los efectos nuevos se definen primero en Proun.'],
+  'Quetz > Zootropo': ['nada', 'El logo ya está en su repositorio.'],
+  'iroFactory > Proun': ['nada', 'Las imágenes ya están en su repositorio. Un tema nuevo se quedaría sin fotomontaje.'],
+  'iroFactory > Zootropo': ['nada', 'Los vitrales ya están en su repositorio.'],
+  'iroFactory > Tamauijetto': ['nada', 'Las reglas y los dibujos están copiados en el tema sherry.'],
+  'ReadMyWidgets > iroFactory': ['nada', 'El componente está reescrito en su propio código.'],
+  'ReadMyWidgets > GlyphFactory': ['nada', 'Las letras están copiadas en su código.'],
+  'ReadMyWidgets > RemsGlyphToys': ['nada', 'Las medidas de la matriz están copiadas en su código.'],
+  'RemsGlyphToys > GlyphFactory': ['nada', 'Los íconos se generan en su propio repositorio. Ya no se podrían editar en el navegador.'],
+  'Meteoroglyph > GlyphFactory': ['nada', 'Los íconos están guardados en su repositorio.'],
+};
+export const EFECTO_DE = {
+  piel: ['nada', 'Lleva su propia copia de los estilos.'], mapa: ['nada', 'El mapa ya está generado. Para actualizarlo haría falta Ariadne.'],
+  sigue: ['nada', 'No lo necesita para funcionar.'], curso: ['nada', 'No lo necesita para funcionar.'],
+};
+// `bajar.mjs` encuentra solo los README que cargan insignias de este repositorio: si se apaga, se ven rotas.
+export const INSIGNIAS = { de: 'ReadMyWidgets', dice: 'Su README enseña insignias que salen de aquí y se verían rotas.' };
+
+// Recorridos ya trazados: [repositorio, una frase para esa parada].
+export const CONSTELACIONES = [
+  { id: 'bakery', nombre: 'Lo que corre en Bakery', dice: 'El homelab y los servicios que se detienen si se apaga.', paradas: [
+    ['Bakery', 'El homelab. Hospeda a los demás dentro de una red privada y sirve los modelos de lenguaje.'], ['Wicker', 'Reparte la única GPU entre varios clientes, cada uno con su llave y su turno.'],
+    ['Senku', 'Un bot de Discord que contesta con esos modelos a través de Wicker.'], ['LinNeo', 'El grafo de biodiversidad, con su sitio y su API.'], ['mapoDoufu', 'El mapa de datos abiertos de México.'], ['Ryoko', 'Registra precios de vuelos todos los días.'], ['Proun', 'El generador de fotomontajes, con su editor en línea.'],
+  ] },
+  { id: 'tema', nombre: 'Cómo se hace un tema', dice: 'Los proyectos que participan en un tema de iroFactory, en el orden en que se usan.', paradas: [
+    ['Proun', 'Aquí se arma el fotomontaje que identifica a cada tema.'], ['Zootropo', 'Vectoriza esos fotomontajes. De ahí salieron los vitrales del tema rem.'], ['iroFactory', 'La colección de temas. Cada uno documenta un tipo de proyecto.'],
+    ['Ariadne', 'Genera el mapa del código que muestran los temas elixir y metro.'], ['Sulfur', 'Un proyecto documentado con uno de ellos: usa el tema sherry.'],
+  ] },
+  { id: 'glifos', nombre: 'Los glifos', dice: 'Los proyectos que dibujan con matrices de puntos.', paradas: [
+    ['GlyphFactory', 'El editor donde se diseñan los glifos, en el navegador.'], ['RemsGlyphToys', 'Juguetes para la matriz de luces del Nothing Phone (3).'], ['Meteoroglyph', 'Dibuja el clima con íconos de puntos diseñados en el editor.'], ['ReadMyWidgets', 'Lleva la misma matriz a los README, con las letras del editor.'],
+  ] },
+];
+
+// Notas a mano de la bitácora. El resto de cada renglón sale de los commits.
+export const BITACORA = {
+  '2023-04': 'Es el primer mes con código público: una app de finanzas para Android y un banco de práctica en C#.',
+  '2025-08': 'QScheduler dejó de funcionar este mes, cuando el sistema de reservaciones empezó a pedir doble factor.',
+  '2025-12': 'Con Final_NLFM termina el curso de modelos no lineales.',
+  '2026-04': 'Casi todo el mes fue para tanGo, el proyecto final de Ingeniería de Datos.',
+  '2026-05': 'Empieza iroFactory, la colección a la que pertenece esta página.',
+  '2026-12': 'En este mes se hizo este cielo.',
+};
+
+// Lo que se le pide a cada repositorio. menos: las áreas que no necesitan cumplir esa regla. Un fork no entra en la cuenta.
+export const NORMA = [
+  { id: 'dice', nombre: 'Descripción', pide: 'Una frase en GitHub que diga qué es.' },
+  { id: 'leeme', nombre: 'README', pide: 'Un README propio, no la plantilla con la que se creó el proyecto.', menos: ['academico'] },
+  { id: 'licencia', nombre: 'Licencia', pide: 'Un archivo de licencia que diga qué se puede hacer con el código.', menos: ['academico'] },
+];
+// Quién ve la lista de lo que le falta a cada uno: 'siempre', 'local' (solo al abrir la página en la propia máquina) o 'nunca'.
+export const NORMA_DETALLE = 'local';

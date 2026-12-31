@@ -10,9 +10,19 @@ Los datos salen de lo público de github.com/RemiH06 con assets/data/sideral/baj
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sideral_theme · ecosistemas de proyectos</title>
 <link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
-<meta name="robots" content="noindex">
 <meta name="description" content="sideral es un tema de documentación para ecosistemas con muchas partes. Los repositorios públicos de RemiH06 forman un universo que se recorre con zoom continuo, desde las galaxias hasta el README de cada uno.">
 <link rel="canonical" href="https://irofactory.remlam.dev/sideral/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="iroFactory">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="sideral · ecosistemas de proyectos">
+<meta property="og:description" content="sideral es un tema de documentación para ecosistemas con muchas partes. Los repositorios públicos de RemiH06 forman un universo que se recorre con zoom continuo, desde las galaxias hasta el README de cada uno.">
+<meta property="og:url" content="https://irofactory.remlam.dev/sideral/">
+<meta property="og:image" content="https://irofactory.remlam.dev/assets/img/tarjetas/sideral.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tarjeta de sideral: su nombre en la letra del tema junto a sus galaxias.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.bunny.net">
 <link rel="stylesheet" href="https://fonts.bunny.net/css?family=old-standard-tt:400,400i,700|stix-two-text:400,400i,600|fira-code:400&display=swap">
 <link rel="stylesheet" href="../shared/core/core.css">
@@ -22,6 +32,15 @@ Los datos salen de lo público de github.com/RemiH06 con assets/data/sideral/baj
 <link rel="stylesheet" href="../shared/components/sideral/ficha.css">
 <link rel="stylesheet" href="../shared/components/sideral/regla.css">
 <link rel="stylesheet" href="../shared/components/sideral/suelo.css">
+<link rel="stylesheet" href="../shared/components/sideral/salto.css">
+<link rel="stylesheet" href="../shared/components/sideral/astrolabio.css">
+<link rel="stylesheet" href="../shared/components/sideral/tiempo.css">
+<link rel="stylesheet" href="../shared/components/sideral/catalogo.css">
+<link rel="stylesheet" href="../shared/components/doc-specimen/doc-specimen.css">
+<link rel="stylesheet" href="../shared/components/doc-impact/doc-impact.css">
+<link rel="stylesheet" href="../shared/components/doc-route/doc-route.css">
+<link rel="stylesheet" href="../shared/components/doc-norm/doc-norm.css">
+<link rel="stylesheet" href="../shared/components/sideral/cuaderno.css">
 <script type="importmap">{ "imports": { "three": "../shared/vendor/three/three.module.min.js" } }</script>
 <link rel="modulepreload" href="../shared/vendor/three/three.module.min.js">
 <link rel="modulepreload" href="../shared/core/core.js">
@@ -38,6 +57,15 @@ Los datos salen de lo público de github.com/RemiH06 con assets/data/sideral/baj
 <link rel="modulepreload" href="../shared/components/sideral/ficha.js">
 <link rel="modulepreload" href="../shared/components/sideral/regla.js">
 <link rel="modulepreload" href="../shared/components/sideral/suelo.js">
+<link rel="modulepreload" href="../shared/components/sideral/tiempo-atras.js">
+<link rel="modulepreload" href="../shared/components/sideral/hilos.js">
+<link rel="modulepreload" href="../shared/components/sideral/indice.js">
+<link rel="modulepreload" href="../shared/components/sideral/salto.js">
+<link rel="modulepreload" href="../shared/components/sideral/astrolabio.js">
+<link rel="modulepreload" href="../shared/components/sideral/tiempo.js">
+<link rel="modulepreload" href="../shared/components/sideral/catalogo.js">
+<link rel="modulepreload" href="../shared/components/sideral/tinta.js">
+<link rel="modulepreload" href="../shared/components/sideral/glsl-hilos.js">
 <link rel="modulepreload" href="../shared/components/sideral/glsl-base.js">
 <link rel="modulepreload" href="../shared/components/sideral/glsl-cuerpos.js">
 <link rel="modulepreload" href="../shared/components/sideral/glsl-galaxias.js">
@@ -47,12 +75,160 @@ Los datos salen de lo público de github.com/RemiH06 con assets/data/sideral/baj
 </head>
 <body>
 <canvas id="cielo" tabindex="0" role="application" aria-label="Mapa navegable de los repositorios. Más y menos acercan y alejan, las flechas giran, Enter vuela a lo que está al centro y Escape sube un nivel."></canvas>
+<canvas id="tinta" class="tinta" aria-hidden="true" hidden></canvas>
 <div id="rotulos" class="rotulos" aria-hidden="true"></div>
 <nav id="ruta" aria-label="Dónde estás"></nav>
+<div id="mandos" role="toolbar" aria-label="Instrumentos">
+<button id="abre-salto" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K /" title="Ctrl + K">Buscar</button>
+<button id="abre-catalogo" type="button" aria-haspopup="dialog" aria-keyshortcuts="C" title="C">Catálogo</button>
+<button id="abre-tiempo" type="button" aria-pressed="false" aria-controls="tiempo" aria-keyshortcuts="T" title="T">Tiempo</button>
+<button id="abre-cuaderno" type="button" aria-pressed="false" aria-controls="cuaderno" aria-keyshortcuts="N" title="N">Cuaderno</button>
+<button id="modo" type="button">Día</button>
+</div>
 <section id="ficha" class="ficha" aria-live="polite" aria-label="Ficha del lugar"></section>
 <nav id="regla" class="regla" aria-label="Escalas"></nav>
+<div id="astrolabio" class="astrolabio"></div>
+<section id="tiempo" class="tiempo" aria-label="Máquina del tiempo" hidden></section>
+<dialog id="salto" class="salto" aria-label="Saltar a un lugar"></dialog>
+<dialog id="catalogo" class="catalogo" aria-label="Catálogo"></dialog>
+<aside id="cuaderno" class="cuaderno" aria-label="Cuaderno" hidden>
+<header>
+<nav aria-label="Documentos"><a href="#cuaderno/leer">Cómo leer</a><a href="#cuaderno/diagrama">Diagrama</a><a href="#cuaderno/eclipse">Eclipse</a><a href="#cuaderno/constelaciones">Constelaciones</a><a href="#cuaderno/bitacora">Bitácora</a><a href="#cuaderno/norma">Norma</a></nav>
+<div class="botones"><button type="button" class="alto">Ampliar</button><button type="button" class="cierra">Cerrar</button></div>
+</header>
+<div class="rollo">
+
+<article class="doc" data-hoja="leer" data-titulo="Cómo leer este cielo" tabindex="-1" hidden>
+<h1>Cómo leer este cielo</h1>
+<p class="doc-lede">Todo lo que se ve sale de datos públicos de GitHub. Este documento explica qué significa cada cosa.</p>
+
+<h2 id="leer-escalas">Escalas</h2>
+<p>El mapa tiene cinco escalas. Se pasa de una a otra acercándose, sin cambiar de página.</p>
+<dl>
+<dt>Universo</dt><dd>La cuenta completa, con todas sus áreas.</dd>
+<dt>Galaxia</dt><dd>Un área, como Herramientas o Académico.</dd>
+<dt>Sistema</dt><dd>Un repositorio. La estrella es el repositorio y los planetas son sus carpetas.</dd>
+<dt>Planeta</dt><dd>Una carpeta de primer nivel, o la raíz.</dd>
+<dt>Superficie</dt><dd>El README, o la lista de archivos si no hay uno.</dd>
+</dl>
+
+<h2 id="leer-estrellas">Estrellas</h2>
+<p>El color dice qué tan activo está un repositorio. Los commits de los últimos 90 días calientan su estrella. Sin ellos se enfría, y a los dos años se apaga.<sup><a href="#leer-n1" id="leer-r1" aria-label="Nota 1">1</a></sup></p>
+<div data-pieza="estrellas"></div>
+<p>Las estrellas frías se dibujan más grandes porque así son las gigantes rojas. El tamaño no dice cuánto código tiene el repositorio.</p>
+
+<h2 id="leer-galaxias">Galaxias</h2>
+<p>La forma de una galaxia depende de cómo se reparte el trabajo entre sus repositorios. Los que tienen cambios recientes están cerca del centro.</p>
+<div data-pieza="galaxias"></div>
+
+<h2 id="leer-planetas">Planetas</h2>
+<p>El material dice qué predomina en la carpeta. Los más cercanos a la estrella son la raíz y las primeras carpetas.</p>
+<div data-pieza="planetas"></div>
+
+<h2 id="leer-hilos">Hilos</h2>
+<p>Un hilo une dos repositorios relacionados y aparece al entrar en uno de ellos. Es azul si la relación sale de ahí y ámbar si llega. El pulso corre de quien depende hacia aquello de lo que depende. Hay <span data-dato="relaciones"></span> relaciones, y cada una se comprobó en un archivo público.</p>
+<div data-pieza="verbos"></div>
+
+<h2 id="leer-espectro">Espectro</h2>
+<p>La ficha de cada repositorio muestra la luz de su estrella con líneas oscuras. Cada línea es una herramienta con la que está hecho y siempre cae en el mismo lugar. Las <span data-dato="elementos"></span> herramientas están en la tabla periódica del Catálogo.</p>
+
+<h2 id="leer-modos">Noche y día</h2>
+<p>De noche, el cielo se ve como una foto a color. De día es una placa de vidrio en negativo, como las que se medían a fines del siglo XIX: lo más brillante es lo más oscuro.<sup><a href="#leer-n2" id="leer-r2" aria-label="Nota 2">2</a></sup> Las anotaciones en rojo son del Cuaderno, como la tinta de quien medía las placas.</p>
+
+<h2 id="leer-controles">Controles</h2>
+<table>
+<thead><tr><th scope="col">Para</th><th scope="col">Con ratón o dedos</th><th scope="col">Con teclado</th></tr></thead>
+<tbody>
+<tr><th scope="row">Acercarse o alejarse</th><td>Rueda o pellizco</td><td><kbd>+</kbd> <kbd>−</kbd></td></tr>
+<tr><th scope="row">Volar a un lugar</th><td>Un clic o un toque</td><td><kbd>Enter</kbd> al centro</td></tr>
+<tr><th scope="row">Girar</th><td>Arrastrar</td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td></tr>
+<tr><th scope="row">Subir un nivel</th><td>La ruta de arriba</td><td><kbd>Esc</kbd></td></tr>
+<tr><th scope="row">Buscar</th><td>Buscar</td><td><kbd>Ctrl</kbd> + <kbd>K</kbd> o <kbd>/</kbd></td></tr>
+<tr><th scope="row">Abrir el catálogo</th><td>Catálogo</td><td><kbd>C</kbd></td></tr>
+<tr><th scope="row">Cambiar la fecha</th><td>Tiempo</td><td><kbd>T</kbd></td></tr>
+<tr><th scope="row">Abrir este cuaderno</th><td>Cuaderno</td><td><kbd>N</kbd></td></tr>
+</tbody>
+</table>
+
+<h2 id="leer-preguntas">Preguntas</h2>
+<details><summary>¿Por qué algunos repositorios no tienen README aquí?</summary><div><p>Porque no tienen uno, o porque todavía es la plantilla con la que se creó el proyecto. En ese caso la superficie lo dice y enseña qué archivos hay.</p></div></details>
+<details><summary>¿Por qué la fecha de un repositorio no coincide con la que recuerdo?</summary><div><p>Un repositorio nace con su primer commit o con su creación en GitHub, lo que haya pasado antes. El trabajo que nunca se subió no aparece.</p></div></details>
+<details><summary>¿Cómo se documenta otro ecosistema con este tema?</summary><div><ol><li>En <code>assets/data/sideral/curado.js</code> se escribe el área, la frase y las relaciones de cada repositorio.</li><li><code>node bajar.mjs</code> baja lo público y avisa qué falta.</li><li><code>python hornear.py</code> dibuja las galaxias.</li></ol></div></details>
+
+<h2 id="leer-datos">De dónde salen los datos</h2>
+<p>Los <span data-dato="repos"></span> repositorios se consultaron el <span data-dato="fecha"></span>. La página lee esa copia y no llama a ninguna API. De los commits solo se guarda cuántos hubo cada mes, sin autores ni mensajes.</p>
+<blockquote><p>«Vi tres estrellitas cerca del planeta, pequeñas pero muy brillantes, y aunque las creí parte de las estrellas fijas, me causaron cierto asombro.»</p><footer>Galileo Galilei, <cite>Sidereus Nuncius</cite>, 1610. Traducido de la versión inglesa de Edward Stafford Carlos (1880).</footer></blockquote>
+
+<h2 id="leer-licencia">Licencia y créditos</h2>
+<p>sideral es un tema de <a href="../">iroFactory</a>, de RemLam (<a href="https://github.com/RemiH06">@RemiH06</a>), y su código tiene licencia MIT. Cada README conserva la de su repositorio, y los que escribió otra persona lo dicen. El cielo se dibuja con <a href="https://threejs.org">Three.js</a> (MIT). Las letras son Old Standard TT, STIX Two Text y Fira Code, las tres con licencia SIL OFL. El resto está en los <a href="https://github.com/RemiH06/iroFactory/blob/main/THIRD_PARTY_NOTICES.md">avisos de terceros</a>.</p>
+
+<h2 id="leer-letra">Letra y color</h2>
+<div data-pieza="letra"></div>
+<h3>Contraste en este modo</h3>
+<ul class="spec-contrast" data-pieza="contraste"></ul>
+
+<aside class="doc-notes" aria-label="Notas"><ol>
+<li id="leer-n1">Las letras son las de la clasificación de Harvard, que ordena las estrellas por temperatura: O, B, A, F, G, K y M. <a href="#leer-r1" aria-label="Volver al texto">↩</a></li>
+<li id="leer-n2">Esas emulsiones casi solo eran sensibles al azul. Por eso, de día, lo rojo apenas se marca. <a href="#leer-r2" aria-label="Volver al texto">↩</a></li>
+</ol></aside>
+</article>
+
+<article class="doc" data-hoja="diagrama" data-titulo="Diagrama" tabindex="-1" hidden>
+<h1>Diagrama</h1>
+<p class="doc-lede">Cada repositorio según su actividad reciente y todo el trabajo que lleva. <span class="con-cielo">Las estrellas dejan sus galaxias mientras este documento está abierto.</span></p>
+<p>Hacia la izquierda están los más activos y hacia arriba, los que acumulan más commits. Arriba a la derecha quedaría un proyecto grande que se abandonó. Abajo a la izquierda, uno que apenas empieza.</p>
+<div class="carta" data-pieza="carta" aria-live="polite" hidden></div>
+<div data-pieza="zonas"></div>
+<h2 id="diagrama-lectura">De dónde viene</h2>
+<p>Ejnar Hertzsprung y Henry Norris Russell acomodaron las estrellas por temperatura y brillo, y así se vio en qué etapa de su vida estaba cada una.<sup><a href="#diagrama-n1" id="diagrama-r1" aria-label="Nota 1">1</a></sup> Aquí la temperatura es la actividad y, en lugar del brillo, se usa el total de commits.</p>
+<p>Un commit no mide valor ni esfuerzo. El diagrama sirve para decidir a qué volver y qué archivar, no para comparar proyectos.</p>
+<aside class="doc-notes" aria-label="Notas"><ol><li id="diagrama-n1">En el original las estrellas calientes también van a la izquierda, porque el eje viene de su tipo espectral. Los puntos que caerían en el mismo lugar se separan un poco. <a href="#diagrama-r1" aria-label="Volver al texto">↩</a></li></ol></aside>
+</article>
+
+<article class="doc" data-hoja="eclipse" data-titulo="Eclipse" tabindex="-1" hidden>
+<h1>Eclipse</h1>
+<p class="doc-lede">Qué pasa con los demás si un repositorio se apaga. <span class="con-cielo">Se puede elegir de la lista o tocar su estrella.</span></p>
+<div data-pieza="impacto"></div>
+<h2 id="eclipse-lectura">Cómo se calcula</h2>
+<p>Apagar un repositorio es que su servicio se detenga y su código deje de publicarse. Cada dependencia tiene uno de tres efectos:</p>
+<dl>
+<dt>Se detiene</dt><dd>Deja de funcionar. La sombra sigue hacia quienes dependen de él.</dd>
+<dt>Pierde una función</dt><dd>Sigue funcionando sin una parte, y la sombra llega hasta ahí.</dd>
+<dt>Sigue igual</dt><dd>Ya trae su propia copia de lo que tomó.</dd>
+</dl>
+<p>El efecto de cada relación se escribe a mano después de leer su código. Las relaciones que no están en el mapa tampoco están aquí.</p>
+</article>
+
+<article class="doc" data-hoja="constelaciones" data-titulo="Constelaciones" tabindex="-1" hidden>
+<h1>Constelaciones</h1>
+<p class="doc-lede">Recorridos por varios repositorios, con una frase en cada parada.</p>
+<div data-pieza="rutas"></div>
+<h2 id="constelaciones-compartir">Guardar y compartir</h2>
+<p>Las constelaciones nuevas se guardan en este navegador. El enlace lleva el recorrido completo, con sus frases, así que quien lo abra ve lo mismo sin tener cuenta.</p>
+</article>
+
+<article class="doc" data-hoja="bitacora" data-titulo="Bitácora" tabindex="-1" hidden>
+<h1>Bitácora</h1>
+<p class="doc-lede">Un renglón por mes. <span class="con-cielo">Al tocar uno, el cielo va a esa fecha.</span></p>
+<p>El círculo es el ecosistema y crece con los commits del mes. A la izquierda, hacia el oriente, están los repositorios que nacieron. A la derecha, hacia el occidente, los que tuvieron ahí su último mes de trabajo.</p>
+<div class="anos" data-pieza="anos"></div>
+<div data-pieza="meses"></div>
+<h2 id="bitacora-lectura">La notación</h2>
+<p>Es la que usó Galileo para anotar las lunas de Júpiter: un círculo para el planeta y una estrella por cada luna, con el oriente a la izquierda.<sup><a href="#bitacora-n1" id="bitacora-r1" aria-label="Nota 1">1</a></sup> Noche tras noche, esos renglones mostraron que las lunas giraban alrededor de otro planeta.</p>
+<aside class="doc-notes" aria-label="Notas"><ol><li id="bitacora-n1">Son 64 dibujos, del 7 de enero al 2 de marzo de 1610, publicados ese mismo mes en el <cite>Sidereus Nuncius</cite>. Se pueden ver en <a href="https://www.gutenberg.org/ebooks/46036">la edición inglesa de 1880</a>. <a href="#bitacora-r1" aria-label="Volver al texto">↩</a></li></ol></aside>
+</article>
+
+<article class="doc" data-hoja="norma" data-titulo="Norma" tabindex="-1" hidden>
+<h1>Norma</h1>
+<p class="doc-lede">Lo que debe tener todo repositorio público para que alguien más lo entienda y lo pueda usar.</p>
+<div data-pieza="norma"></div>
+<p data-pieza="aviso" class="sin-md" hidden>La lista de pendientes solo se ve al abrir la página en la propia máquina. En la publicada quedan los totales.</p>
+</article>
+
+<footer><button type="button" class="copia">Copiar en Markdown</button><p role="status"></p></footer>
+</div>
+</aside>
 <article id="suelo" class="suelo" tabindex="0" aria-label="Documentación"></article>
-<button id="modo" type="button">Día</button>
 <p id="aviso" role="status">Revelando el cielo…</p>
 <noscript><style>#aviso { display: none !important; }</style><p style="padding: 24px">El mapa necesita JavaScript. Los repositorios también se pueden ver en <a href="https://github.com/RemiH06?tab=repositories">github.com/RemiH06</a>.</p></noscript>
 <script type="module">

@@ -10,7 +10,7 @@
 // title   · la letra de títulos del tema: archivo de assets/fonts o familia de Bunny
 // proun   · collage del tema por modo; `tint` lo pasa a duotono (forge no tiene proun)
 //           (mirai tampoco: lleva una lámina de su compositor de formas, _dev/mirai-lamina.html;
-//           rem, una de su portada sin título, en noche y en alba)
+//           rem, una de su portada sin título, en noche y en alba; sideral, por ahora, su universo sin letreros)
 // env     · fondo y texto del modo por defecto, para la muestra
 // born    · fecha del primer commit del tema
 
@@ -170,6 +170,19 @@ export const THEMES = [
     proun: { light: 'assets/img/disco/hero_light.webp', dark: 'assets/img/disco/hero_dark.webp' },
     palette: ['#D94F3A', '#4A50C8', '#2A8C5A', '#C07A10', '#8644C6', '#2A7AC8'],
     env: { bg: '#FAFAF8', text: '#1A1814' },
+  },
+  {
+    id: 'sideral', color: '#6E4BC4', born: '2026-12-30',
+    purpose: 'Ecosistemas de proyectos',
+    pitch: 'Un universo donde cada área es una galaxia, cada repositorio un sistema y cada carpeta un planeta. De noche es la foto de un telescopio y de día, una placa de vidrio de 1888 en negativo.',
+    nav: 'Un zoom continuo que va del universo al README de cada proyecto sin cambiar de página, con regla de escalas, astrolabio y un buscador que viaja hasta el lugar.',
+    toy: 'Una máquina del tiempo que muestra el cielo de cualquier mes, y constelaciones que se trazan, se recorren y se comparten con un enlace.',
+    template: 'Un cuaderno con diagrama de actividad, qué se cae si se apaga un proyecto, bitácora por mes y norma para todos los repositorios. Además, un catálogo con las herramientas en tabla periódica.',
+    mode: 'noche · alterno día', fonts: 'Old Standard TT · STIX Two Text · Fira Code',
+    title: { family: 'Old Standard TT', bunny: 'old-standard-tt:400' },
+    proun: { light: 'assets/img/sideral/proun_light.webp', dark: 'assets/img/sideral/proun_dark.webp' },
+    palette: ['#06070A', '#B8D3FF', '#FFC68B', '#FF7A62', '#E6DFCD', '#A3211A'],
+    env: { bg: '#06070A', text: '#ECE9E1' },
   },
   {
     id: 'odysseus', color: '#6A2C62', born: '2026-05-13',

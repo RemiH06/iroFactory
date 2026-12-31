@@ -16,15 +16,15 @@ export function trazaMapa(datos, formas) {
   // la primera al centro y luego de mayor a menor, para que el conjunto quede compacto
   const de = Object.fromEntries(datos.areas.map(a => [a.id, sistemasDe(a.id)])), orden = [datos.areas[0], ...datos.areas.slice(1).sort((a, b) => de[b.id].length - de[a.id].length)];
   for (const a of orden) {
-    const dom = GALAXIA * sqrt(max(de[a.id].length, 3) / 8), area = { tipo: 'area', id: a.id, nombre: a.nombre, dice: a.dice, repos: datos.repos.filter(r => r.area === a.id), dom, r: 0, padre: universo, hijos: [], forma: formas[a.id] };
+    const dom = GALAXIA * sqrt(max(de[a.id].length, 3) / 8), area = { tipo: 'area', id: a.id, nombre: a.nombre, dice: a.dice, repos: datos.repos.filter(r => r.area === a.id), dom, r: 0, padre: universo, hijos: [], forma: formas[a.id] }, semilla = a.semilla || a.id;
     for (let i = 0; ; i++) { // espiral hasta encontrar lugar libre
       const g = sqrt(i) * GALAXIA * .2, t = i * .37; area.pos = V(cos(t) * g * 1.6, sin(t) * g * .85, 0); // a lo ancho, como la pantalla
       if (!(area.pos.x < -GALAXIA * 1.5 && area.pos.y < -GALAXIA * .35) && puestas.every(p => p.pos.distanceTo(area.pos) > (p.dom + dom) * 1.22)) break;
     }
-    area.pos.z = (az(a.id) - .5) * dom * .9; puestas.push(area); universo.hijos.push(area);
-    const hacia = az(a.id + 'x') * 2 * PI, cae = .16 + .36 * az(a.id + 'y'); area.n = V(sin(cae) * cos(hacia), sin(cae) * sin(hacia), cos(cae)); area.u = V(1).addScaledVector(area.n, -area.n.x).normalize(); area.v = area.n.clone().cross(area.u); // cada galaxia, con su inclinación
+    area.pos.z = (az(semilla) - .5) * dom * .9; puestas.push(area); universo.hijos.push(area);
+    const hacia = az(semilla + 'x') * 2 * PI, cae = .16 + .36 * az(semilla + 'y'); area.n = V(sin(cae) * cos(hacia), sin(cae) * sin(hacia), cos(cae)); area.u = V(1).addScaledVector(area.n, -area.n.x).normalize(); area.v = area.n.clone().cross(area.u); // cada galaxia, con su inclinación
     for (const s of de[a.id]) {
-      const [lx, ly] = formas[a.id].lugares[s.id], astro = { tipo: 'sistema', id: s.id, nombre: s.nombre, repo: s.repo, cinturon: s.cinturon, pos: area.pos.clone().addScaledVector(area.u, lx * dom).addScaledVector(area.v, ly * dom), r: ASTRO * talla(s.luz), padre: area, hijos: [], calor: calor(s.luz), tinte: tinte(s.luz), brillo: brillo(s.luz), viva: !!s.cinturon || s.luz.dias <= APAGADA };
+      const [lx, ly] = formas[a.id].lugares[s.id], astro = { tipo: 'sistema', id: s.id, nombre: s.nombre, repo: s.repo, cinturon: s.cinturon, pos: area.pos.clone().addScaledVector(area.u, lx * dom).addScaledVector(area.v, ly * dom), r: ASTRO * talla(s.luz), padre: area, hijos: [], luz: s.luz, calor: calor(s.luz), tinte: tinte(s.luz), brillo: brillo(s.luz), viva: !!s.cinturon || s.luz.dias <= APAGADA };
       const pon = (w, o, u, extra) => { const mundo = { tipo: 'mundo', dato: w, orbita: o, pos: V(astro.pos.x + cos(u) * o, astro.pos.y + sin(u) * o, astro.pos.z), padre: astro, hijos: [], ...extra }; mundo.sol = astro.pos.clone().sub(mundo.pos).normalize(); astro.hijos.push(mundo); mundos.push(mundo); };
       const ms = s.repo?.mundos || [], paso = ms.length > 1 ? min(1.36, (1 / .3) ** (1 / (ms.length - 1))) : 1;
       ms.forEach((w, j) => { const nombre = j ? w.ruta : w.doc || w.motivo ? 'README' : 'raíz'; pon(w, .3 * paso ** j, j * ANG + az(s.nombre + '·') * 6.28, { nombre, repo: s.repo, r: MUNDO * min(1, j ? .5 + .5 * log(1 + w.archivos + w.subs) / log(30) : 1), es: mundoEs(w), semilla: az(s.nombre + '/' + nombre), tono: az(nombre + s.nombre) }); });
