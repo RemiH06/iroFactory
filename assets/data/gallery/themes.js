@@ -4,8 +4,8 @@
 // en la marca). Rutas relativas a la raíz del repo. Después se corren
 // abanico.py (sus miniaturas) y tarjetas.mjs (la imagen para compartir).
 //
-// color   · el del gajo en la marca (shared/components/brand/brand.js). Uno sin tono, como el blanco de extract, no
-//           tiñe a sus vecinos y va al final de la lista
+// color   · el del gajo en la marca (shared/components/brand/brand.js). Los dos sin tono van en las puntas y no tiñen
+//           a sus vecinos: el blanco de extract abre y el negro de sideral, su espejo exacto, cierra
 // mark    · el de los detalles sobre papel (viñetas, orilla del gajo elegido), si `color` ahí no se ve
 // title   · la letra de títulos del tema: archivo de assets/fonts o familia de Bunny
 // proun   · collage del tema por modo; `tint` lo pasa a duotono (forge no tiene proun)
@@ -15,6 +15,19 @@
 // born    · fecha del primer commit del tema
 
 export const THEMES = [
+  {
+    id: 'extract', color: '#FBF9F4', mark: '#8E1B4A', born: '2026-12-29',
+    purpose: 'Sagas y mundos de ficción',
+    pitch: 'Una planta quimérica grabada en Three.js: raíz de taro, tallo de ruibarbo, corteza de canela y cinco especies más en sus ramas. Cada órgano es un libro de la saga «100% Extract» y la página entera se tiñe con su infusión.',
+    nav: 'La planta misma: se aleja entera, se elige un órgano y la cámara cae sobre él. Cada sección trae además su tira de signos.',
+    toy: 'Un tronco que se lee como calendario, de 112,000 a.c. a 2057, y dos ojos que cambian de color, de piel y de magia, cada uno por su lado.',
+    template: 'La biblia de un mundo: cosmogonía por instantes, fichas de deidades, escenarios en sus cuatro estaciones, bestiario por estratos y herbario.',
+    mode: 'día · alterno noche', fonts: 'Grenze · Literata',
+    title: { family: 'Grenze', bunny: 'grenze:500', weight: 500 },
+    proun: { light: 'assets/img/extract/proun_light.webp', dark: 'assets/img/extract/proun_dark.webp' },
+    palette: ['#EFE6D3', '#35242F', '#8E1B4A', '#69448C', '#6C4D09', '#1B5F53'],
+    env: { bg: '#EFE6D3', text: '#35242F' },
+  },
   {
     id: 'ludus', color: '#C84028', born: '2026-05-11',
     purpose: 'Juegos y proyectos interactivos',
@@ -172,19 +185,6 @@ export const THEMES = [
     env: { bg: '#FAFAF8', text: '#1A1814' },
   },
   {
-    id: 'sideral', color: '#6E4BC4', born: '2026-12-30',
-    purpose: 'Ecosistemas de proyectos',
-    pitch: 'Un universo donde cada área es una galaxia, cada repositorio un sistema y cada carpeta un planeta. De noche es la foto de un telescopio y de día, una placa de vidrio de 1888 en negativo.',
-    nav: 'Un zoom continuo que va del universo al README de cada proyecto sin cambiar de página, con regla de escalas, astrolabio y un buscador que viaja hasta el lugar.',
-    toy: 'Una máquina del tiempo que muestra el cielo de cualquier mes, y constelaciones que se trazan, se recorren y se comparten con un enlace.',
-    template: 'Un cuaderno con diagrama de actividad, qué se cae si se apaga un proyecto, bitácora por mes y norma para todos los repositorios. Además, un catálogo con las herramientas en tabla periódica.',
-    mode: 'noche · alterno día', fonts: 'Old Standard TT · STIX Two Text · Fira Code',
-    title: { family: 'Old Standard TT', bunny: 'old-standard-tt:400' },
-    proun: { light: 'assets/img/sideral/proun_light.webp', dark: 'assets/img/sideral/proun_dark.webp' },
-    palette: ['#06070A', '#B8D3FF', '#FFC68B', '#FF7A62', '#E6DFCD', '#A3211A'],
-    env: { bg: '#06070A', text: '#ECE9E1' },
-  },
-  {
     id: 'odysseus', color: '#6A2C62', born: '2026-05-13',
     purpose: 'Proyectos con lugares y mapas',
     pitch: 'Un mapamundi real en una hoja sobre una mesa de cartas en relieve; al alejarse, la hoja se enrolla en un globo.',
@@ -237,16 +237,16 @@ export const THEMES = [
     env: { bg: '#0B0708', text: '#EFE5E2' },
   },
   {
-    id: 'extract', color: '#FBF9F4', mark: '#8E1B4A', born: '2026-12-29',
-    purpose: 'Sagas y mundos de ficción',
-    pitch: 'Una planta quimérica grabada en Three.js: raíz de taro, tallo de ruibarbo, corteza de canela y cinco especies más en sus ramas. Cada órgano es un libro de la saga «100% Extract» y la página entera se tiñe con su infusión.',
-    nav: 'La planta misma: se aleja entera, se elige un órgano y la cámara cae sobre él. Cada sección trae además su tira de signos.',
-    toy: 'Un tronco que se lee como calendario, de 112,000 a.c. a 2057, y dos ojos que cambian de color, de piel y de magia, cada uno por su lado.',
-    template: 'La biblia de un mundo: cosmogonía por instantes, fichas de deidades, escenarios en sus cuatro estaciones, bestiario por estratos y herbario.',
-    mode: 'día · alterno noche', fonts: 'Grenze · Literata',
-    title: { family: 'Grenze', bunny: 'grenze:500', weight: 500 },
-    proun: { light: 'assets/img/extract/proun_light.webp', dark: 'assets/img/extract/proun_dark.webp' },
-    palette: ['#EFE6D3', '#35242F', '#8E1B4A', '#69448C', '#6C4D09', '#1B5F53'],
-    env: { bg: '#EFE6D3', text: '#35242F' },
+    id: 'sideral', color: '#04060B', mark: '#6E4BC4', born: '2026-12-30',
+    purpose: 'Ecosistemas de proyectos',
+    pitch: 'Un universo donde cada área es una galaxia, cada repositorio un sistema y cada carpeta un planeta. De noche es la foto de un telescopio y de día, una placa de vidrio de 1888 en negativo.',
+    nav: 'Un zoom continuo que va del universo al README de cada proyecto sin cambiar de página, con regla de escalas, astrolabio y un buscador que viaja hasta el lugar.',
+    toy: 'Una máquina del tiempo que muestra el cielo de cualquier mes, y constelaciones que se trazan, se recorren y se comparten con un enlace.',
+    template: 'Un cuaderno con diagrama de actividad, qué se cae si se apaga un proyecto, bitácora por mes y norma para todos los repositorios. Además, un catálogo con las herramientas en tabla periódica.',
+    mode: 'noche · alterno día', fonts: 'Old Standard TT · STIX Two Text · Fira Code',
+    title: { family: 'Old Standard TT', bunny: 'old-standard-tt:400' },
+    proun: { light: 'assets/img/sideral/proun_light.webp', dark: 'assets/img/sideral/proun_dark.webp' },
+    palette: ['#06070A', '#B8D3FF', '#FFC68B', '#FF7A62', '#E6DFCD', '#A3211A'],
+    env: { bg: '#06070A', text: '#ECE9E1' },
   },
 ];

@@ -14,7 +14,10 @@
 .sf-crest { stop-color: var(--paper); stop-opacity: .16; }
 .sf-shade { fill: var(--ink); opacity: .08; }
 .sf-band { fill: var(--c); }
-.sf-leaf.is-pale:not(.is-peek, .is-sel) :is(.sf-print, .sf-shade) { opacity: .4; }   /* en un gajo blanco la tinta completa lo dejaba gris */
+.sf-pleat { transition: opacity .3s; }
+/* los gajos sin tono (el blanco y el negro) van parejos: con el pliegue y la tinta completa se veían grises */
+.sf-leaf.is-plain:not(.is-peek, .is-sel) .sf-print { opacity: .4; }
+.sf-leaf.is-plain:not(.is-peek, .is-sel) .sf-pleat { opacity: 0; }
 .sf-edge { fill: none; stroke: var(--paper); stroke-width: .7; stroke-linejoin: round; }
 .sf-slip { fill: var(--ink); opacity: .6; transition: opacity .3s; }
 .sf-leaf:is(.is-peek, .is-sel) .sf-slip { opacity: .74; }
@@ -31,5 +34,5 @@
 .sf-rivet:hover .sf-rivet-ring { stroke-opacity: .8; }
 .sf-rivet:focus-visible .sf-rivet-disc { stroke: var(--accent); stroke-width: 2; }
 @media (prefers-reduced-motion: reduce) {
-  .sf-body, .sf-img, .sf-band, .sf-tag, .sf-slip { transition: none; }
+  .sf-body, .sf-img, .sf-band, .sf-tag, .sf-slip, .sf-pleat { transition: none; }
 }

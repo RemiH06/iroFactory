@@ -21,7 +21,7 @@ const id = location.hash.slice(1) || 'galeria', R = '../../../', t = THEMES.find
 const espera = [document.fonts.load('700 40px "Shippori Mincho"'), document.fonts.load('500 40px "Shippori Mincho"')];
 const pon = (bg, text) => { B.style.setProperty('--bg', bg); B.style.setProperty('--text', text); };
 if (t) {
-  pon(t.env.bg, t.env.text); B.style.setProperty('--c', t.color); const oscuro = [1, 3, 5].reduce((s, k) => s + parseInt(t.env.bg.slice(k, k + 2), 16), 0) < 380, f = new Image(); el('div', 'filo');
+  pon(t.env.bg, t.env.text); const suma = h => [1, 3, 5].reduce((s, k) => s + parseInt(h.slice(k, k + 2), 16), 0), oscuro = suma(t.env.bg) < 380, f = new Image(); el('div', 'filo'); B.style.setProperty('--c', t.mark && Math.abs(suma(t.color) - suma(t.env.bg)) < 40 ? t.mark : t.color); /* el negro de sideral se perdía en su fondo */
   // con `tint`, el proun es una foto en gris que se pasa a duotono, como en el abanico
   if (t.proun.tint) { const h = el('div', ''); h.hidden = true; mount({ host: h, themes: [t], root: R }); f.style.filter = `url(#sf-tint-${t.id})`; h.hidden = false; h.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; }
   f.className = 'foto'; f.src = R + t.proun[oscuro ? 'dark' : 'light']; B.append(f); espera.push(f.decode(), loadTitleFonts([t], R));

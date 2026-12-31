@@ -43,12 +43,12 @@ function lch(hex) {
 }
 // el color de reposo de cada gajo: la claridad y el croma se promedian mucho con los vecinos (son los
 // que saltaban) y el tono poco, para que cada tema siga en su color. Los amarillos van más claros: con la
-// claridad de los demás el oro se lee oliva. La lista ya viene en orden de tono. Los que no tienen tono (un gajo
-// blanco) quedan fuera de la rueda: no aclaran a nadie, conservan su color y toman el tono del vecino para fundirse
+// claridad de los demás el oro se lee oliva. La lista ya viene en orden de tono. Los gajos sin tono (el blanco y
+// el negro de las puntas) quedan fuera de la rueda: van en su color, parejos, y no se funden con el de junto
+const GRIS = 0.03;
 function ring(themes) {
-  const all = themes.map(t => lch(t.color)), hued = all.filter(x => x[1] >= 0.03);
-  if (hued.length < all.length && hued.length) { let k = 0; const tones = wheel(hued); return all.map(x => (x[1] >= 0.03 ? tones[k++] : [x[0], x[1], tones[Math.max(0, k - 1)][2]])); }
-  return wheel(all);
+  const all = themes.map(t => lch(t.color)), hued = wheel(all.filter(x => x[1] >= GRIS));
+  return all.map(x => (x[1] >= GRIS ? hued.shift() : x));
 }
 function wheel(c) {
   const n = c.length;
@@ -93,9 +93,11 @@ export function mount({ host, themes, root = '', orient = 'side', selected = nul
     }
     const leaf = el('g', { class: 'sf-leaf', role: 'radio', tabindex: -1, 'aria-checked': 'false', 'aria-label': `${t.id} · ${t.purpose}`, 'data-id': t.id }, fan);
     leaf.style.setProperty('--c', t.color);
-    if (t.mark) { leaf.style.setProperty('--m', t.mark); leaf.classList.add('is-pale'); }
+    if (t.mark) leaf.style.setProperty('--m', t.mark);
+    leaf.classList.toggle('is-plain', rest[i][1] < GRIS);
     const tone = el('linearGradient', { id: `sf-tone-${t.id}`, gradientUnits: 'userSpaceOnUse', x1: 0, y1: -oy, x2: 0, y2: oy }, defs);
-    [half(rest[Math.max(0, i - 1)], rest[i]), rest[i], half(rest[i], rest[Math.min(n - 1, i + 1)])].forEach((c, k) => { el('stop', { offset: k / 2 }, tone).style.stopColor = css(c); });
+    const meets = j => (rest[j] && rest[j][1] >= GRIS && rest[i][1] >= GRIS ? half(rest[j], rest[i]) : rest[i]);
+    [meets(i - 1), rest[i], meets(i + 1)].forEach((c, k) => { el('stop', { offset: k / 2 }, tone).style.stopColor = css(c); });
     const body = el('g', { class: 'sf-body' }, leaf);
     el('rect', { class: 'sf-stick', x: 3, y: -1.3, width: RI + 6, height: 2.6, rx: 1.3 }, body);
     const paper = el('g', { 'clip-path': 'url(#sf-leaf)' }, body);
@@ -103,7 +105,7 @@ export function mount({ host, themes, root = '', orient = 'side', selected = nul
     const frame = { preserveAspectRatio: 'xMidYMid slice', width: 124, height: 70, x: 5, y: -35 };
     const print = el('image', { class: 'sf-print', ...frame }, paper), img = el('image', { class: 'sf-img', ...frame }, paper);
     print.setAttribute('href', thumb(t));
-    el('path', { d: leafD, fill: 'url(#sf-pleat)' }, paper);
+    el('path', { d: leafD, class: 'sf-pleat', fill: 'url(#sf-pleat)' }, paper);
     el('path', { d: halfD, class: 'sf-shade' }, paper);
     el('path', { d: bandD, fill: `url(#sf-tone-${t.id})` }, body);
     el('path', { d: bandD, class: 'sf-band' }, body);
