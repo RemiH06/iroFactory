@@ -9,8 +9,7 @@
 // mark    · el de los detalles sobre papel (viñetas, orilla del gajo elegido), si `color` ahí no se ve
 // title   · la letra de títulos del tema: archivo de assets/fonts o familia de Bunny
 // proun   · collage del tema por modo; `tint` lo pasa a duotono (forge no tiene proun)
-//           (mirai tampoco: lleva una lámina de su compositor de formas, _dev/mirai-lamina.html;
-//           rem, una de su portada sin título, en noche y en alba)
+//           mirai y rem tuvieron una lámina en su lugar hasta el 2026-12-31
 // env     · fondo y texto del modo por defecto, para la muestra
 // born    · fecha del primer commit del tema
 
