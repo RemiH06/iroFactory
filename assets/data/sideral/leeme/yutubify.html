@@ -60,7 +60,7 @@
 </li>
 </ol>
 <p>Every start gets the newest yt-dlp, so if downloads fail, restart it. Without an account from the list nothing answers, not even the page.</p>
-<p>Tests: <code>.venv/Scripts/pip install pytest httpx</code> and <code>.venv/Scripts/python -m pytest descargador</code></p>
+<p>Tests: <code>.venv/Scripts/pip install pytest httpx</code> and <code>.venv/Scripts/python -m pytest</code> (the converter's need its requirements too)</p>
 <h2 id="l-converter">Converter</h2>
 <ol>
 <li>
@@ -79,7 +79,12 @@
 <li>
 <p>Publish your google app on youtube, and sign in with the mail you created the project, then lick on trust it and that's pretty much all</p>
 </li>
+<li>
+<p>Run <code>python conversor.py</code>, paste the link of a public playlist and sign in</p>
+</li>
 </ol>
+<p>YouTube gives away 10,000 points a day and adding a song costs 50, so about 199 songs fit in a day. If your playlist is longer it stops there: run it again the next day with the same link and it goes on in the same YouTube playlist, without repeating anything. What's already added is kept in <code>conversiones.json</code>. It also works for a playlist that grew: only the new songs are added.</p>
+<p>The songs are searched on YouTube Music, which doesn't spend points, the same way the downloader does it. When none is a sure match it adds the closest one and tells you at the end, so you can check it.</p>
 <h2 id="l-features">Features</h2>
 <ul>
 <li>Downloads youtube playlists and plays them offline, picks up where you left off and jumps to the next one by itself</li>
@@ -89,7 +94,7 @@
 <li>The queue survives closing the app and losing the connection, and stops before filling the disk</li>
 <li>Refreshes a playlist to get what's new, and keeps what you downloaded even if YouTube takes it down</li>
 <li>Runs on another machine through Tailscale, and picks up on your phone the video you left on your laptop</li>
-<li>Transforms spotify playlists into youtube playlists or so</li>
+<li>Transforms spotify playlists into youtube playlists or so, over several days if they don't fit in one</li>
 </ul>
 <h2 id="l-future-features">Future Features</h2>
 <ul>
